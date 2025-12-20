@@ -1,0 +1,16 @@
+{
+  "collections": {
+    "collections": {
+      "read": "auth != null",
+      "write": "auth != null && doc._openid == auth.openid"
+    },
+    "user_favorites": {
+      "read": "auth != null",
+      "write": "auth != null && doc._openid == auth.openid"
+    },
+    "user_actions": {
+      "read": "auth != null",
+      "write": "auth != null && doc._openid == auth.openid"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "tcb-init",
+  "version": "1.0.0",
+  "description": "TCB数据初始化云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^2.6.3"
+  }
+}

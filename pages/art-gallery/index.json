@@ -1,0 +1,12 @@
+{
+  "usingComponents": {
+    "page-header": "/components/common/PageHeader",
+    "search-bar": "/components/common/SearchBar",
+    "minimal-card": "/components/common/MinimalCard"
+  },
+  "navigationStyle": "custom",
+  "backgroundColor": "#0a0a0a",
+  "backgroundTextStyle": "light",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 50
+}

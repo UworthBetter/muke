@@ -1,0 +1,20 @@
+<!-- 极简风格藏品卡片 -->
+<view class="minimal-card" bindtap="onCardTap" data-id="{{collection.id}}">
+  <!-- 藏品图片区域 - 视觉焦点 -->
+  <view class="card-image-container">
+    <image 
+      class="card-image" 
+      src="{{collection.image}}" 
+      mode="aspectFill" 
+      lazy-load="true" 
+      bind:error="onImageError"
+    />
+    <!-- 仅3D藏品显示特殊标识 -->
+    <view class="model-badge" wx:if="{{collection.type === '3d'}}">3D</view>
+  </view>
+  
+  <!-- 藏品名称 - 清晰展示 -->
+  <view class="card-title-container">
+    <text class="card-title">{{collection.title}}</text>
+  </view>
+</view>

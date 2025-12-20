@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "model-generic-viewer": "../components/model-generic-viewer/index",
+    "model-info-panel": "../components/model-info-panel/index"
+  },
+  "navigationBarTitleText": "模型详情",
+  "navigationBarBackgroundColor": "#FFF",
+  "navigationBarTextStyle": "black"
+}

@@ -1,0 +1,96 @@
+{
+  "title": "藏品预览图配置示例",
+  "description": "展示如何使用collectionId加载相关帖子预览图",
+  "examples": [
+    {
+      "postId": "example-1",
+      "title": "年画门神预览图示例",
+      "content": "这个示例展示如何使用collectionId加载年画门神的预览图",
+      "collectionId": "nianhuamenshen",
+      "expectedPreviewPath": "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/nianhuamenshen-preview.jpg",
+      "fallbackPaths": [
+        "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/community_preview/nianhuamenshen.jpg",
+        "https://cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com/assets/collections/default-preview.jpg"
+      ]
+    },
+    {
+      "postId": "example-2",
+      "title": "年画娃娃预览图示例",
+      "content": "这个示例展示如何使用collectionId加载年画娃娃的预览图",
+      "collectionId": "nianhuawawa",
+      "expectedPreviewPath": "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/nianhuawawa-preview.jpg",
+      "fallbackPaths": [
+        "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/community_preview/nianhuawawa.jpg",
+        "https://cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com/assets/collections/default-preview.jpg"
+      ]
+    },
+    {
+      "postId": "example-3",
+      "title": "状元郎预览图示例",
+      "content": "这个示例展示如何使用collectionId加载状元郎的预览图",
+      "collectionId": "zhuangyuanlang",
+      "expectedPreviewPath": "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/zhuangyuanlang-preview.jpg",
+      "fallbackPaths": [
+        "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/community_preview/zhuangyuanlang.jpg",
+        "https://cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com/assets/collections/zhuangyuanlang-preview.jpg",
+        "https://cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com/assets/collections/default-preview.jpg"
+      ]
+    },
+    {
+      "postId": "example-4",
+      "title": "苏轼预览图示例",
+      "content": "这个示例展示如何使用collectionId加载苏轼的预览图",
+      "collectionId": "sushi",
+      "expectedPreviewPath": "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/sushi-preview.jpg",
+      "fallbackPaths": [
+        "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/community_preview/sushi.jpg",
+        "https://cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com/assets/collections/sushi-preview.jpg",
+        "https://cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com/assets/collections/default-preview.jpg"
+      ]
+    },
+    {
+      "postId": "example-5",
+      "title": "自定义藏品预览图示例",
+      "content": "这个示例展示如何使用collectionId加载自定义藏品的预览图",
+      "collectionId": "custom-collection-1",
+      "expectedPreviewPath": "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/custom-collection-1-preview.jpg",
+      "fallbackPaths": [
+        "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/community_preview/custom-collection-1.jpg",
+        "cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/community_preview/custom-collection-1-preview.jpg",
+        "https://cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com/assets/collections/default-preview.jpg"
+      ]
+    }
+  ],
+  "cloudStorageStructure": {
+    "assets/collections/": {
+      "description": "主要预览图存储位置，推荐使用此文件夹",
+      "namingConvention": "{collectionId}-preview.jpg",
+      "examples": [
+        "nianhuamenshen-preview.jpg",
+        "nianhuawawa-preview.jpg",
+        "zhuangyuanlang-preview.jpg",
+        "sushi-preview.jpg",
+        "custom-collection-1-preview.jpg"
+      ]
+    },
+    "assets/community_preview/": {
+      "description": "备用预览图存储位置，兼容旧数据",
+      "namingConvention": "{collectionId}.jpg 或 {collectionId}-preview.jpg",
+      "examples": [
+        "nianhuamenshen.jpg",
+        "nianhuawawa.jpg",
+        "zhuangyuanlang.jpg",
+        "sushi.jpg",
+        "custom-collection-1.jpg",
+        "custom-collection-1-preview.jpg"
+      ]
+    }
+  },
+  "usageNotes": [
+    "在帖子数据中包含collectionId字段，系统会自动加载对应的预览图",
+    "预览图优先从assets/collections/文件夹加载，如果不存在则尝试assets/community_preview/文件夹",
+    "如果所有路径都无效，系统会使用默认预览图作为兜底方案",
+    "系统提供了完整的错误处理和降级方案，确保始终有预览图显示",
+    "详细的日志输出便于调试和问题排查"
+  ]
+}

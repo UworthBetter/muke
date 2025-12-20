@@ -1,0 +1,36 @@
+{
+  "name": "digital-art-collection-miniprogram",
+  "version": "1.0.0",
+  "description": "数字艺术藏品微信小程序",
+  "main": "app.js",
+  "scripts": {
+    "dev": "微信开发者工具自动编译",
+    "build": "微信开发者工具上传版本",
+    "migrate:cloud": "node scripts/migrateToCloudStorage.js",
+    "check:migration": "node -e \"require('./scripts/migrateToCloudStorage.js').checkMigrationStatus()\"",
+    "test": "微信开发者工具真机调试"
+  },
+  "keywords": [
+    "微信小程序",
+    "数字藏品",
+    "3D模型",
+    "云开发"
+  ],
+  "author": "开发团队",
+  "license": "MIT",
+  "dependencies": {
+    "@cloudbase/js-sdk": "^2.8.0",
+    "@cloudbase/node-sdk": "^2.8.0",
+    "wx-server-sdk": "^2.6.3"
+  },
+  "devDependencies": {
+    "npm-global-exec": "^1.0.0-beta.2"
+  },
+  "miniprogram": {
+    "cloudfunctionRoot": "cloud/",
+    "cloudstorageRoot": "assets/"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

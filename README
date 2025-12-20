@@ -1,0 +1,51 @@
+1. xr-model-viewer 组件（模型渲染核心组件）
+这是一个可复用的XR-Frame模型渲染组件，具有以下特性：
+
+环境贴图支持：自动加载并应用官方环境贴图，提供真实的光照和反射效果
+FXAA抗锯齿：内置FXAA后处理效果，提升渲染质量
+可配置参数：
+modelPath：模型文件路径
+scale：模型缩放比例
+cameraPosition：相机位置
+fov：相机视野角度
+完整事件系统：支持加载进度、完成、错误等事件回调
+2. scene-size-manager 组件（框架大小管理组件）
+这是一个专门用于计算和管理XR-Frame场景尺寸的组件：
+
+自动获取设备屏幕信息
+根据配置参数计算合适的渲染尺寸
+支持自定义高度比例和DPI缩放
+3. xr-model-display 组件（高级模型展示组件）
+这是结合了前两个组件功能的高级展示组件：
+
+集成了xr-demo-viewer作为展示容器
+内部使用xr-model-viewer进行模型渲染
+自动处理尺寸计算和布局
+提供完整的页面级展示解决方案
+使用示例
+在您的页面中使用这些组件非常简单：
+
+json
+{
+  "usingComponents": {
+    "xr-model-display": "/packages/models/components/xr-model-display/index"
+  }
+}
+xml
+<xr-model-display
+  title="我的模型"
+  intro="这是一个示例模型"
+  model-path="/assets/my-model.glb"
+  scale="2 2 2"
+  bind:ready="onModelReady"
+  bind:loaded="onModelLoaded">
+</xr-model-display>
+这些组件封装了我们之前所有的优化和最佳实践，包括：
+
+环境贴图和光照设置
+FXAA抗锯齿
+硬件加速CSS属性
+正确的相机参数
+响应式布局
+完整的错误处理
+现在您可以轻松地在任何页面中添加新的3D模型展示了，只需要指定模型路径和其他参数即可！

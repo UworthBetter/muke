@@ -1,0 +1,68 @@
+<view class="favorites-container">
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading && favorites.length === 0}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+  
+  <!-- 收藏列表 -->
+  <view class="favorites-list" wx:if="{{favorites.length > 0}}">
+    <view class="favorites-item" wx:for="{{favorites}}" wx:key="_id">
+      <view class="item-image-container" bindtap="goToCollectionDetail" data-id="{{item._id}}">
+        <image class="item-image" src="{{item.imageUrl}}" mode="aspectFill" lazy-load />
+        <view class="item-category">{{item.category}}</view>
+      </view>
+      
+      <view class="item-info">
+        <view class="item-title" bindtap="goToCollectionDetail" data-id="{{item._id}}">{{item.title}}</view>
+        <view class="item-description">{{item.description}}</view>
+        
+        <view class="item-meta">
+          <view class="item-stats">
+            <text class="stat-item">{{item.likes || 0}} 喜欢</text>
+            <text class="stat-item">{{item.views || 0}} 浏览</text>
+          </view>
+          
+          <view class="item-price" wx:if="{{item.price}}">
+            ¥{{item.price}}
+          </view>
+        </view>
+        
+        <view class="item-actions">
+          <button class="action-btn remove-btn" size="mini" bindtap="removeFavorite" data-id="{{item._id}}">
+            取消收藏
+          </button>
+          
+          <button class="action-btn share-btn" size="mini" open-type="share" data-item="{{item}}">
+            分享
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!loading && favorites.length === 0}}">
+    <image class="empty-icon" src="/assets/images/empty-favorites.png" mode="aspectFit" />
+    <text class="empty-title">还没有收藏任何藏品</text>
+    <text class="empty-desc">去首页看看喜欢的藏品吧</text>
+    <button class="explore-btn" bindtap="navigateToHome">去探索</button>
+  </view>
+  
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{loading && favorites.length > 0}}">
+    <view class="loading-spinner"></view>
+    <text>加载更多...</text>
+  </view>
+  
+  <!-- 没有更多 -->
+  <view class="no-more" wx:if="{{!hasMore && favorites.length > 0}}">
+    <text>没有更多收藏了</text>
+  </view>
+</view>
+
+<!-- 下拉刷新提示 -->
+<view class="refresh-indicator" wx:if="{{refreshing}}">
+  <view class="refresh-spinner"></view>
+  <text>刷新中...</text>
+</view>

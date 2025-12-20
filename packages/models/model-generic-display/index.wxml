@@ -1,0 +1,311 @@
+<!-- 简洁风格导航栏 -->
+<view class="nav-bar">
+  <view class="nav-content">
+    <view class="nav-left" bindtap="goBack">
+      <view class="back-button">
+        <text class="back-icon">←</text>
+      </view>
+    </view>
+    <view class="nav-center">
+      <text class="nav-title">{{pageTitle}}</text>
+    </view>
+  </view>
+</view>
+
+<view class="container">
+  <!-- 模型展示区 -->
+  <view class="model-showcase">
+    <!-- 3D模型加载骨架屏 -->
+    <view class="model-viewer-container">
+      <!-- 骨架屏 -->
+      <view class="skeleton-loader" wx:if="{{!loaded && !error}}">
+        <view class="skeleton-content">
+          <view class="skeleton-model">
+            <view class="skeleton-avatar"></view>
+            <view class="skeleton-text skeleton-title"></view>
+            <view class="skeleton-text skeleton-subtitle"></view>
+          </view>
+          <view class="skeleton-progress">
+            <view class="skeleton-progress-bar"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 3D模型查看器 -->
+      <model-generic-viewer
+        model-path="{{modelConfig.modelPath}}"
+        env-path="{{modelConfig.envPath}}"
+        position="{{modelConfig.position}}"
+        scale="{{modelConfig.scale}}"
+        rotation="{{modelConfig.rotation}}"
+        camera-position="{{modelConfig.cameraPosition}}"
+        camera-clear-color="{{modelConfig.cameraClearColor}}"
+        camera-near="{{modelConfig.cameraNear}}"
+        camera-far="{{modelConfig.cameraFar}}"
+        camera-fov="{{modelConfig.cameraFov}}"
+        ambient-light-color="{{modelConfig.ambientLightColor}}"
+        ambient-light-intensity="{{modelConfig.ambientLightIntensity}}"
+        main-light-rotation="{{modelConfig.mainLightRotation}}"
+        main-light-color="{{modelConfig.mainLightColor}}"
+        main-light-intensity="{{modelConfig.mainLightIntensity}}"
+        fill-light-rotation="{{modelConfig.fillLightRotation}}"
+        fill-light-color="{{modelConfig.fillLightColor}}"
+        fill-light-intensity="{{modelConfig.fillLightIntensity}}"
+        back-light-rotation="{{modelConfig.backLightRotation}}"
+        back-light-color="{{modelConfig.backLightColor}}"
+        back-light-intensity="{{modelConfig.backLightIntensity}}"
+        render-scale="{{modelConfig.renderScale}}"
+        antialias="{{modelConfig.antialias}}"
+        preserve-drawing-buffer="{{modelConfig.preserveDrawingBuffer}}"
+        fps="{{modelConfig.fps}}"
+        dpi-scale="{{modelConfig.dpiScale}}"
+        disable-scroll="{{true}}"
+        id="main-frame"
+        width="{{renderWidth}}"
+        height="{{renderHeight}}"
+        top="{{top}}"
+        left="{{left}}"
+        style="width:{{width}}px;height:{{height}}px;top:{{top}}px;left:{{left}}px;display:block"
+        bind:ready="handleReady"
+        bind:tick="handleRaf"
+        bind:progress="handleAssetsProgress"
+        bind:loaded="handleAssetsLoaded"
+        bind:error="handleAssetsError">
+      </model-generic-viewer>
+    </view>
+  </view>
+
+  <!-- 主要内容区域 -->
+  <scroll-view class="content" scroll-y="true">
+    <!-- 藏品信息卡片 -->
+    <view class="info-card">
+      <view class="card-header">
+        <view class="title-section">
+          <text class="collection-title">{{pageTitle}}</text>
+          <view class="badge-section">
+            <view class="cert-badge" wx:if="{{collectionInfo.isCertified}}">
+              <icon type="success" size="12" color="#FFF"></icon>
+              <text>官方认证</text>
+            </view>
+            <view class="edition-badge">
+              <text>限量 {{collectionInfo.edition}}/{{collectionInfo.totalEdition}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="creator-info">
+        <image class="creator-avatar" src="{{collectionInfo.creatorAvatar || '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
+        <view class="creator-details">
+          <text class="creator-name">{{collectionInfo.creator}}</text>
+          <text class="creator-bio">{{collectionInfo.creatorBio}}</text>
+        </view>
+      </view>
+
+      <!-- 价格信息 -->
+      <view class="price-section">
+        <view class="current-price">
+          <text class="price-label">当前价格</text>
+          <text class="price-amount">¥ {{collectionInfo.currentPrice}}</text>
+        </view>
+        <view class="price-stats">
+          <view class="stat-item">
+            <text class="stat-label">发行年份</text>
+            <text class="stat-value">{{collectionInfo.year}}</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-label">版本</text>
+            <text class="stat-value">{{collectionInfo.edition}}</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-label">材质</text>
+            <text class="stat-value">{{collectionInfo.material}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 作品描述 -->
+    <view class="description-card">
+      <view class="card-title">
+        <icon type="info" size="16" color="#666"></icon>
+        <text>作品描述</text>
+      </view>
+      <text class="description-text">{{collectionInfo.detailedDescription || collectionInfo.description}}</text>
+      <view class="dimensions-info" wx:if="{{collectionInfo.dimensions}}">
+        <text class="dimensions-label">尺寸：</text>
+        <text class="dimensions-value">{{collectionInfo.dimensions}}</text>
+      </view>
+    </view>
+
+    <!-- 区块链信息 -->
+    <view class="blockchain-card" wx:if="{{collectionInfo.contractAddress}}">
+      <view class="card-title">
+        <icon type="lock" size="16" color="#666"></icon>
+        <text>区块链信息</text>
+      </view>
+      <view class="blockchain-info">
+        <view class="info-item">
+          <text class="info-label">合约地址</text>
+          <text class="info-value contract-address">{{collectionInfo.contractAddress}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">Token ID</text>
+          <text class="info-value">{{collectionInfo.tokenId}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">区块链</text>
+          <text class="info-value">{{collectionInfo.blockchain}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 统计信息 -->
+    <view class="stats-card">
+      <view class="card-title">
+        <icon type="info" size="16" color="#666"></icon>
+        <text>统计信息</text>
+      </view>
+      <view class="stats-grid">
+        <view class="stat-item">
+          <text class="stat-value">{{collectionInfo.stock || collectionInfo.inventory}}</text>
+          <text class="stat-label">剩余库存</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{collectionInfo.views}}</text>
+          <text class="stat-label">浏览量</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{collectionInfo.likes}}</text>
+          <text class="stat-label">收藏量</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{totalComments}}</text>
+          <text class="stat-label">评论数</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 讨论区模块 -->
+    <view class="discussion-section">
+      <view class="discussion-header">
+        <view class="section-title">
+          <icon type="chat" size="16" color="#8d6e51"></icon>
+          <text>讨论区</text>
+          <text class="comment-count">({{totalComments}})</text>
+        </view>
+        <view class="sort-buttons">
+          <text class="sort-btn {{currentSort === 'latest' ? 'active' : ''}}" bindtap="switchSort" data-sort="latest">最新</text>
+          <text class="sort-btn {{currentSort === 'hot' ? 'active' : ''}}" bindtap="switchSort" data-sort="hot">最热</text>
+        </view>
+      </view>
+
+      <!-- 评论输入框 -->
+      <view class="comment-input-section">
+        <image class="user-avatar-small" src="{{userInfo.avatar}}" mode="aspectFill"></image>
+        <view class="comment-input-wrapper">
+          <input 
+            class="comment-input" 
+            placeholder="分享你的想法..." 
+            value="{{commentContent}}"
+            bindinput="onCommentInput"
+            bindconfirm="submitComment"
+            maxlength="500"
+            confirm-type="send"
+          />
+          <view class="input-actions">
+            <text class="char-count">{{commentContent.length}}/500</text>
+            <button class="submit-comment-btn" bindtap="submitComment" disabled="{{!canSubmitComment}}">
+              发布
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <!-- 评论列表 -->
+      <view class="comments-list" wx:if="{{comments.length > 0}}">
+        <view class="comment-item" wx:for="{{comments}}" wx:key="_id">
+          <view class="comment-main">
+            <image class="comment-avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+            <view class="comment-content-wrapper">
+              <view class="comment-header">
+                <text class="comment-username">{{item.username}}</text>
+                <text class="comment-time">{{item.timeAgo}}</text>
+              </view>
+              <text class="comment-text">{{item.content}}</text>
+              <view class="comment-actions">
+                <view class="action-btn" bindtap="toggleLike" data-id="{{item._id}}" data-type="comment">
+                  <icon type="{{item.isLiked ? 'success' : 'circle'}}" size="14" color="{{item.isLiked ? '#b85c38' : '#8d6e51'}}"></icon>
+                  <text class="action-text">{{item.likes || 0}}</text>
+                </view>
+                <view class="action-btn" bindtap="toggleReplyInput" data-id="{{item._id}}">
+                  <icon type="chat" size="14" color="#8d6e51"></icon>
+                  <text class="action-text">回复</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 回复输入框 -->
+          <view class="reply-input-section" wx:if="{{item.showReplyInput}}">
+            <image class="user-avatar-small" src="{{userInfo.avatar}}" mode="aspectFill"></image>
+            <view class="reply-input-wrapper">
+              <input 
+                class="reply-input" 
+                placeholder="回复 {{item.username}}..." 
+                value="{{item.replyContent}}"
+                bindinput="onReplyInput"
+                bindconfirm="submitReply"
+                data-comment-id="{{item._id}}"
+                maxlength="300"
+                confirm-type="send"
+              />
+              <view class="reply-actions">
+                <text class="char-count-small">{{item.replyContent.length}}/300</text>
+                <button class="submit-reply-btn" bindtap="submitReply" data-comment-id="{{item._id}}" disabled="{{!item.canSubmitReply}}">
+                  回复
+                </button>
+              </view>
+            </view>
+          </view>
+
+          <!-- 回复列表 -->
+          <view class="replies-list" wx:if="{{item.replies && item.replies.length > 0}}">
+            <view class="reply-item" wx:for="{{item.replies}}" wx:key="_id" wx:for-item="reply">
+              <image class="reply-avatar" src="{{reply.avatar}}" mode="aspectFill"></image>
+              <view class="reply-content-wrapper">
+                <view class="reply-header">
+                  <text class="reply-username">{{reply.username}}</text>
+                  <text class="reply-time">{{reply.timeAgo}}</text>
+                </view>
+                <text class="reply-text">{{reply.content}}</text>
+                <view class="reply-actions">
+                  <view class="action-btn-small" bindtap="toggleLike" data-id="{{reply._id}}" data-type="reply">
+                    <icon type="{{reply.isLiked ? 'success' : 'circle'}}" size="12" color="{{reply.isLiked ? '#b85c38' : '#8d6e51'}}"></icon>
+                    <text class="action-text-small">{{reply.likes || 0}}</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 查看更多回复 -->
+          <view class="more-replies" wx:if="{{item.replyCount > 2 && item.replies.length < item.replyCount}}" bindtap="loadMoreReplies" data-comment-id="{{item._id}}">
+            <text>查看{{item.replyCount - item.replies.length}}条回复</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-comments" wx:if="{{!loading && comments.length === 0}}">
+        <view class="empty-icon">💬</view>
+        <text class="empty-text">还没有评论，快来发表第一条评论吧！</text>
+      </view>
+
+      <!-- 加载更多 -->
+      <view class="load-more" wx:if="{{hasMoreComments && comments.length > 0}}" bindtap="loadMoreComments">
+        <text>加载更多评论</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>

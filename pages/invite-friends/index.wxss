@@ -1,0 +1,264 @@
+/* 邀请好友页面样式 */
+.invite-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 返回按钮样式 */
+.back-btn-container {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  padding: 8px 16px;
+  color: white;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.back-btn:active {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(0.95);
+}
+
+.back-text {
+  margin-left: 6px;
+  font-weight: 500;
+}
+
+/* 页面头部 */
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding-top: 40px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: bold;
+  color: white;
+  display: block;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.subtitle {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* 邀请卡片 */
+.invite-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+/* 区域标题 */
+.section-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 16px;
+  display: block;
+  text-align: center;
+}
+
+/* 二维码区域 */
+.qrcode-section {
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.qrcode-container {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.custom-qrcode {
+  width: 200px;
+  height: 200px;
+  border: 8px solid white;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.qrcode-tip {
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+  display: block;
+}
+
+/* 链接区域 */
+.link-section {
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.link-container {
+  display: flex;
+  align-items: center;
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.invite-link {
+  flex: 1;
+  font-size: 14px;
+  color: #2c3e50;
+  word-break: break-all;
+}
+
+.copy-btn {
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-left: 12px;
+}
+
+.copy-btn:active {
+  background: #0056b3;
+  transform: scale(0.95);
+}
+
+.link-tip {
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+  display: block;
+}
+
+/* 奖励区域 */
+.reward-section {
+  margin-bottom: 20px;
+}
+
+.reward-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reward-item {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 123, 255, 0.1);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.reward-icon {
+  font-size: 20px;
+  margin-right: 12px;
+}
+
+.reward-text {
+  font-size: 14px;
+  color: #2c3e50;
+  font-weight: 500;
+}
+
+/* 分享按钮 */
+.share-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.share-btn {
+  border: none;
+  border-radius: 25px;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.share-btn.primary {
+  background: #28a745;
+  color: white;
+}
+
+.share-btn.primary:active {
+  background: #1e7e34;
+  transform: scale(0.98);
+}
+
+.share-btn.secondary {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.share-btn.secondary:active {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(0.98);
+}
+
+/* 响应式设计 */
+@media (max-width: 375px) {
+  .invite-container {
+    padding: 16px;
+  }
+  
+  .invite-card {
+    padding: 20px;
+  }
+  
+  .qrcode-canvas {
+    width: 180px;
+    height: 180px;
+  }
+  
+  .title {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 320px) {
+  .invite-container {
+    padding: 12px;
+  }
+  
+  .invite-card {
+    padding: 16px;
+  }
+  
+  .qrcode-canvas {
+    width: 160px;
+    height: 160px;
+  }
+  
+  .share-btn {
+    padding: 14px;
+    font-size: 14px;
+  }
+}

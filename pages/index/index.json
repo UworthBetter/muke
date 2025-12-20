@@ -1,0 +1,10 @@
+{
+  "usingComponents": {
+    "minimal-card": "/components/common/MinimalCard",
+    "page-header": "/components/common/PageHeader"
+  },
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": false,
+  "backgroundColor": "#f8f9fa",
+  "backgroundTextStyle": "dark"
+}

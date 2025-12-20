@@ -1,0 +1,171 @@
+/* 搜索栏组件样式 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 50rpx;
+  padding: 16rpx 24rpx;
+  margin: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+}
+
+.search-bar.focused {
+  border-color: #007bff;
+  box-shadow: 0 8rpx 30rpx rgba(0, 123, 255, 0.2);
+}
+
+/* 搜索图标 */
+.search-icon {
+  font-size: 32rpx;
+  color: #999;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+/* 搜索输入框 */
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #1a1a1a;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: #999;
+}
+
+.placeholder {
+  color: #999;
+}
+
+/* 清除按钮 */
+.clear-btn {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f0f0;
+  color: #999;
+  font-size: 24rpx;
+  margin-right: 16rpx;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.clear-btn.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.clear-btn:active {
+  background: #e0e0e0;
+  transform: scale(0.95);
+}
+
+/* 搜索按钮 */
+.search-btn {
+  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 40rpx;
+  padding: 16rpx 32rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.search-btn:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 2rpx 10rpx rgba(0, 123, 255, 0.3);
+}
+
+/* 搜索建议 */
+.search-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 20rpx;
+  right: 20rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.15);
+  max-height: 400rpx;
+  overflow-y: auto;
+  z-index: 1000;
+  opacity: 0;
+  transform: translateY(-10rpx);
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.search-suggestions.visible {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+/* 建议项 */
+.suggestion-item {
+  padding: 24rpx 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  transition: background-color 0.2s ease;
+}
+
+.suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.suggestion-item:active {
+  background: #f8f9fa;
+}
+
+.suggestion-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 暗色主题支持 */
+@media (prefers-color-scheme: dark) {
+  .search-bar {
+    background: #2d3748;
+    box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.3);
+  }
+  
+  .search-input {
+    color: #ffffff;
+  }
+  
+  .search-input::placeholder {
+    color: #a0aec0;
+  }
+  
+  .clear-btn {
+    background: #4a5568;
+    color: #a0aec0;
+  }
+  
+  .search-suggestions {
+    background: #2d3748;
+    box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.4);
+  }
+  
+  .suggestion-item {
+    border-bottom-color: #4a5568;
+  }
+  
+  .suggestion-item:active {
+    background: #4a5568;
+  }
+  
+  .suggestion-text {
+    color: #a0aec0;
+  }
+}

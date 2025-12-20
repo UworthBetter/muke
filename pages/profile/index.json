@@ -1,0 +1,12 @@
+{
+  "usingComponents": {
+    "page-header": "/components/common/PageHeader",
+    "login-button": "/components/login-button/login-button"
+  },
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": false,
+  "backgroundColor": "#f8f9fa",
+  "backgroundTextStyle": "dark",
+  "navigationBarTextStyle": "black",
+  "disableScroll": false
+}

@@ -1,0 +1,197 @@
+<!-- 藏品详情页面 -->
+<view class="detail-container">
+  <!-- 头部图片区域 -->
+  <view class="header-section">
+    <image class="detail-image" src="{{collection.image}}" mode="aspectFit" lazy-load="true" />
+    <view class="image-overlay">
+      <view class="back-btn" bindtap="goBack">
+        <text class="back-icon">←</text>
+        <text class="back-text">返回</text>
+      </view>
+      <view class="type-badge">{{collection.type}}</view>
+    </view>
+  </view>
+
+  <!-- 内容和讨论区的滚动容器 -->
+  <scroll-view class="main-scroll-container" scroll-y="true">
+    <!-- 内容区域 -->
+    <view class="content-section">
+      <!-- 基本信息 -->
+      <view class="info-card">
+        <text class="collection-title">{{collection.title}}</text>
+        <text class="collection-creator">创作者：{{collection.creator}}</text>
+        
+        <view class="price-section" wx:if="{{collection.priceValue}}">
+          <text class="price-label">{{collection.priceLabel}}：</text>
+          <text class="price-value">{{collection.priceValue}}</text>
+        </view>
+
+        <view class="description-section">
+          <text class="description-title">作品描述</text>
+          <text class="description-content">{{collection.description}}</text>
+        </view>
+      </view>
+
+      <!-- 详细信息 -->
+      <view class="detail-card">
+        <text class="detail-title">详细信息</text>
+        
+        <view class="detail-item">
+          <text class="detail-label">作者：</text>
+          <text class="detail-value">{{collection.author}}</text>
+        </view>
+        
+        <view class="detail-item">
+          <text class="detail-label">创建时间：</text>
+          <text class="detail-value">{{collection.createTime}}</text>
+        </view>
+        
+        <view class="detail-item" wx:if="{{collection.edition}}">
+          <text class="detail-label">发行数量：</text>
+          <text class="detail-value">{{collection.edition}}</text>
+        </view>
+        
+        <view class="detail-item" wx:if="{{collection.fileSize}}">
+          <text class="detail-label">文件大小：</text>
+          <text class="detail-value">{{collection.fileSize}}</text>
+        </view>
+      </view>
+
+      <!-- 标签区域 -->
+      <view class="tags-card" wx:if="{{collection.tags && collection.tags.length}}">
+        <text class="tags-title">作品标签</text>
+        <view class="tags-container">
+          <text class="tag-item" wx:for="{{collection.tags}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+
+      <!-- 3D模型预览区域 -->
+      <view class="model-section" wx:if="{{collection.type === '3d' && collection.modelPath}}">
+        <text class="model-title">3D模型预览</text>
+        <view class="model-viewer-container" bindtap="viewFullModel">
+          <!-- 3D模型查看器 -->
+          <model-generic-viewer
+            model-path="{{collection.modelPath}}"
+            position="0 0 0"
+            scale="1 1 1"
+            rotation="0 0 0"
+            camera-position="0 0 3"
+            camera-clear-color="0.925 0.925 0.925 1"
+            camera-near="0.1"
+            camera-far="1000"
+            camera-fov="60"
+            ambient-light-color="1 1 1"
+            ambient-light-intensity="1.0"
+            main-light-rotation="45 45 0"
+            main-light-color="1 1 1"
+            main-light-intensity="2"
+            render-scale="1.0"
+            antialias="true"
+            preserve-drawing-buffer="false"
+            fps="30"
+            disable-scroll="true"
+            bind:ready="handleModelReady"
+            bind:loaded="handleModelLoaded"
+            bind:error="handleModelError">
+          </model-generic-viewer>
+          
+          <view class="model-hint-overlay">
+            <text class="model-hint-text">点击查看完整3D模型</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 讨论区 -->
+    <view class="discussion-section">
+      <view class="discussion-header">
+        <view class="discussion-title">
+          <text>💬 互动讨论</text>
+        </view>
+        <text class="discussion-count">{{commentsList.length || 0}} 条评论</text>
+      </view>
+
+      <!-- 评论输入框 -->
+      <view class="comment-input-container">
+        <view class="comment-input-wrapper">
+          <image class="user-avatar-input" src="{{userInfo.avatar || '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
+          <textarea 
+            class="comment-input-box" 
+            placeholder="分享你的见解..." 
+            value="{{commentText}}"
+            bindinput="onCommentInput"
+            maxlength="200"
+            auto-height="{{true}}"
+          ></textarea>
+          <button class="comment-submit-btn" bindtap="submitComment" disabled="{{!commentText.trim()}}">
+            发送
+          </button>
+        </view>
+      </view>
+
+      <!-- 评论列表 -->
+      <scroll-view class="comments-list" scroll-y="true" bindscrolltolower="loadMoreComments" wx:if="{{commentsList.length > 0}}">
+        <view class="comment-item" wx:for="{{commentsList}}" wx:key="id">
+          <image class="comment-avatar" src="{{item.userAvatar || '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
+          <view class="comment-content">
+            <view class="comment-header">
+              <text class="comment-username">{{item.userName}}</text>
+              <text class="comment-time">{{item.createdAt}}</text>
+            </view>
+            <text class="comment-text">{{item.content}}</text>
+            <view class="comment-actions">
+              <view class="comment-action" bindtap="toggleLike" data-id="{{item.id}}">
+                <text class="comment-action-icon">{{item.isLiked ? '❤️' : '🤍'}}</text>
+                <text>{{item.likeCount || 0}}</text>
+              </view>
+              <view class="comment-action" bindtap="showReplyInput" data-id="{{item.id}}">
+                <text class="comment-action-icon">💬</text>
+                <text>回复</text>
+              </view>
+            </view>
+
+            <!-- 回复区域 -->
+            <view class="reply-container" wx:if="{{item.replies && item.replies.length > 0}}">
+              <view class="reply-item" wx:for="{{item.replies}}" wx:key="id" wx:for-item="reply">
+                <image class="reply-avatar" src="{{reply.userAvatar || '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
+                <view class="reply-content">
+                  <text class="reply-username">{{reply.userName}}</text>
+                  <text class="reply-text">{{reply.content}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 回复输入框 -->
+            <view class="comment-input-wrapper" wx:if="{{item.showReplyInput}}" style="margin-top: 12rpx;">
+              <image class="user-avatar-input" src="{{userInfo.avatar || '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill" style="width: 50rpx; height: 50rpx;"></image>
+              <textarea 
+                class="comment-input-box" 
+                placeholder="回复 {{item.userName}}..." 
+                value="{{item.replyText}}"
+                bindinput="onReplyInput"
+                data-id="{{item.id}}"
+                maxlength="200"
+                auto-height="{{true}}"
+                style="min-height: 60rpx; font-size: 24rpx;"
+              ></textarea>
+              <button class="comment-submit-btn" bindtap="submitReply" data-id="{{item.id}}" disabled="{{!item.replyText.trim()}}" style="padding: 12rpx 16rpx; font-size: 24rpx;">
+                回复
+              </button>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 空状态 -->
+      <view class="empty-comments" wx:if="{{commentsList.length === 0}}">
+        <view class="empty-comments-icon">💭</view>
+        <text>暂无评论，快来发表第一条评论吧！</text>
+      </view>
+
+      <!-- 加载更多 -->
+      <view class="load-more-btn" bindtap="loadMoreComments" wx:if="{{hasMoreComments && commentsList.length > 0}}">
+        加载更多评论
+      </view>
+    </view>
+  </scroll-view>
+</view>

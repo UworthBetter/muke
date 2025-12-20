@@ -1,0 +1,60 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/art-gallery/index",
+    "pages/community/index",
+    "pages/profile/index",
+    "pages/collection-detail/index",
+    "pages/favorites/index",
+    "pages/post-detail/index",
+    "pages/cloud-migration/index",
+    "pages/invite-friends/index",
+    "pages/activity-center/index"
+  ],
+  "subpackages": [
+    {
+      "root": "packages/models",
+      "name": "models",
+      "pages": [
+        "model-generic-display/index"
+      ]
+    }
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTitleText": "数字藏品",
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#FF6B35",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/art-gallery/index",
+        "text": "藏品"
+      },
+      {
+        "pagePath": "pages/community/index",
+        "text": "社区"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+
+  "renderer": "webview"
+}

@@ -1,0 +1,121 @@
+<!-- 社区页面 - Pinterest瀑布流布局 -->
+<page-header title="社区"></page-header>
+
+<!-- 顶部搜索和筛选区域 -->
+<view class="community-header">
+  <view class="search-section">
+    <view class="search-bar">
+      <icon type="search" size="16" color="#999"></icon>
+      <text class="search-placeholder">搜索藏品、经验分享...</text>
+    </view>
+    <view class="filter-btn" bindtap="showFilter">
+      <icon type="filter" size="18" color="#FF6B35"></icon>
+    </view>
+  </view>
+
+  <!-- 标签筛选 -->
+  <scroll-view class="category-scroll" scroll-x="true" show-scrollbar="false">
+    <view class="category-item {{currentCategory === 'all' ? 'active' : ''}}" bindtap="switchCategory" data-category="all">
+      <text>全部</text>
+    </view>
+    <view class="category-item {{currentCategory === 'festival' ? 'active' : ''}}" bindtap="switchCategory" data-category="festival">
+      <text>节庆体验</text>
+    </view>
+    <view class="category-item {{currentCategory === 'ars' ? 'active' : ''}}" bindtap="switchCategory" data-category="ars">
+      <text>AR/VR互动</text>
+    </view>
+    <view class="category-item {{currentCategory === 'culture' ? 'active' : ''}}" bindtap="switchCategory" data-category="culture">
+      <text>非遗传承</text>
+    </view>
+    <view class="category-item {{currentCategory === 'discussion' ? 'active' : ''}}" bindtap="switchCategory" data-category="discussion">
+      <text>传承讨论</text>
+    </view>
+    <view class="category-item {{currentCategory === 'tutorial' ? 'active' : ''}}" bindtap="switchCategory" data-category="tutorial">
+      <text>数字教学</text>
+    </view>
+  </scroll-view>
+</view>
+
+<!-- 瀑布流容器 -->
+<view class="waterfall-container">
+  <block wx:for="{{waterfallColumns}}" wx:key="index">
+    <view class="waterfall-column">
+      <block wx:for="{{item}}" wx:key="id" wx:for-item="card">
+        <view class="waterfall-card" bindtap="goToPostDetail" data-id="{{card.id}}">
+          <!-- 用户信息 -->
+          <view class="card-header">
+            <image class="user-avatar" src="{{card.userAvatar}}" mode="aspectFill" binderror="onAvatarError" data-id="{{card.id}}"></image>
+            <view class="user-info">
+              <text class="username">{{card.username}}</text>
+              <text class="post-time">{{card.timeAgo}}</text>
+            </view>
+            <view class="user-level" wx:if="{{card.level}}">
+              <text class="level-text">{{card.level}}</text>
+            </view>
+          </view>
+
+  <!-- 标题 -->
+          <text class="card-title" wx:if="{{card.title}}">{{card.title}}</text>
+
+          <!-- 图片区域 -->
+          <view class="card-images" wx:if="{{card.images && card.images.length > 0}}">
+            <block wx:for="{{card.images}}" wx:key="index" wx:for-item="image">
+              <image
+                class="card-image {{card.images.length === 1 ? 'single' : 'multiple'}}"
+                src="{{image}}"
+                mode="widthFix"
+                lazy-load="true"
+                bindload="onImageLoad"
+                binderror="onImageError"
+                data-card-id="{{card.id}}"
+                data-index="{{index}}"
+              ></image>
+            </block>
+          </view>
+
+          <!-- 内容文字 -->
+          <text class="card-content" wx:if="{{card.content}}">{{card.content}}</text>
+
+          <!-- 标签 -->
+          <view class="card-tags" wx:if="{{card.tags && card.tags.length > 0}}">
+            <block wx:for="{{card.tags}}" wx:key="index" wx:for-item="tag">
+              <text class="tag">#{{tag}}</text>
+            </block>
+          </view>
+
+          <!-- 互动信息 -->
+          <view class="card-actions">
+            <view class="action-item" catchtap="toggleLike" data-id="{{card.id}}">
+              <icon type="{{card.isLiked ? 'heart-filled' : 'heart'}}" size="16" color="{{card.isLiked ? '#FF6B35' : '#999'}}"></icon>
+              <text class="action-count">{{card.likeCount}}</text>
+            </view>
+            <view class="action-item">
+              <icon type="comment" size="16" color="#999"></icon>
+              <text class="action-count">{{card.commentCount}}</text>
+            </view>
+            <view class="action-item">
+              <icon type="eye" size="16" color="#999"></icon>
+              <text class="action-count">{{card.viewCount}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </block>
+</view>
+
+<!-- 加载状态 -->
+<view class="load-status" wx:if="{{loading}}">
+  <view class="loading-spinner"></view>
+  <text class="load-text">加载中...</text>
+</view>
+
+<view class="load-status" wx:elif="{{!hasMore}}">
+  <text class="load-text">已经到底啦 ~</text>
+</view>
+
+<!-- 悬浮发布按钮 -->
+<view class="floating-publish" bindtap="goToPublish">
+  <icon type="plus" size="20" color="#fff"></icon>
+  <text class="publish-text">发布</text>
+</view>

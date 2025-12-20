@@ -1,0 +1,27 @@
+<!-- 登录按钮组件 -->
+<view class="login-container">
+  <!-- 加载状态 -->
+  <view wx:if="{{isLoading}}" class="loading-state">
+    <text class="loading-text">检查登录状态...</text>
+  </view>
+  
+  <!-- 未登录状态 -->
+  <view wx:if="{{!isLoading && !isLoggedIn}}">
+    <button 
+      class="login-btn"
+      bindtap="handleLogin"
+      open-type="getUserInfo"
+      lang="zh_CN"
+    >
+      <image class="wechat-icon" src="/assets/images/wechat-icon.png" />
+      <text class="login-text">微信一键登录</text>
+    </button>
+  </view>
+  
+  <!-- 已登录状态 -->
+  <view wx:if="{{!isLoading && isLoggedIn}}" class="user-info">
+    <image class="avatar" src="{{userInfo.avatarUrl}}" />
+    <text class="nickname">{{userInfo.nickName}}</text>
+    <button class="logout-btn" bindtap="handleLogout">退出</button>
+  </view>
+</view>

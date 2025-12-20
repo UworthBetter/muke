@@ -1,0 +1,68 @@
+<view class="model-info-panel">
+  <view class="model-header">
+    <image class="model-preview" src="{{modelInfo.previewImage}}" mode="aspectFill"></image>
+    <view class="model-basic-info">
+      <text class="model-name">{{modelInfo.name}}</text>
+      <view class="model-tags">
+        <block wx:for="{{modelInfo.tags}}" wx:key="index">
+          <text class="tag">{{item}}</text>
+        </block>
+      </view>
+    </view>
+  </view>
+  
+  <view class="model-details">
+    <view class="detail-section">
+      <text class="section-title">模型描述</text>
+      <text class="description">{{modelInfo.description}}</text>
+    </view>
+    
+    <view class="detail-section">
+      <text class="section-title">作者信息</text>
+      <view class="author-info">
+        <image class="author-avatar" src="{{modelInfo.authorAvatar}}" mode="aspectFill"></image>
+        <text class="author-name">{{modelInfo.author}}</text>
+      </view>
+    </view>
+    
+    <view class="detail-section">
+      <text class="section-title">技术参数</text>
+      <view class="tech-params">
+        <view class="param-row">
+          <text class="param-label">顶点数:</text>
+          <text class="param-value">{{modelInfo.details.vertices}}</text>
+        </view>
+        <view class="param-row">
+          <text class="param-label">面数:</text>
+          <text class="param-value">{{modelInfo.details.faces}}</text>
+        </view>
+        <view class="param-row">
+          <text class="param-label">贴图数:</text>
+          <text class="param-value">{{modelInfo.details.textures}}</text>
+        </view>
+        <view class="param-row">
+          <text class="param-label">动画数:</text>
+          <text class="param-value">{{modelInfo.details.animations}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <view class="detail-section">
+      <text class="section-title">文件信息</text>
+      <view class="file-info">
+        <view class="info-row">
+          <text class="info-label">文件大小:</text>
+          <text class="info-value">{{modelInfo.fileSize}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">创建时间:</text>
+          <text class="info-value">{{modelInfo.createTime}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">授权协议:</text>
+          <text class="info-value">{{modelInfo.license}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

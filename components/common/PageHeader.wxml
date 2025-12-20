@@ -1,0 +1,24 @@
+<!-- 统一页面顶部导航组件 -->
+<view class="page-header">
+  <!-- 状态栏占位 -->
+  <view class="status-bar-placeholder"></view>
+  
+  <!-- 导航栏内容 -->
+  <view class="nav-bar">
+    <!-- 左侧区域（可选） -->
+    <view class="nav-left">
+      <slot name="left"></slot>
+    </view>
+    
+    <!-- 中央标题 -->
+    <view class="nav-center">
+      <text class="page-title">{{title}}</text>
+      <text class="page-subtitle" wx:if="{{subtitle}}">{{subtitle}}</text>
+    </view>
+    
+    <!-- 右侧区域（可选） -->
+    <view class="nav-right">
+      <slot name="right"></slot>
+    </view>
+  </view>
+</view>

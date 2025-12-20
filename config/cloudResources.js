@@ -1,0 +1,184 @@
+/**
+ * 云端资源配置
+ * 存储已上传到CloudBase静态托管的资源URL
+ */
+
+// 云端静态资源基础URL
+const CLOUD_BASE_URL = 'https://cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com'
+
+// 图片资源路径
+const images = {
+  // Logo和二维码
+  logo: `${CLOUD_BASE_URL}/assets/logo.png`,
+  qrcode: `${CLOUD_BASE_URL}/assets/qrcode.png`,
+  
+  // 藏品预览图
+  collections: {
+    defaultPreview: `${CLOUD_BASE_URL}/assets/collections/default-preview.jpg`,
+    sushiPreview: `${CLOUD_BASE_URL}/assets/collections/sushi-preview.jpg`,
+    zhuangyuanlangPreview: `${CLOUD_BASE_URL}/assets/collections/zhuangyuanlang-preview.jpg`,
+    // 年画系列预览图
+    nianhuamenshenPreview: `cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/community_preview/nianhuamenshen.jpg`,
+    nianhuawawaPreview: `cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/community_preview/nianhuawawa.jpg`,
+    // 使用实际存在的图片作为替代
+    sample1: `${CLOUD_BASE_URL}/assets/collections/default-preview.jpg`,
+    mechaDragon: `${CLOUD_BASE_URL}/assets/collections/default-preview.jpg`
+  },
+  
+  // 社区预览图
+  community: {
+    zhuangyuanlangPreview: `${CLOUD_BASE_URL}/assets/community_preview/zhuangyuanlang_preview.jpg`,
+    sushiPreview: `${CLOUD_BASE_URL}/assets/community_preview/sushi_preview.jpg`
+  },
+  
+  // 默认头像 - 使用静态托管URL，避免临时URL获取问题
+  defaultAvatar: `${CLOUD_BASE_URL}/assets/images/default-avatar.jpg`,
+  avatar2: `${CLOUD_BASE_URL}/assets/images/avatar-2.jpg`,
+  avatar3: `${CLOUD_BASE_URL}/assets/images/avatar-3.jpg`
+}
+
+// 图标资源路径
+const icons = {
+  // 功能图标
+  blindbox: `${CLOUD_BASE_URL}/assets/icons/blindbox.png`,
+  category: `${CLOUD_BASE_URL}/assets/icons/category.png`,
+  invite: `${CLOUD_BASE_URL}/assets/icons/invite.png`,
+  synthesis: `${CLOUD_BASE_URL}/assets/icons/synthesis.png`
+}
+
+// 3D模型资源路径
+const models = {
+  // 主要模型
+  zhuangyuanlang: `${CLOUD_BASE_URL}/assets/models/%E7%8A%B6%E5%85%83%E9%83%8E.glb`,
+  defaultModel: `${CLOUD_BASE_URL}/assets/models/model.glb`
+}
+
+/**
+ * 获取云端资源URL
+ * @param {string} type 资源类型 (images, icons, models)
+ * @param {string} name 资源名称
+ * @returns {string} 资源URL
+ */
+function getCloudUrl(type, name) {
+  const resourceMap = {
+    images,
+    icons,
+    models
+  }
+  
+  if (resourceMap[type] && resourceMap[type][name]) {
+    return resourceMap[type][name]
+  }
+  
+  console.warn(`资源不存在: ${type}.${name}`)
+  return ''
+}
+
+/**
+ * 获取藏品预览图URL
+ * @param {string} collectionId 藏品ID
+ * @returns {string} 预览图URL
+ */
+function getCollectionPreviewUrl(collectionId) {
+  // 根据藏品ID返回对应的预览图
+  const previewMap = {
+    // 传统藏品预览图
+    'zhuangyuanlang': images.collections.zhuangyuanlangPreview,
+    'sushi': images.collections.sushiPreview,
+    'nianhuamenshen': images.collections.nianhuamenshenPreview,
+    'nianhuawawa': images.collections.nianhuawawaPreview,
+    
+    // 通用藏品ID映射
+    'default': images.collections.defaultPreview,
+    'sample-1': images.collections.sample1,
+    'mecha-dragon': images.collections.mechaDragon,
+    
+    // 年画系列
+    'nianhua': images.collections.nianhuamenshenPreview, // 默认年画使用门神图
+    'men-shen': images.collections.nianhuamenshenPreview,
+    'wa-wa': images.collections.nianhuawawaPreview,
+    
+    // 更多藏品ID映射
+    'collection-1': images.collections.defaultPreview,
+    'collection-2': images.collections.defaultPreview,
+    'collection-3': images.collections.defaultPreview
+  }
+  
+  // 如果有直接映射，返回对应的预览图
+  if (previewMap[collectionId]) {
+    return previewMap[collectionId];
+  }
+  
+  // 如果没有直接映射，尝试从collectionId推断
+  if (collectionId) {
+    // 检查collectionId是否包含特定关键词
+    if (collectionId.includes('nianhua') || collectionId.includes('年画')) {
+      return images.collections.nianhuamenshenPreview;
+    }
+    
+    if (collectionId.includes('men-shen') || collectionId.includes('门神')) {
+      return images.collections.nianhuamenshenPreview;
+    }
+    
+    if (collectionId.includes('wa-wa') || collectionId.includes('娃娃')) {
+      return images.collections.nianhuawawaPreview;
+    }
+    
+    if (collectionId.includes('zhuangyuanlang') || collectionId.includes('状元郎')) {
+      return images.collections.zhuangyuanlangPreview;
+    }
+    
+    if (collectionId.includes('sushi') || collectionId.includes('苏轼')) {
+      return images.collections.sushiPreview;
+    }
+  }
+  
+  // 所有情况都不匹配，返回默认预览图
+  return images.collections.defaultPreview;
+}
+
+/**
+ * 根据collectionId从云存储获取预览图
+ * @param {string} collectionId 藏品ID
+ * @returns {string} 云存储预览图路径
+ */
+function getCloudCollectionPreviewUrl(collectionId) {
+  // 环境ID和存储桶信息
+  const envId = 'cloud1-6g9yfnola1764237';
+  const bucketId = '636c-cloud1-6g9yfnola1764237-1381446991';
+  
+  // 基础云存储路径
+  const cloudBasePath = `cloud://${envId}.${bucketId}/assets/collections`;
+  
+  // 根据collectionId构建云存储路径
+  const fileName = `${collectionId}-preview.jpg`;
+  const cloudPath = `${cloudBasePath}/${fileName}`;
+  
+  console.log(`构建的云存储路径: ${cloudPath}`);
+  return cloudPath;
+}
+
+/**
+ * 获取3D模型URL
+ * @param {string} modelId 模型ID
+ * @returns {string} 模型URL
+ */
+function getModelUrl(modelId) {
+  const modelMap = {
+    'zhuangyuanlang': models.zhuangyuanlang,
+    'default': models.defaultModel
+  }
+  
+  return modelMap[modelId] || models.defaultModel
+}
+
+module.exports = {
+  CLOUD_BASE_URL,
+  images,
+  icons,
+  models,
+  getCloudUrl,
+  getCollectionPreviewUrl,
+  getCloudCollectionPreviewUrl,
+  getModelUrl
+}

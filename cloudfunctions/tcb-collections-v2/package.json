@@ -1,0 +1,9 @@
+{
+  "name": "tcb-collections-v2",
+  "version": "1.0.0",
+  "description": "藏品管理云函数 - 支持获取藏品列表、详情、搜索等功能",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

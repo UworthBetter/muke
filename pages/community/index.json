@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "page-header": "../../components/common/PageHeader"
+  },
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 100
+}

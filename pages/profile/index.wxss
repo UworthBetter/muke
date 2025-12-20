@@ -1,0 +1,2450 @@
+/* 精致现代化个人资料页面样式 */
+
+.profile-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  padding-bottom: 80rpx;
+}
+
+/* 用户头部区域 - 精致设计 */
+.user-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 120rpx 40rpx 70rpx;
+  color: white;
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 40rpx 40rpx;
+}
+
+.user-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+  z-index: 1;
+}
+
+.user-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60rpx;
+  background: linear-gradient(to bottom, transparent 0%, rgba(255,255,255,0.1) 100%);
+  z-index: 1;
+}
+
+.user-avatar-section {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+  position: relative;
+  z-index: 2;
+}
+
+/* 登录区域样式 */
+.login-section {
+  margin-bottom: 40rpx;
+  position: relative;
+  z-index: 2;
+}
+
+.user-avatar {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  border: 6rpx solid #8B5CF6;
+  margin-right: 35rpx;
+  box-shadow: 
+    0 8rpx 32rpx rgba(139, 92, 246, 0.3),
+    0 4rpx 16rpx rgba(139, 92, 246, 0.2),
+    inset 0 1rpx 2rpx rgba(255, 255, 255, 0.8);
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 6rpx 20rpx rgba(139, 92, 246, 0.4));
+}
+
+.user-avatar:active {
+  transform: scale(0.95);
+  box-shadow: 
+    0 4rpx 16rpx rgba(139, 92, 246, 0.4),
+    inset 0 1rpx 2rpx rgba(255, 255, 255, 0.9);
+  border-color: #7C3AED;
+}
+
+/* 头像悬停效果 - 紫色粒子环绕 */
+.user-avatar:hover {
+  transform: scale(1.08);
+  border-color: #A78BFA;
+  box-shadow: 
+    0 12rpx 48rpx rgba(139, 92, 246, 0.5),
+    0 6rpx 24rpx rgba(139, 92, 246, 0.3),
+    inset 0 2rpx 4rpx rgba(255, 255, 255, 0.9);
+  filter: drop-shadow(0 8rpx 32rpx rgba(139, 92, 246, 0.6));
+}
+
+/* 紫色粒子环绕效果 */
+.user-avatar::before {
+  content: '';
+  position: absolute;
+  top: -10rpx;
+  left: -10rpx;
+  right: -10rpx;
+  bottom: -10rpx;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0%,
+    rgba(139, 92, 246, 0.1) 10%,
+    rgba(168, 85, 247, 0.2) 20%,
+    rgba(192, 132, 252, 0.3) 30%,
+    rgba(139, 92, 246, 0.2) 40%,
+    rgba(124, 58, 237, 0.1) 50%,
+    transparent 60%,
+    rgba(139, 92, 246, 0.1) 70%,
+    rgba(168, 85, 247, 0.2) 80%,
+    rgba(192, 132, 252, 0.3) 90%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  z-index: -1;
+  animation: particleRotate 3s linear infinite;
+}
+
+.user-avatar:hover::before {
+  opacity: 1;
+}
+
+@keyframes particleRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 紫色光晕效果 */
+.user-avatar::after {
+  content: '';
+  position: absolute;
+  top: -4rpx;
+  left: -4rpx;
+  right: -4rpx;
+  bottom: -4rpx;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(139, 92, 246, 0.3) 0%,
+    rgba(139, 92, 246, 0.1) 40%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: -1;
+}
+
+.user-avatar:hover::after {
+  opacity: 1;
+  animation: glowPulse 2s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+/* 数字艺术主题文字效果 */
+.user-avatar:hover + .user-info .user-name::after {
+  content: '数字艺术';
+  display: block;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #A78BFA;
+  margin-top: 8rpx;
+  text-shadow: 0 2rpx 8rpx rgba(139, 92, 246, 0.4);
+  animation: textGlow 2s ease-in-out infinite;
+}
+
+@keyframes textGlow {
+  0%, 100% {
+    opacity: 0.8;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2rpx);
+  }
+}
+
+.user-info {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+  display: block;
+  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.3);
+}
+
+.user-id {
+  font-size: 26rpx;
+  opacity: 0.9;
+  margin-bottom: 16rpx;
+  display: block;
+  text-shadow: 0 1rpx 2rpx rgba(0,0,0,0.3);
+}
+
+.user-level {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10rpx);
+  padding: 12rpx 20rpx;
+  border-radius: 25rpx;
+  width: fit-content;
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.user-level:active {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(0.95);
+}
+
+.level-text {
+  font-size: 24rpx;
+  margin-right: 8rpx;
+  font-weight: 600;
+}
+
+.user-stats {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.stat-item {
+  flex: 1;
+  padding: 20rpx;
+  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10rpx);
+  margin: 0 10rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.stat-item:active {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(0.95);
+}
+
+.stat-value {
+  font-size: 36rpx;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 8rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.3);
+}
+
+.stat-label {
+  font-size: 26rpx;
+  opacity: 0.9;
+  text-shadow: 0 1rpx 2rpx rgba(0,0,0,0.3);
+}
+
+/* 资产概览 - 精致设计 */
+.assets-section {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(30rpx);
+  margin: -50rpx 30rpx 50rpx;
+  border-radius: 30rpx;
+  padding: 50rpx 40rpx;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.15);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  position: relative;
+  z-index: 3;
+}
+
+.assets-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.02) 0%, rgba(118, 75, 162, 0.02) 100%);
+  border-radius: 30rpx;
+  z-index: -1;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #212529;
+  position: relative;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -8rpx;
+  left: 0;
+  width: 40rpx;
+  height: 4rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 2rpx;
+}
+
+.section-more {
+  font-size: 26rpx;
+  color: #6c757d;
+  font-weight: 500;
+  padding: 12rpx 24rpx;
+  border-radius: 25rpx;
+  background: rgba(108, 117, 125, 0.1);
+  transition: all 0.3s ease;
+}
+
+.section-more:active {
+  background: rgba(108, 117, 125, 0.2);
+  transform: translateX(2rpx);
+}
+
+.assets-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30rpx;
+}
+
+.asset-item {
+  text-align: center;
+  padding: 35rpx 25rpx;
+  border-radius: 25rpx;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20rpx);
+  border: 1rpx solid rgba(255, 255, 255, 0.5);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+}
+
+.asset-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.6), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.asset-item:hover::before {
+  opacity: 1;
+}
+
+.asset-item:active {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-5rpx) scale(1.02);
+  box-shadow: 0 15rpx 40rpx rgba(0, 0, 0, 0.2);
+}
+
+.asset-icon {
+  width: 90rpx;
+  height: 90rpx;
+  border-radius: 25rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 25rpx;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 12rpx 35rpx rgba(0, 0, 0, 0.2);
+  border: 2rpx solid rgba(255, 255, 255, 0.5);
+}
+
+.asset-icon::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.asset-icon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+  border-radius: 25rpx;
+}
+
+.asset-item:hover .asset-icon::before {
+  opacity: 1;
+}
+
+.asset-icon.balance {
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8E53 50%, #FFA726 100%);
+  box-shadow: 0 12rpx 35rpx rgba(255, 107, 53, 0.4);
+}
+
+.asset-icon.points {
+  background: linear-gradient(135deg, #FFD700 0%, #FFE55C 50%, #FFEC8B 100%);
+  box-shadow: 0 12rpx 35rpx rgba(255, 215, 0, 0.4);
+}
+
+.asset-icon.coupons {
+  background: linear-gradient(135deg, #52C41A 0%, #73D13D 50%, #95DE64 100%);
+  box-shadow: 0 12rpx 35rpx rgba(82, 196, 26, 0.4);
+}
+
+.asset-icon.nfts {
+  background: linear-gradient(135deg, #1890FF 0%, #40A9FF 50%, #69C0FF 100%);
+  box-shadow: 0 12rpx 35rpx rgba(24, 144, 255, 0.4);
+}
+
+.asset-icon icon {
+  filter: drop-shadow(0 3rpx 6rpx rgba(0, 0, 0, 0.3));
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.asset-item:hover .asset-icon {
+  transform: translateY(-12rpx) scale(1.2) rotate(5deg);
+  box-shadow: 0 25rpx 60rpx rgba(0, 0, 0, 0.4);
+  animation: iconFloat 2s ease-in-out infinite;
+}
+
+.asset-item:hover .asset-icon icon {
+  transform: scale(1.4) rotate(15deg);
+  filter: drop-shadow(0 8rpx 16rpx rgba(0, 0, 0, 0.5));
+}
+
+@keyframes iconFloat {
+  0%, 100% {
+    transform: translateY(-12rpx) scale(1.2) rotate(5deg);
+  }
+  50% {
+    transform: translateY(-15rpx) scale(1.25) rotate(7deg);
+  }
+}
+
+/* 图标悬停特殊效果 */
+.asset-item:hover .asset-icon.balance {
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8E53 30%, #FFA726 70%, #FFB74D 100%);
+  box-shadow: 0 25rpx 60rpx rgba(255, 107, 53, 0.6);
+}
+
+.asset-item:hover .asset-icon.points {
+  background: linear-gradient(135deg, #FFD700 0%, #FFE55C 30%, #FFEC8B 70%, #FFF3B8 100%);
+  box-shadow: 0 25rpx 60rpx rgba(255, 215, 0, 0.6);
+}
+
+.asset-item:hover .asset-icon.coupons {
+  background: linear-gradient(135deg, #52C41A 0%, #73D13D 30%, #95DE64 70%, #B7EB8F 100%);
+  box-shadow: 0 25rpx 60rpx rgba(82, 196, 26, 0.6);
+}
+
+.asset-item:hover .asset-icon.nfts {
+  background: linear-gradient(135deg, #1890FF 0%, #40A9FF 30%, #69C0FF 70%, #91D5FF 100%);
+  box-shadow: 0 25rpx 60rpx rgba(24, 144, 255, 0.6);
+}
+
+/* 特殊图标效果和微动画 */
+.asset-icon.balance icon {
+  color: #FFFFFF;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+  animation: pulseBalance 3s ease-in-out infinite;
+}
+
+.asset-icon.points icon {
+  color: #FFFFFF;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+  animation: sparklePoints 4s ease-in-out infinite;
+}
+
+.asset-icon.coupons icon {
+  color: #FFFFFF;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+  animation: bounceCoupons 3.5s ease-in-out infinite;
+}
+
+.asset-icon.nfts icon {
+  color: #FFFFFF;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+  animation: rotateNFTs 5s linear infinite;
+}
+
+/* 余额图标脉冲效果 */
+@keyframes pulseBalance {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 3rpx 6rpx rgba(0, 0, 0, 0.3));
+  }
+  50% {
+    transform: scale(1.1);
+    filter: drop-shadow(0 5rpx 10rpx rgba(255, 107, 53, 0.6));
+  }
+}
+
+/* 积分图标闪烁效果 */
+@keyframes sparklePoints {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 3rpx 6rpx rgba(0, 0, 0, 0.3));
+  }
+  25% {
+    opacity: 0.8;
+    filter: drop-shadow(0 4rpx 8rpx rgba(255, 215, 0, 0.5));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 5rpx 10rpx rgba(255, 215, 0, 0.7));
+  }
+  75% {
+    opacity: 0.9;
+    filter: drop-shadow(0 3rpx 6rpx rgba(255, 215, 0, 0.4));
+  }
+}
+
+/* 优惠券图标弹跳效果 */
+@keyframes bounceCoupons {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-5rpx);
+  }
+  60% {
+    transform: translateY(-3rpx);
+  }
+}
+
+/* 数字藏品图标旋转效果 */
+@keyframes rotateNFTs {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 资产数值特殊效果 */
+.asset-value {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #212529;
+  display: block;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.asset-item:hover .asset-value {
+  color: #667eea;
+  transform: scale(1.05);
+  text-shadow: 0 2rpx 4rpx rgba(102, 126, 234, 0.2);
+}
+
+.asset-label {
+  font-size: 28rpx;
+  color: #6c757d;
+  display: block;
+  margin-bottom: 15rpx;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.asset-item:hover .asset-label {
+  color: #495057;
+  transform: translateY(-2rpx);
+}
+
+/* 资产卡片悬停增强效果 */
+.asset-item:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-10rpx) scale(1.05);
+  box-shadow: 0 30rpx 80rpx rgba(0, 0, 0, 0.3);
+  border-color: rgba(102, 126, 234, 0.5);
+  animation: cardHover 3s ease-in-out infinite;
+}
+
+@keyframes cardHover {
+  0%, 100% {
+    transform: translateY(-10rpx) scale(1.05);
+    box-shadow: 0 30rpx 80rpx rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    transform: translateY(-12rpx) scale(1.06);
+    box-shadow: 0 35rpx 90rpx rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* 资产触摸交互效果 */
+.asset-item {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: idleFloat 6s ease-in-out infinite;
+}
+
+/* 性能优化：移除闲置动画，使用简单悬停效果 */
+.asset-item {
+  transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.asset-item:hover {
+  transform: translateY(-4rpx) scale(1.02);
+  box-shadow: 0 15rpx 40rpx rgba(0, 0, 0, 0.2);
+  transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* 性能优化：简化悬停动画 */
+.asset-item:hover {
+  transform: translateY(-6rpx) scale(1.03);
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              box-shadow 0.3s ease;
+  box-shadow: 0 20rpx 50rpx rgba(0, 0, 0, 0.25);
+}
+
+/* 性能优化：简化图标动画 */
+.asset-item:hover .asset-icon {
+  transform: scale(1.15);
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  filter: brightness(1.05);
+}
+
+/* 移除复杂动画，使用过渡效果 */
+.asset-item {
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  animation: none; /* 移除无限动画 */
+}
+
+.asset-item:hover {
+  animation: none; /* 移除悬停时的无限动画 */
+}
+
+/* 性能优化：简化背景光效 */
+.asset-item:hover::before {
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+}
+
+/* 重新设计：现代悬停效果 */
+.asset-item {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border: 2rpx solid transparent;
+}
+
+/* 悬停时的光晕效果 */
+.asset-item:hover {
+  transform: translateY(-4rpx);
+  box-shadow: 0 20rpx 40rpx rgba(0, 0, 0, 0.15);
+  border-color: rgba(102, 126, 234, 0.3);
+}
+
+/* 动态波纹效果 */
+.asset-item::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, transparent 70%);
+  transform: translate(-50%, -50%);
+  transition: all 0.6s ease;
+  opacity: 0;
+}
+
+.asset-item:hover::before {
+  width: 200%;
+  height: 200%;
+  opacity: 0.4;
+}
+
+/* 边框呼吸效果 */
+.asset-item::after {
+  content: '';
+  position: absolute;
+  top: -2rpx;
+  left: -2rpx;
+  right: -2rpx;
+  bottom: -2rpx;
+  border-radius: 27rpx;
+  background: linear-gradient(135deg, 
+              #667eea 0%, 
+              #764ba2 25%, 
+              #f093fb 50%, 
+              #f5576c 75%, 
+              #667eea 100%);
+  background-size: 400% 400%;
+  z-index: -1;
+  opacity: 0;
+  animation: borderBreath 3s ease-in-out infinite;
+}
+
+.asset-item:hover::after {
+  opacity: 1;
+}
+
+@keyframes borderBreath {
+  0%, 100% {
+    background-position: 0% 50%;
+    opacity: 0.8;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 1;
+  }
+}
+
+/* 点击效果 - 水波纹 */
+.asset-item:active {
+  transform: translateY(-2rpx) scale(0.98);
+  transition: all 0.2s ease;
+}
+
+.asset-item:active::after {
+  animation-duration: 1s;
+  opacity: 0.9;
+}
+
+/* 触摸状态效果 */
+.asset-item.touching {
+  transform: scale(0.95);
+  box-shadow: 0 15rpx 40rpx rgba(0, 0, 0, 0.2) !important;
+}
+
+.asset-item.touching .asset-icon {
+  transform: scale(0.9) !important;
+  filter: brightness(0.9);
+}
+
+/* 点击波纹效果 */
+.asset-item.click-anim::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: radial-gradient(circle, rgba(102, 126, 234, 0.3) 0%, transparent 70%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: rippleEffect 0.6s ease-out;
+}
+
+@keyframes rippleEffect {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 0.8;
+  }
+  100% {
+    width: 200rpx;
+    height: 200rpx;
+    opacity: 0;
+  }
+}
+
+/* 数值变化动画 */
+.asset-value.changing {
+  animation: valueChange 0.6s ease-in-out;
+}
+
+@keyframes valueChange {
+  0% {
+    transform: scale(1);
+    color: #212529;
+  }
+  50% {
+    transform: scale(1.2);
+    color: #667eea;
+  }
+  100% {
+    transform: scale(1);
+    color: #212529;
+  }
+}
+
+/* 增长指示器动画 */
+.asset-growth {
+  animation: growthPulse 2s ease-in-out infinite;
+}
+
+@keyframes growthPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+.asset-growth.negative {
+  animation: negativePulse 2s ease-in-out infinite;
+}
+
+@keyframes negativePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+/* 状态指示器增强 */
+.asset-status {
+  animation: statusGlow 2s ease-in-out infinite;
+}
+
+@keyframes statusGlow {
+  0%, 100% {
+    box-shadow: 0 0 10rpx rgba(82, 196, 26, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 20rpx rgba(82, 196, 26, 0.8);
+  }
+}
+
+.asset-status.warning {
+  animation: warningGlow 2s ease-in-out infinite;
+}
+
+@keyframes warningGlow {
+  0%, 100% {
+    box-shadow: 0 0 10rpx rgba(250, 173, 20, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 20rpx rgba(250, 173, 20, 0.8);
+  }
+}
+
+.asset-status.danger {
+  animation: dangerGlow 2s ease-in-out infinite;
+}
+
+@keyframes dangerGlow {
+  0%, 100% {
+    box-shadow: 0 0 10rpx rgba(255, 77, 79, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 20rpx rgba(255, 77, 79, 0.8);
+  }
+}
+
+/* 内容区域样式 */
+.asset-content {
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.asset-item:hover .asset-content {
+  transform: translateY(-5rpx);
+}
+
+/* 悬停时的动态边框光效 */
+.asset-item::after {
+  content: '';
+  position: absolute;
+  top: -3rpx;
+  left: -3rpx;
+  right: -3rpx;
+  bottom: -3rpx;
+  background: linear-gradient(45deg, 
+              #667eea, #764ba2, #667eea, #764ba2);
+  background-size: 400% 400%;
+  border-radius: 28rpx;
+  z-index: -2;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  animation: borderFlow 3s linear infinite;
+}
+
+.asset-item:hover::after {
+  opacity: 1;
+  animation: borderFlow 2s linear infinite;
+}
+
+@keyframes borderFlow {
+  0% {
+    background-position: 0% 50%;
+    opacity: 0.6;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 0.9;
+  }
+  100% {
+    background-position: 200% 50%;
+    opacity: 0.6;
+  }
+}
+
+/* 悬停时的内容提升效果 */
+.asset-item:hover .asset-content {
+  transform: translateY(-5rpx);
+  transition: transform 0.3s ease;
+}
+
+/* 重新设计：图标悬浮效果 */
+.asset-icon {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 4rpx 8rpx rgba(0, 0, 0, 0.1));
+}
+
+/* 图标发光效果 */
+.asset-icon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 20rpx;
+  background: inherit;
+  filter: blur(8rpx);
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: -1;
+}
+
+.asset-item:hover .asset-icon {
+  transform: scale(1.2) rotate(5deg);
+  filter: drop-shadow(0 8rpx 16rpx rgba(0, 0, 0, 0.2));
+}
+
+.asset-item:hover .asset-icon::before {
+  opacity: 0.6;
+  transform: scale(1.1);
+}
+
+/* 图标颜色动态变化 */
+.asset-item:hover .asset-icon.balance {
+  background: linear-gradient(135deg, #FF8E53, #FF6B6B);
+  animation: iconPulse 2s ease-in-out infinite;
+}
+
+.asset-item:hover .asset-icon.points {
+  background: linear-gradient(135deg, #FFE55C, #FFD700);
+  animation: iconPulse 2s ease-in-out infinite 0.5s;
+}
+
+.asset-item:hover .asset-icon.coupons {
+  background: linear-gradient(135deg, #73D13D, #52C41A);
+  animation: iconPulse 2s ease-in-out infinite 1s;
+}
+
+.asset-item:hover .asset-icon.nfts {
+  background: linear-gradient(135deg, #40A9FF, #1890FF);
+  animation: iconPulse 2s ease-in-out infinite 1.5s;
+}
+
+@keyframes iconPulse {
+  0%, 100% {
+    transform: scale(1.2) rotate(5deg);
+  }
+  50% {
+    transform: scale(1.25) rotate(7deg);
+  }
+}
+
+/* 点击效果 */
+.asset-item:active .asset-icon {
+  transform: scale(1.1) rotate(0deg);
+  filter: brightness(0.9) drop-shadow(0 2rpx 4rpx rgba(0, 0, 0, 0.1));
+  animation: none;
+}
+
+.asset-item:active .asset-icon::before {
+  opacity: 0.3;
+  transform: scale(1.05);
+}
+
+/* 文字效果优化 */
+.asset-item:hover .asset-name {
+  transform: translateY(-2rpx);
+  color: #667eea;
+  text-shadow: 0 2rpx 4rpx rgba(102, 126, 234, 0.3);
+}
+
+.asset-item:hover .asset-value {
+  transform: scale(1.05);
+  color: #333;
+  font-weight: 600;
+}
+
+/* 性能优化 */
+.asset-item {
+  will-change: transform, box-shadow;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 确保流畅动画 */
+.asset-item,
+.asset-icon,
+.asset-item::before,
+.asset-item::after {
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* 响应式优化 */
+@media (max-width: 750rpx) {
+  .asset-item:hover {
+    transform: translateY(-2rpx);
+    box-shadow: 0 10rpx 20rpx rgba(0, 0, 0, 0.1);
+  }
+  
+  .asset-item:hover .asset-icon {
+    transform: scale(1.15) rotate(3deg);
+  }
+}
+
+/* 性能优化：简化图标悬停效果 */
+.asset-item:hover .asset-icon.balance {
+  transform: scale(1.15);
+  box-shadow: 0 20rpx 50rpx rgba(255, 107, 53, 0.6);
+}
+
+.asset-item:hover .asset-icon.points {
+  transform: scale(1.15);
+  box-shadow: 0 20rpx 50rpx rgba(255, 215, 0, 0.6);
+}
+
+.asset-item:hover .asset-icon.coupons {
+  transform: scale(1.15);
+  box-shadow: 0 20rpx 50rpx rgba(82, 196, 26, 0.6);
+}
+
+.asset-item:hover .asset-icon.nfts {
+  transform: scale(1.15);
+  box-shadow: 0 20rpx 50rpx rgba(24, 144, 255, 0.6);
+}
+
+/* 移除复杂的关键帧动画 */
+.asset-item:hover .asset-icon {
+  animation: none;
+}
+
+@keyframes balanceHover {
+  0%, 100% {
+    transform: translateY(-12rpx) scale(1.2) rotate(5deg);
+  }
+  33% {
+    transform: translateY(-15rpx) scale(1.25) rotate(7deg);
+  }
+  66% {
+    transform: translateY(-10rpx) scale(1.22) rotate(3deg);
+  }
+}
+
+@keyframes pointsHover {
+  0%, 100% {
+    transform: translateY(-12rpx) scale(1.2) rotate(5deg);
+  }
+  25% {
+    transform: translateY(-14rpx) scale(1.23) rotate(8deg);
+  }
+  50% {
+    transform: translateY(-16rpx) scale(1.26) rotate(6deg);
+  }
+  75% {
+    transform: translateY(-13rpx) scale(1.24) rotate(4deg);
+  }
+}
+
+@keyframes couponsHover {
+  0%, 100% {
+    transform: translateY(-12rpx) scale(1.2) rotate(5deg);
+  }
+  20% {
+    transform: translateY(-11rpx) scale(1.18) rotate(2deg);
+  }
+  40% {
+    transform: translateY(-13rpx) scale(1.22) rotate(8deg);
+  }
+  60% {
+    transform: translateY(-15rpx) scale(1.25) rotate(6deg);
+  }
+  80% {
+    transform: translateY(-14rpx) scale(1.23) rotate(3deg);
+  }
+}
+
+@keyframes nftsHover {
+  0%, 100% {
+    transform: translateY(-12rpx) scale(1.2) rotate(5deg);
+  }
+  16% {
+    transform: translateY(-13rpx) scale(1.21) rotate(7deg);
+  }
+  32% {
+    transform: translateY(-14rpx) scale(1.22) rotate(9deg);
+  }
+  48% {
+    transform: translateY(-15rpx) scale(1.23) rotate(11deg);
+  }
+  64% {
+    transform: translateY(-14rpx) scale(1.22) rotate(9deg);
+  }
+  80% {
+    transform: translateY(-13rpx) scale(1.21) rotate(7deg);
+  }
+}
+
+/* 响应式优化 */
+@media (max-width: 750rpx) {
+  .asset-icon {
+    width: 80rpx;
+    height: 80rpx;
+    border-radius: 20rpx;
+  }
+  
+  .asset-item {
+    padding: 30rpx 20rpx;
+  }
+  
+  .asset-value {
+    font-size: 30rpx;
+  }
+  
+  .asset-label {
+    font-size: 26rpx;
+  }
+  
+  /* 移动端触摸优化 */
+  .asset-item:active {
+    transform: scale(0.98);
+    transition: transform 0.1s ease;
+  }
+  
+  .asset-item:active .asset-icon {
+    transform: scale(0.95);
+  }
+}
+
+/* 资产网格布局优化 */
+.assets-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 35rpx;
+}
+
+/* 最终精致调整 */
+.asset-item {
+  position: relative;
+  z-index: 1;
+}
+
+/* 悬停时的整体提升效果 */
+.asset-item:hover {
+  z-index: 10;
+}
+
+/* 确保所有资产选项都有良好的视觉层次 */
+.asset-item:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.asset-item:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.asset-item:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.asset-item:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+/* 性能优化：简化文字和数值效果 */
+.asset-item:hover .asset-label {
+  color: #fff;
+  transition: color 0.2s ease;
+}
+
+.asset-item:hover .asset-value {
+  color: #fff;
+  transition: color 0.2s ease;
+}
+
+/* 移除不必要的变换效果 */
+.asset-item:hover .asset-value,
+.asset-item:hover .asset-unit {
+  transform: none;
+}
+
+/* 悬停时的进度条动画 */
+.asset-item:hover .asset-progress {
+  animation: progressGrow 3s ease-in-out infinite;
+}
+
+@keyframes progressGrow {
+  0% {
+    width: var(--progress-width, 60%);
+  }
+  50% {
+    width: calc(var(--progress-width, 60%) + 10%);
+  }
+  100% {
+    width: var(--progress-width, 60%);
+  }
+}
+
+/* 悬停时的状态指示器动画 */
+.asset-item:hover .status-indicator {
+  animation: statusBlink 1.5s ease-in-out infinite;
+}
+
+@keyframes statusBlink {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 20rpx currentColor;
+  }
+  50% {
+    opacity: 0.7;
+    box-shadow: 0 0 30rpx currentColor;
+  }
+}
+
+/* 悬停时的增长指示器动画 */
+.asset-item:hover .growth-indicator {
+  animation: growthFloat 2s ease-in-out infinite;
+}
+
+@keyframes growthFloat {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-8rpx) scale(1.1);
+  }
+}
+
+/* 悬停时的粒子效果增强 */
+.asset-item:hover .particle {
+  animation: particleFloat 3s ease-in-out infinite;
+}
+
+@keyframes particleFloat {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.6;
+  }
+  25% {
+    transform: translate(10rpx, -15rpx) scale(1.1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(-8rpx, -25rpx) scale(1.2);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(12rpx, -18rpx) scale(1.05);
+    opacity: 0.7;
+  }
+}
+
+/* 悬停时的光晕效果 */
+.asset-item:hover .glow-effect {
+  animation: glowPulse 2s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+}
+
+/* 悬停时的波纹效果 */
+.asset-item:hover .ripple {
+  animation: rippleExpand 2s ease-out infinite;
+}
+
+@keyframes rippleExpand {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+/* 悬停时的微交互反馈 */
+.asset-item:hover {
+  /* 增强的视觉反馈 */
+  z-index: 10;
+  filter: brightness(1.05) contrast(1.1);
+}
+
+/* 性能优化：流光效果性能优化 */
+.asset-item {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  transform: translateZ(0); /* 触发硬件加速 */
+}
+
+/* 性能优化：轻量级动画 */
+.asset-item::before,
+.asset-item::after,
+.asset-icon::before {
+  will-change: transform, opacity;
+}
+
+/* 性能优化：简化悬停效果 */
+.asset-item:hover {
+  filter: none; /* 移除滤镜效果 */
+}
+
+/* 确保流光效果只在悬停时触发 */
+.asset-item::before,
+.asset-item::after,
+.asset-icon::before {
+  pointer-events: none; /* 避免影响交互 */
+}
+
+/* 资产数据实时更新效果 */
+.asset-value.updating {
+  position: relative;
+  overflow: hidden;
+}
+
+.asset-value.updating::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.2), transparent);
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* 资产增长指示器动态效果 */
+.asset-growth.positive {
+  background: linear-gradient(135deg, rgba(82, 196, 26, 0.15) 0%, rgba(82, 196, 26, 0.1) 100%);
+  color: #52C41A;
+  border: 1rpx solid rgba(82, 196, 26, 0.3);
+}
+
+.asset-growth.negative {
+  background: linear-gradient(135deg, rgba(255, 77, 79, 0.15) 0%, rgba(255, 77, 79, 0.1) 100%);
+  color: #FF4D4F;
+  border: 1rpx solid rgba(255, 77, 79, 0.3);
+}
+
+/* 资产状态实时监控 */
+.asset-status.online {
+  background: #52C41A;
+  box-shadow: 0 0 15rpx rgba(82, 196, 26, 0.6);
+}
+
+.asset-status.offline {
+  background: #FF4D4F;
+  box-shadow: 0 0 15rpx rgba(255, 77, 79, 0.6);
+}
+
+.asset-status.loading {
+  background: #FAAD14;
+  box-shadow: 0 0 15rpx rgba(250, 173, 20, 0.6);
+  animation: statusLoading 1.5s ease-in-out infinite;
+}
+
+@keyframes statusLoading {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* 资产卡片加载完成动画 */
+.asset-item.loaded {
+  animation: assetLoadIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes assetLoadIn {
+  0% {
+    opacity: 0;
+    transform: translateY(30rpx) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 资产卡片交互反馈 */
+.asset-item.interactive {
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.asset-item.interactive:active {
+  transform: scale(0.95);
+  transition: transform 0.1s ease;
+}
+
+/* 资产卡片数据可视化 */
+.asset-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 0 0 25rpx 25rpx;
+  overflow: hidden;
+}
+
+.asset-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 0 0 25rpx 25rpx;
+  transition: width 0.5s ease;
+  animation: progressPulse 2s ease-in-out infinite;
+}
+
+@keyframes progressPulse {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 最终精致调整 */
+.asset-item {
+  backdrop-filter: blur(20rpx);
+  -webkit-backdrop-filter: blur(20rpx);
+}
+
+.asset-item:hover {
+  backdrop-filter: blur(10rpx);
+  -webkit-backdrop-filter: blur(10rpx);
+}
+
+/* 资产数据变化动画 */
+.asset-value {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.asset-value::after {
+  content: '';
+  position: absolute;
+  bottom: -2rpx;
+  left: 0;
+  width: 0;
+  height: 3rpx;
+  background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+  background-size: 200% 100%;
+  transition: width 0.6s ease;
+  border-radius: 2rpx;
+}
+
+.asset-item:hover .asset-value::after {
+  width: 100%;
+  animation: gradientFlow 2s linear infinite;
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.asset-item:hover .asset-value {
+  color: #667eea;
+  transform: scale(1.1) translateY(-3rpx);
+  text-shadow: 0 4rpx 8rpx rgba(102, 126, 234, 0.3);
+  font-weight: 800;
+}
+
+/* 标签悬停效果增强 */
+.asset-item:hover .asset-label {
+  color: #495057;
+  transform: translateY(-5rpx) scale(1.05);
+  font-weight: 600;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 资产状态指示器 */
+.asset-status {
+  position: absolute;
+  top: 15rpx;
+  right: 15rpx;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #52C41A;
+  box-shadow: 0 0 10rpx rgba(82, 196, 26, 0.6);
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+.asset-status.warning {
+  background: #FAAD14;
+  box-shadow: 0 0 10rpx rgba(250, 173, 20, 0.6);
+}
+
+.asset-status.danger {
+  background: #FF4D4F;
+  box-shadow: 0 0 10rpx rgba(255, 77, 79, 0.6);
+}
+
+@keyframes statusPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.7;
+  }
+}
+
+/* 资产增长指示器 */
+.asset-growth {
+  position: absolute;
+  bottom: 15rpx;
+  right: 15rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  padding: 4rpx 8rpx;
+  border-radius: 8rpx;
+  background: rgba(82, 196, 26, 0.1);
+  color: #52C41A;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.asset-growth.negative {
+  background: rgba(255, 77, 79, 0.1);
+  color: #FF4D4F;
+}
+
+/* 资产卡片加载骨架 */
+.asset-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeletonLoading 1.5s infinite;
+}
+
+@keyframes skeletonLoading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* 资产卡片特殊效果 */
+.asset-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.03) 0%, transparent 50%);
+  border-radius: 25rpx;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.asset-item:hover::after {
+  opacity: 1;
+}
+
+/* 资产网格布局优化 */
+.assets-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 35rpx;
+}
+
+/* 最终精致调整 */
+.asset-item {
+  position: relative;
+  z-index: 1;
+}
+
+.asset-item:active {
+  transition: all 0.2s ease;
+}
+
+.asset-item:active .asset-icon {
+  transform: scale(0.95);
+  transition: all 0.2s ease;
+}
+
+.asset-label {
+  font-size: 26rpx;
+  color: #6c757d;
+  display: block;
+  margin-bottom: 12rpx;
+  font-weight: 500;
+}
+
+.asset-value {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #212529;
+  display: block;
+}
+
+/* 功能菜单 - 精致设计 */
+.menu-section {
+  padding: 0 30rpx;
+  margin-bottom: 80rpx;
+}
+
+.menu-group {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(30rpx);
+  border-radius: 25rpx;
+  margin-bottom: 35rpx;
+  overflow: hidden;
+  box-shadow: 0 15rpx 45rpx rgba(0, 0, 0, 0.12);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.menu-group:active {
+  transform: translateY(-2rpx);
+  box-shadow: 0 20rpx 50rpx rgba(0, 0, 0, 0.18);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40rpx 35rpx;
+  border-bottom: 1rpx solid rgba(240, 240, 240, 0.6);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.08), transparent);
+  transition: left 0.6s ease;
+}
+
+.menu-item:active::before {
+  left: 100%;
+}
+
+.menu-item:active {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(168, 85, 247, 0.03) 100%);
+  transform: translateX(8rpx);
+  border-left: 4rpx solid #8B5CF6;
+}
+
+.menu-left {
+  display: flex;
+  align-items: center;
+}
+
+.menu-left icon {
+  margin-right: 30rpx;
+  padding: 15rpx;
+  border-radius: 8rpx;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 4rpx 12rpx rgba(139, 92, 246, 0.1);
+  position: relative;
+  border: 1rpx solid rgba(139, 92, 246, 0.2);
+}
+
+/* 收藏图标 - 书签线稿 */
+.menu-item-favor .menu-left icon {
+  color: #8B5CF6 !important;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+  filter: drop-shadow(0 2rpx 4rpx rgba(139, 92, 246, 0.4));
+  transition: all 0.3s ease;
+  border-radius: 8rpx;
+  border: 1rpx solid rgba(139, 92, 246, 0.2);
+}
+
+.menu-item-favor:active .menu-left icon {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.3) 0%, rgba(139, 92, 246, 0.2) 100%);
+  transform: scale(1.15) rotate(5deg);
+  box-shadow: 0 6rpx 20rpx rgba(139, 92, 246, 0.4);
+  color: #7C3AED !important;
+  filter: drop-shadow(0 4rpx 8rpx rgba(139, 92, 246, 0.6));
+  border-color: rgba(139, 92, 246, 0.4);
+}
+
+/* 订单图标 - 购物车线稿 */
+.menu-item-order .menu-left icon {
+  color: #8B5CF6 !important;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+  filter: drop-shadow(0 2rpx 4rpx rgba(139, 92, 246, 0.4));
+  transition: all 0.3s ease;
+  border-radius: 8rpx;
+  border: 1rpx solid rgba(139, 92, 246, 0.2);
+}
+
+.menu-item-order:active .menu-left icon {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.3) 0%, rgba(139, 92, 246, 0.2) 100%);
+  transform: scale(1.15) rotate(5deg);
+  box-shadow: 0 6rpx 20rpx rgba(139, 92, 246, 0.4);
+  color: #7C3AED !important;
+  filter: drop-shadow(0 4rpx 8rpx rgba(139, 92, 246, 0.6));
+  border-color: rgba(139, 92, 246, 0.4);
+}
+
+/* 浅紫渐变点击反馈 */
+.menu-item-favor:active,
+.menu-item-order:active {
+  background: linear-gradient(135deg, 
+              rgba(139, 92, 246, 0.03) 0%, 
+              rgba(168, 85, 247, 0.02) 50%, 
+              rgba(192, 132, 252, 0.03) 100%);
+  border-left: 4rpx solid #8B5CF6;
+}
+
+.menu-item-favor:active::after,
+.menu-item-order:active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, 
+              rgba(139, 92, 246, 0.05) 0%, 
+              rgba(168, 85, 247, 0.03) 50%, 
+              rgba(192, 132, 252, 0.05) 100%);
+  animation: purpleGlow 0.6s ease-out;
+  z-index: -1;
+}
+
+/* 图标填充效果 */
+.menu-item-favor:active .menu-left icon::before,
+.menu-item-order:active .menu-left icon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.2);
+  transform: translate(-50%, -50%);
+  animation: iconFill 0.4s ease-out forwards;
+}
+
+@keyframes iconFill {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+  100% {
+    width: 60rpx;
+    height: 60rpx;
+    opacity: 1;
+  }
+}
+
+/* 其他菜单项的统一紫色主题 */
+.menu-item-nft .menu-left icon,
+.menu-item-setting .menu-left icon,
+.menu-item-help .menu-left icon,
+.menu-item-feedback .menu-left icon {
+  color: #8B5CF6 !important;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+}
+
+.menu-item-nft:active .menu-left icon,
+.menu-item-setting:active .menu-left icon,
+.menu-item-help:active .menu-left icon,
+.menu-item-feedback:active .menu-left icon {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.3) 0%, rgba(139, 92, 246, 0.2) 100%);
+  transform: scale(1.15) rotate(5deg);
+  box-shadow: 0 6rpx 20rpx rgba(139, 92, 246, 0.4);
+  color: #7C3AED !important;
+}
+
+/* 关于我们菜单项 - 保持原样 */
+.menu-item-about .menu-left icon {
+  color: #666 !important;
+  background: linear-gradient(135deg, rgba(108, 117, 125, 0.1) 0%, rgba(108, 117, 125, 0.05) 100%);
+}
+
+.menu-item-about:active .menu-left icon {
+  background: linear-gradient(135deg, rgba(108, 117, 125, 0.2) 0%, rgba(108, 117, 125, 0.1) 100%);
+  transform: scale(1.1);
+  box-shadow: 0 4rpx 12rpx rgba(108, 117, 125, 0.3);
+  color: #495057 !important;
+}
+
+.menu-text {
+  font-size: 30rpx;
+  color: #495057;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.menu-item:active .menu-text {
+  color: #8B5CF6;
+}
+
+/* 紫色渐变点击反馈 */
+.menu-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, 
+              rgba(139, 92, 246, 0.02) 0%, 
+              rgba(168, 85, 247, 0.01) 50%, 
+              rgba(192, 132, 252, 0.02) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.menu-item:active::after {
+  opacity: 1;
+  animation: purpleGlow 0.6s ease-out;
+}
+
+@keyframes purpleGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 图标填充效果 */
+.menu-item:active .menu-left icon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.2);
+  transform: translate(-50%, -50%);
+  animation: iconFill 0.4s ease-out forwards;
+}
+
+@keyframes iconFill {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+  100% {
+    width: 80rpx;
+    height: 80rpx;
+    opacity: 1;
+  }
+}
+
+/* 精致动画效果 */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(40rpx) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatAvatar {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-10rpx) scale(1.02);
+  }
+}
+
+.user-avatar {
+  animation: floatAvatar 6s ease-in-out infinite;
+}
+
+.assets-section {
+  animation: fadeInUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s both;
+}
+
+.menu-group {
+  animation: fadeInUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s both;
+}
+
+.menu-group:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.menu-group:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+/* 微交互效果 */
+.stat-item:hover {
+  transform: translateY(-5rpx) scale(1.02);
+  box-shadow: 0 15rpx 30rpx rgba(255, 255, 255, 0.2);
+}
+
+.asset-item:hover {
+  transform: translateY(-8rpx) scale(1.03);
+  box-shadow: 0 20rpx 40rpx rgba(0, 0, 0, 0.15);
+}
+
+/* 精致响应式设计 */
+@media (max-width: 750rpx) {
+  .user-header {
+    padding: 100rpx 25rpx 60rpx;
+    border-radius: 0 0 30rpx 30rpx;
+  }
+  
+  .user-avatar {
+    width: 140rpx;
+    height: 140rpx;
+    margin-right: 25rpx;
+  }
+  
+  .assets-section {
+    margin: -40rpx 20rpx 40rpx;
+    padding: 40rpx 30rpx;
+    border-radius: 25rpx;
+  }
+  
+  .menu-section {
+    padding: 0 20rpx;
+    margin-bottom: 60rpx;
+  }
+  
+  .menu-item {
+    padding: 35rpx 30rpx;
+  }
+}
+
+/* 极致细节优化 */
+.user-level::after {
+  content: '✨';
+  margin-left: 8rpx;
+  font-size: 20rpx;
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.asset-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3rpx;
+  background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.4), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.asset-item:hover::before {
+  opacity: 1;
+}
+
+.menu-item::after {
+  content: '→';
+  font-size: 26rpx;
+  color: #007bff;
+  opacity: 0;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  font-weight: bold;
+}
+
+.menu-item:active::after {
+  opacity: 1;
+  transform: translateX(8rpx);
+}
+
+/* 加载状态优化 */
+.loading-spinner {
+  border: 3rpx solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top: 3rpx solid #007bff;
+  width: 40rpx;
+  height: 40rpx;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 微光效果 */
+.glow-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.glow-effect::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.glow-effect:hover::before {
+  opacity: 1;
+}
+
+/* 最终润色 */
+.profile-container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+}
+
+.user-header {
+  position: relative;
+  z-index: 10;
+}
+
+.assets-section {
+  position: relative;
+  z-index: 5;
+}
+
+.menu-section {
+  position: relative;
+  z-index: 1;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 6rpx;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 3rpx;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3rpx;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* 未登录提示样式 */
+.not-logged-in-tip {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(30rpx);
+  margin: 30rpx;
+  border-radius: 30rpx;
+  padding: 60rpx 40rpx;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.15);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  text-align: center;
+  animation: fadeInUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.tip-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.tip-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.7;
+  animation: floatIcon 3s ease-in-out infinite;
+}
+
+@keyframes floatIcon {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-10rpx) scale(1.05);
+  }
+}
+
+.tip-text {
+  font-size: 32rpx;
+  color: #6c757d;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* 登录区域样式优化 */
+.login-section {
+  margin: 30rpx;
+  padding: 30rpx;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(30rpx);
+  border-radius: 25rpx;
+  box-shadow: 0 15rpx 45rpx rgba(0, 0, 0, 0.12);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  animation: fadeInUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s both;
+}
+
+/* Pre-Login 页面样式 */
+.pre-login-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 120rpx 30rpx 80rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.pre-login-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+  z-index: 1;
+}
+
+/* 欢迎区域 */
+.welcome-section {
+  text-align: center;
+  margin-bottom: 80rpx;
+  position: relative;
+  z-index: 2;
+  animation: fadeInUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.welcome-avatar {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 50%;
+  border: 6rpx solid rgba(255, 255, 255, 0.3);
+  margin-bottom: 40rpx;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
+  animation: floatAvatar 6s ease-in-out infinite;
+}
+
+.welcome-title {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 20rpx;
+  text-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.3);
+  display: block;
+}
+
+.welcome-subtitle {
+  font-size: 32rpx;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.2);
+  display: block;
+}
+
+/* 功能预览区域 */
+.feature-preview {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20rpx);
+  border-radius: 30rpx;
+  padding: 50rpx 40rpx;
+  margin-bottom: 60rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  z-index: 2;
+  animation: fadeInUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s both;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  padding: 35rpx 0;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.feature-item:last-child {
+  border-bottom: none;
+}
+
+.feature-item:active {
+  transform: translateX(10rpx);
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20rpx;
+  padding-left: 20rpx;
+  padding-right: 20rpx;
+}
+
+.feature-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 30rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.feature-item:active .feature-icon {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1) rotate(5deg);
+}
+
+.feature-content {
+  flex: 1;
+}
+
+.feature-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: white;
+  margin-bottom: 8rpx;
+  display: block;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.2);
+}
+
+.feature-desc {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.8);
+  display: block;
+  line-height: 1.4;
+}
+
+/* Pre-Login 登录区域 */
+.pre-login-page .login-section {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(40rpx);
+  border-radius: 35rpx;
+  padding: 50rpx 40rpx;
+  margin: 0;
+  box-shadow: 0 25rpx 80rpx rgba(0, 0, 0, 0.25);
+  border: 2rpx solid rgba(255, 255, 255, 0.4);
+  position: relative;
+  z-index: 2;
+  animation: fadeInUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s both;
+}
+
+.login-tip {
+  font-size: 28rpx;
+  color: #6c757d;
+  text-align: center;
+  margin-top: 30rpx;
+  display: block;
+  font-weight: 500;
+}
+
+/* 登录后页面样式 */
+.logged-in-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  padding-bottom: 80rpx;
+}
+
+/* 退出登录按钮样式 */
+.logout-section {
+  position: absolute;
+  top: 40rpx;
+  right: 40rpx;
+  z-index: 10;
+}
+
+.logout-btn {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(0, 0, 0, 0.1);
+  border-radius: 20rpx;
+  padding: 12rpx 24rpx;
+  font-size: 24rpx;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  transition: all 0.3s ease;
+}
+
+.logout-btn:active {
+  background: rgba(255, 255, 255, 0.7);
+  transform: scale(0.95);
+}
+
+/* 响应式优化 */
+@media (max-width: 750rpx) {
+  .pre-login-page {
+    padding: 100rpx 20rpx 60rpx;
+  }
+  
+  .welcome-avatar {
+    width: 160rpx;
+    height: 160rpx;
+  }
+  
+  .welcome-title {
+    font-size: 40rpx;
+  }
+  
+  .welcome-subtitle {
+    font-size: 28rpx;
+  }
+  
+  .feature-preview {
+    padding: 40rpx 30rpx;
+    margin-bottom: 50rpx;
+  }
+  
+  .feature-item {
+    padding: 30rpx 0;
+  }
+  
+  .feature-icon {
+    width: 70rpx;
+    height: 70rpx;
+    margin-right: 25rpx;
+  }
+  
+  .feature-title {
+    font-size: 30rpx;
+  }
+  
+  .feature-desc {
+    font-size: 24rpx;
+  }
+  
+  .pre-login-page .login-section {
+    padding: 40rpx 30rpx;
+    border-radius: 30rpx;
+  }
+  
+  .login-tip {
+    font-size: 26rpx;
+    margin-top: 25rpx;
+  }
+  
+  .logout-section {
+    top: 30rpx;
+    right: 30rpx;
+  }
+  
+  .logout-btn {
+    padding: 10rpx 20rpx;
+    font-size: 22rpx;
+  }
+}
+

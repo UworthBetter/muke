@@ -1,0 +1,114 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="header">
+    <text class="title">📊 云存储迁移工具</text>
+    <text class="subtitle">将本地模型文件迁移到云存储，减小包体积</text>
+  </view>
+
+  <!-- 迁移状态 -->
+  <view class="status-card">
+    <view class="status-header">
+      <text class="status-title">迁移状态</text>
+      <text class="status-badge {{migrationComplete ? 'completed' : 'pending'}}">
+        {{migrationComplete ? '已完成' : '待执行'}}
+      </text>
+    </view>
+    
+    <view class="status-grid">
+      <view class="status-item">
+        <text class="status-label">总文件数</text>
+        <text class="status-value">{{migrationStatus.totalFiles}}</text>
+      </view>
+      <view class="status-item">
+        <text class="status-label">成功上传</text>
+        <text class="status-value success">{{migrationStatus.uploaded}}</text>
+      </view>
+      <view class="status-item">
+        <text class="status-label">上传失败</text>
+        <text class="status-value danger">{{migrationStatus.failed}}</text>
+      </view>
+      <view class="status-item">
+        <text class="status-label">成功率</text>
+        <text class="status-value">
+          {{successRate}}%
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 迁移进度 -->
+  <view class="progress-card" wx:if="{{isMigrating}}">
+    <view class="progress-header">
+      <text class="progress-title">迁移进度</text>
+      <text class="progress-text">正在上传文件...</text>
+    </view>
+    <progress 
+      percent="{{migrationStatus.progress}}" 
+      show-info 
+      border-radius="10" 
+      activeColor="#07C160"
+    />
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <button 
+      class="btn-primary" 
+      bindtap="startMigration"
+      disabled="{{isMigrating}}"
+    >
+      {{isMigrating ? '迁移中...' : '开始迁移'}}
+    </button>
+    
+    <button 
+      class="btn-secondary" 
+      bindtap="viewFileMapping"
+      disabled="{{!migrationComplete}}"
+    >
+      查看文件映射
+    </button>
+    
+    <button 
+      class="btn-info" 
+      bindtap="copyUsageExample"
+    >
+      复制使用示例
+    </button>
+  </view>
+
+  <!-- 迁移结果 -->
+  <view class="result-card" wx:if="{{migrationComplete}}">
+    <view class="result-header">
+      <text class="result-title">迁移结果</text>
+    </view>
+    
+    <view class="result-content">
+      <text class="result-text">
+        {{migrationResult.success ? '✅ 迁移成功' : '❌ 迁移失败'}}
+      </text>
+      
+      <text class="result-detail" wx:if="{{migrationResult.error}}">
+        错误信息: {{migrationResult.error}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 使用说明 -->
+  <view class="info-card">
+    <view class="info-header">
+      <text class="info-title">💡 使用说明</text>
+    </view>
+    
+    <view class="info-content">
+      <text class="info-item">1. 点击"开始迁移"上传模型文件到云存储</text>
+      <text class="info-item">2. 迁移完成后，查看文件映射关系</text>
+      <text class="info-item">3. 在代码中使用云存储路径替换本地路径</text>
+      <text class="info-item">4. 支持本地降级，确保应用稳定性</text>
+    </view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="footer">
+    <button class="btn-back" bindtap="goBack">返回</button>
+  </view>
+</view>

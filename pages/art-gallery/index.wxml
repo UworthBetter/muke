@@ -1,0 +1,113 @@
+<!-- 艺术藏品项目主页 - 重构版 -->
+<page-header title="藏品"></page-header>
+
+<!-- 使用组件 -->
+<search-bar 
+  placeholder="搜索藏品名称、创作者或标签..."
+  show-suggestions="{{true}}"
+  suggestions="{{searchSuggestions}}"
+  bind:search="onSearch"
+  bind:searchChange="onSearchChange"
+  bind:clear="onSearchClear"
+/>
+
+<!-- 核心内容区 - 沉浸式设计 -->
+<scroll-view class="gallery-content" scroll-y="true" enhanced="true" show-scrollbar="{{false}}">
+  
+  <!-- 页面标题区 -->
+  <view class="page-header">
+    <text class="page-title">数字艺术藏品馆</text>
+    <text class="page-subtitle">探索独特的数字艺术世界</text>
+  </view>
+
+  <!-- 筛选工具栏 -->
+  <view class="filter-toolbar">
+    <!-- 标签筛选 -->
+    <scroll-view class="filter-tabs" scroll-x="true" scroll-with-animation="true">
+      <view 
+        class="filter-tab {{currentTab === 'all' ? 'active' : ''}}" 
+        bindtap="switchTab" 
+        data-tab="all"
+      >
+        全部
+      </view>
+      <view 
+        class="filter-tab {{currentTab === '3d' ? 'active' : ''}}" 
+        bindtap="switchTab" 
+        data-tab="3d"
+      >
+        3D模型
+      </view>
+      <view 
+        class="filter-tab {{currentTab === 'image' ? 'active' : ''}}" 
+        bindtap="switchTab" 
+        data-tab="image"
+      >
+        数字图像
+      </view>
+      <view class="filter-tab" bindtap="showMoreFilters">
+        更多筛选
+      </view>
+    </scroll-view>
+
+    <!-- 排序选项 -->
+    <view class="sort-options">
+      <picker 
+        class="sort-picker" 
+        range="{{sortOptions}}" 
+        value="{{sortIndex}}" 
+        bindchange="onSortChange"
+      >
+        <view class="sort-label">
+          {{sortOptions[sortIndex]}}
+          <text class="sort-icon">▼</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 藏品展示区 - 两列错开式瀑布流 -->
+  <view class="collections-grid">
+    <!-- 左列 -->
+    <view class="waterfall-column">
+      <block wx:for="{{leftColumnCollections}}" wx:key="id">
+        <view class="collection-item">
+          <!-- 使用极简风格卡片组件 -->
+          <minimal-card 
+            collection="{{item}}"
+            bind:cardtap="onCardTap"
+          />
+        </view>
+      </block>
+    </view>
+    
+    <!-- 右列 -->
+    <view class="waterfall-column">
+      <block wx:for="{{rightColumnCollections}}" wx:key="id">
+        <view class="collection-item">
+          <!-- 使用极简风格卡片组件 -->
+          <minimal-card 
+            collection="{{item}}"
+            bind:cardtap="onCardTap"
+          />
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore}}">
+    <button class="load-more-btn" bindtap="loadMoreCollections" loading="{{loadingMore}}">
+      {{loadingMore ? '加载中...' : '加载更多'}}
+    </button>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{collections.length === 0}}">
+    <image class="empty-icon" src="/assets/icons/blindbox.png" mode="aspectFit"></image>
+    <text class="empty-text">暂无藏品数据</text>
+    <text class="empty-subtext">尝试调整筛选条件或搜索关键词</text>
+  </view>
+
+</scroll-view>
+
