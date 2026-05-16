@@ -6,6 +6,8 @@
   border-radius: 50rpx;
   padding: 16rpx 24rpx;
   margin: 20rpx;
+  width: auto;
+  min-width: 0;
   box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
   border: 2rpx solid transparent;
   transition: all 0.3s ease;
@@ -27,6 +29,7 @@
 /* 搜索输入框 */
 .search-input {
   flex: 1;
+  min-width: 0;
   font-size: 28rpx;
   color: #1a1a1a;
   background: transparent;
@@ -76,7 +79,7 @@
   color: #ffffff;
   border: none;
   border-radius: 40rpx;
-  padding: 16rpx 32rpx;
+  padding: 16rpx 24rpx;
   font-size: 28rpx;
   font-weight: 600;
   transition: all 0.2s ease;
@@ -94,6 +97,7 @@
   top: 100%;
   left: 20rpx;
   right: 20rpx;
+  max-width: none;
   background: #ffffff;
   border-radius: 16rpx;
   box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.15);
@@ -130,6 +134,9 @@
 .suggestion-text {
   font-size: 28rpx;
   color: #666;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 暗色主题支持 */

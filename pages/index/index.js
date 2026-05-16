@@ -148,10 +148,15 @@ Page({
    */
   goToCategory() {
     logger.debug('Navigating to category page');
-    wx.showToast({
-      title: '分类功能开发中',
-      icon: 'none',
-      duration: 1500
+    wx.switchTab({
+      url: '/pages/art-gallery/index',
+      fail: function(err) {
+        logger.error('Navigation to category page failed:', err);
+        wx.showToast({
+          title: '暂时无法打开分类',
+          icon: 'none'
+        });
+      }
     });
   },
 
@@ -160,10 +165,15 @@ Page({
    */
   goToBlindBox() {
     logger.debug('Navigating to blind box page');
-    wx.showToast({
-      title: '盲盒功能开发中',
-      icon: 'none',
-      duration: 1500
+    wx.switchTab({
+      url: '/pages/art-gallery/index',
+      fail: function(err) {
+        logger.error('Navigation to blind box page failed:', err);
+        wx.showToast({
+          title: '暂时无法打开藏品',
+          icon: 'none'
+        });
+      }
     });
   },
 
@@ -172,11 +182,7 @@ Page({
    */
   goToSynthesis() {
     logger.debug('Navigating to synthesis page');
-    wx.showToast({
-      title: '合成功能开发中',
-      icon: 'none',
-      duration: 1500
-    });
+    this.goToActivityCenter();
   },
 
   /**
@@ -185,7 +191,7 @@ Page({
   goToMessages() {
     logger.debug('Navigating to messages page');
     wx.showToast({
-      title: '消息功能开发中',
+      title: '暂无新消息',
       icon: 'none',
       duration: 1500
     });

@@ -3,7 +3,7 @@
  * 解决多用户共享同一账号的问题，确保每个微信用户拥有唯一身份
  */
 
-const logger = require('./logger').createModuleLogger('UserAuth')
+const logger = require('./logger').createPageLogger('UserAuth')
 
 // 初始化云开发
 if (typeof wx !== 'undefined') {

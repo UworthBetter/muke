@@ -76,7 +76,7 @@ function getConfig() {
     // 动态计算配置
     isCloudAvailable: () => {
       try {
-        const cloudService = require('../utils/cloudService')
+        const cloudService = require('../utils/services/cloudService')
         return cloudService.isAvailable()
       } catch (error) {
         logger.warn('检查云服务可用性失败:', error)

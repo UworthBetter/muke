@@ -7,7 +7,6 @@
     "pages/collection-detail/index",
     "pages/favorites/index",
     "pages/post-detail/index",
-    "pages/cloud-migration/index",
     "pages/invite-friends/index",
     "pages/activity-center/index"
   ],

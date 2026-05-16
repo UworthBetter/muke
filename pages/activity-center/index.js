@@ -39,8 +39,8 @@ Page({
   goToPointsMall() {
     logger.debug('Navigating to points mall');
     wx.showModal({
-      title: '提示',
-      content: '积分商城功能开发中，敬请期待！',
+      title: '积分商城',
+      content: '积分兑换活动即将开放，可先通过每日签到累计积分。',
       showCancel: false
     });
   },
@@ -51,8 +51,8 @@ Page({
   goToLuckyDraw() {
     logger.debug('Navigating to lucky draw');
     wx.showModal({
-      title: '提示',
-      content: '福利抽奖功能开发中，敬请期待！',
+      title: '福利抽奖',
+      content: '抽奖活动正在筹备中，开放后将通过活动中心通知。',
       showCancel: false
     });
   },
@@ -106,8 +106,8 @@ Page({
   goToTaskCenter() {
     logger.debug('Navigating to task center');
     wx.showModal({
-      title: '提示',
-      content: '任务中心功能开发中，敬请期待！',
+      title: '任务中心',
+      content: '每日签到已开放，更多任务会随活动批次更新。',
       showCancel: false
     });
   },

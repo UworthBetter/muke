@@ -374,9 +374,8 @@ Page({
       withShareTicket: true
     });
     
-    // 可以在这里添加自定义分享逻辑
     wx.showToast({
-      title: '分享功能开发中',
+      title: '请使用右上角分享',
       icon: 'none',
       duration: 1500
     });
@@ -387,7 +386,7 @@ Page({
    */
   showMoreFilters() {
     wx.showToast({
-      title: '更多筛选功能开发中',
+      title: '可使用分类和排序筛选',
       icon: 'none',
       duration: 1500
     });

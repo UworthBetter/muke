@@ -7,12 +7,24 @@ class Logger {
     this.pageName = pageName || 'Unknown'
   }
 
+  isDebugEnabled() {
+    try {
+      return Boolean(wx && wx.getStorageSync && wx.getStorageSync('enableDebugLog'))
+    } catch (error) {
+      return false
+    }
+  }
+
   info(message, ...args) {
-    console.log(`[${this.pageName}] ${message}`, ...args)
+    if (this.isDebugEnabled()) {
+      console.log(`[${this.pageName}] ${message}`, ...args)
+    }
   }
 
   warn(message, ...args) {
-    console.warn(`[${this.pageName}] ${message}`, ...args)
+    if (this.isDebugEnabled()) {
+      console.warn(`[${this.pageName}] ${message}`, ...args)
+    }
   }
 
   error(message, ...args) {
@@ -20,8 +32,9 @@ class Logger {
   }
 
   debug(message, ...args) {
-    // 在微信小程序环境中，默认启用debug日志
-    console.debug(`[${this.pageName}] ${message}`, ...args)
+    if (this.isDebugEnabled()) {
+      console.debug(`[${this.pageName}] ${message}`, ...args)
+    }
   }
 }
 

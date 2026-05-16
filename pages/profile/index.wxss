@@ -4,6 +4,9 @@
   min-height: 100vh;
   background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
   padding-bottom: 80rpx;
+  width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 /* 用户头部区域 - 精致设计 */
@@ -15,6 +18,8 @@
   position: relative;
   overflow: hidden;
   border-radius: 0 0 40rpx 40rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .user-header::before {
@@ -45,6 +50,7 @@
   margin-bottom: 30rpx;
   position: relative;
   z-index: 2;
+  min-width: 0;
 }
 
 /* 登录区域样式 */
@@ -192,6 +198,7 @@
 
 .user-info {
   flex: 1;
+  min-width: 0;
 }
 
 .user-name {
@@ -200,6 +207,8 @@
   margin-bottom: 12rpx;
   display: block;
   text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.3);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .user-id {

@@ -1,5 +1,5 @@
 var sceneReadyBehavior = require('../../../../components/common/share-behavior').default;
-const cloudService = require('../../../../utils/cloudService');
+const cloudService = require('../../../../utils/services/cloudService');
 const logger = require('../../../../utils/logger').createPageLogger('ModelGenericViewer');
 
 Component({

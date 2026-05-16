@@ -1,5 +1,5 @@
 var sceneReadyBehavior = require('./scene-ready');
-const cloudService = require('../../../utils/cloudService');
+const cloudService = require('../../../utils/services/cloudService');
 const cloudDataManager = require('../../../utils/cloudDataManager');
 const cloudModelConfig = require('../../../config/cloudModelConfig');
 const userAuth = require('../../../utils/userAuth');

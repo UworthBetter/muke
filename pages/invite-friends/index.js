@@ -45,10 +45,8 @@ Page({
    * 生成邀请链接
    */
   _generateInviteLink() {
-    // 获取用户ID（这里使用模拟数据）
-    const userId = 'user_' + Date.now();
-    const baseUrl = 'https://art-collection.example.com/invite';
-    const inviteLink = `${baseUrl}?code=${userId}&from=app`;
+    const userId = wx.getStorageSync('userId') || wx.getStorageSync('visitorId') || `visitor_${Date.now()}`;
+    const inviteLink = `/pages/index/index?inviteCode=${encodeURIComponent(userId)}`;
     
     this.setData({
       inviteLink: inviteLink

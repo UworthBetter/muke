@@ -18,16 +18,15 @@ Page({
   onLoad: async function() {
     // 清除云服务缓存，确保使用最新的图片路径
     try {
-      const cloudService = require('../../utils/cloudService');
+      const cloudService = require('../../utils/services/cloudService');
       cloudService.clearCache();
       console.log('已清除云服务缓存');
     } catch (error) {
       console.warn('清除云服务缓存失败:', error);
     }
     
-    // 在开发模式下测试collectionId预览图加载功能
-    // 微信小程序中没有process.env，暂时总是启用测试
-    if (true) {
+    const enablePreviewTest = wx.getStorageSync('enablePreviewTest') === true;
+    if (enablePreviewTest) {
       console.log('开始测试collectionId预览图加载功能...');
       await this.testCollectionPreview();
     }
@@ -582,7 +581,7 @@ Page({
   // 跳转到发布页面
   goToPublish: function() {
     wx.showToast({
-      title: '功能开发中',
+      title: '内容发布即将开放',
       icon: 'none'
     });
   },
@@ -590,7 +589,7 @@ Page({
   // 显示筛选
   showFilter: function() {
     wx.showToast({
-      title: '筛选功能开发中',
+      title: '可切换上方栏目筛选',
       icon: 'none'
     });
   },
@@ -667,7 +666,7 @@ Page({
       // 默认图片也需要通过临时URL机制处理
       if (defaultImage && defaultImage.startsWith('cloud://')) {
         try {
-          const cloudService = require('../../utils/cloudService');
+          const cloudService = require('../../utils/services/cloudService');
           const tempUrl = await cloudService.getTempFileURL(
             defaultImage, 
             cloudResources.images.collections.defaultPreview
@@ -691,7 +690,7 @@ Page({
     // 如果是云存储路径，使用云服务获取临时URL（特别处理头像）
     if (imagePath.startsWith('cloud://')) {
       try {
-        const cloudService = require('../../utils/cloudService');
+        const cloudService = require('../../utils/services/cloudService');
         
         // 为不同类型的图片提供不同的降级URL
         let fallbackUrl = defaultImage || cloudResources.images.collections.defaultPreview;

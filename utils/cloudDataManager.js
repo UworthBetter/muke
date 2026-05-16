@@ -3,7 +3,7 @@
  * 支持云端和本地数据管理
  */
 
-const cloudService = require('./cloudService')
+const cloudService = require('./services/cloudService')
 const logger = require('./logger').createPageLogger('CloudDataManager')
 
 class CloudDataManager {
@@ -407,7 +407,7 @@ class CloudDataManager {
    * 获取管理器状态
    */
   getStatus() {
-    const cloudService = require('./cloudService')
+    const cloudService = require('./services/cloudService')
     return {
       useCloudStorage: this.useCloudStorage,
       cloudServiceAvailable: cloudService.isAvailable(),

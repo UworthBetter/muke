@@ -253,9 +253,15 @@ Page({
    * 获取当前用户ID
    */
   _getCurrentUserId() {
-    // 实际项目中应从用户登录信息获取
-    // 这里使用模拟数据
-    return wx.getStorageSync('userId') || 'demo_user'
+    const storedUserId = wx.getStorageSync('userId')
+    if (storedUserId) return storedUserId
+
+    const visitorId = wx.getStorageSync('visitorId')
+    if (visitorId) return visitorId
+
+    const nextVisitorId = `visitor_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+    wx.setStorageSync('visitorId', nextVisitorId)
+    return nextVisitorId
   },
 
   /**
@@ -291,7 +297,8 @@ Page({
    * 查看性能数据（调试用）
    */
   viewPerformanceData() {
-    if (process.env.NODE_ENV === 'development') {
+    const isDevelopment = typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'development'
+    if (isDevelopment) {
       const report = performanceMonitor.getPerformanceReport()
       console.log('性能报告:', report)
       

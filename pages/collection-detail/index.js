@@ -286,7 +286,7 @@ Page({
       });
     } else {
       wx.showToast({
-        title: '3D模型功能开发中',
+        title: '暂无可预览模型',
         icon: 'none'
       });
     }

@@ -3,6 +3,8 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
 }
 
@@ -10,7 +12,7 @@
 .status-bar {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(20px);
-  padding: 15px 20px;
+  padding: 15px 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   position: sticky;
   top: 0;
@@ -22,6 +24,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
+  min-width: 0;
 }
 
 .logo {
@@ -33,12 +37,13 @@
 
 .search-bar {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   background: rgba(248, 249, 250, 0.8);
   border-radius: 25px;
-  padding: 12px 20px;
-  margin: 0 20px;
+  padding: 12px 14px;
+  margin: 0 12px;
   border: 1px solid rgba(222, 226, 230, 0.5);
   transition: all 0.3s ease;
 }
@@ -50,16 +55,22 @@
 }
 
 .search-placeholder {
+  flex: 1;
+  min-width: 0;
   color: #6c757d;
   font-size: 15px;
   margin-left: 8px;
   font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .user-actions icon {
@@ -75,9 +86,11 @@
 /* 核心内容区 */
 .main-content {
   flex: 1;
-  padding: 0 20px 80px; /* 增加底部内边距，确保内容不被tabBar遮挡 */
+  width: 100%;
+  padding: 0 16px calc(96px + env(safe-area-inset-bottom));
   overflow-y: auto;
-  max-height: calc(100vh - 80px); /* 减去状态栏高度，确保内容区域不超出屏幕 */
+  overflow-x: hidden;
+  max-height: none;
 }
 
 /* 轮播Banner - 现代卡片设计 */
@@ -94,7 +107,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  padding: 30px;
+  padding: 24px;
   height: 100%;
   position: relative;
   overflow: hidden;
@@ -164,11 +177,11 @@
 /* 快速导航区 - 现代图标设计 */
 .quick-nav {
   display: flex;
-  justify-content: space-around;
+  justify-content: space-between;
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(20px);
   border-radius: 20px;
-  padding: 18px 0;
+  padding: 16px 8px;
   margin: 18px 0;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -178,7 +191,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 16px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px;
   border-radius: 16px;
   transition: all 0.3s ease;
 }
@@ -200,6 +215,10 @@
   font-size: 13px;
   font-weight: 600;
   color: #2c3e50;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 热门模型展示区 - 竖着展示3D模型 */
@@ -216,10 +235,12 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .model-item {
   width: 100%;
+  min-width: 0;
 }
 
 .model-item .minimal-card {
@@ -232,7 +253,8 @@
 
 /* 藏品展示区 */
 .collection-section {
-  padding: 12px 0 60px; /* 减少顶部内边距，增加底部内边距，确保不被tabBar遮挡 */
+  padding: 12px 0 60px;
+  min-width: 0;
 }
 
 .section-header {
@@ -279,16 +301,21 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
 }
 
 .waterfall-column {
-  width: 48%;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
 .collection-item {
+  width: 100%;
+  min-width: 0;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(20px);
   border-radius: 16px;
@@ -330,7 +357,7 @@ scroll-view ::-webkit-scrollbar {
 /* 响应式设计优化 */
 @media (max-width: 375px) {
   .main-content {
-    padding: 0 16px 16px;
+    padding: 0 12px calc(96px + env(safe-area-inset-bottom));
   }
   
   .banner-swiper {
@@ -343,7 +370,7 @@ scroll-view ::-webkit-scrollbar {
   }
   
   .quick-nav {
-    padding: 20px 0;
+    padding: 14px 6px;
     border-radius: 16px;
   }
   
