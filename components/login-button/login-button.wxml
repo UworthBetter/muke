@@ -4,24 +4,22 @@
   <view wx:if="{{isLoading}}" class="loading-state">
     <text class="loading-text">检查登录状态...</text>
   </view>
-  
+
   <!-- 未登录状态 -->
   <view wx:if="{{!isLoading && !isLoggedIn}}">
-    <button 
+    <button
       class="login-btn"
       bindtap="handleLogin"
-      open-type="getUserInfo"
       lang="zh_CN"
     >
-      <image class="wechat-icon" src="/assets/images/wechat-icon.png" />
       <text class="login-text">微信一键登录</text>
     </button>
   </view>
-  
+
   <!-- 已登录状态 -->
   <view wx:if="{{!isLoading && isLoggedIn}}" class="user-info">
-    <image class="avatar" src="{{userInfo.avatarUrl}}" />
-    <text class="nickname">{{userInfo.nickName}}</text>
+    <image class="avatar" src="{{userInfo.avatarUrl || '/assets/temp/avatar1.png'}}" />
+    <text class="nickname">{{userInfo.nickName || '微信用户'}}</text>
     <button class="logout-btn" bindtap="handleLogout">退出</button>
   </view>
 </view>

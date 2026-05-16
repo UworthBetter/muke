@@ -1,0 +1,19 @@
+<xr-scene wx:if="{{modelPath}}" id="xr-scene" bind:ready="handleReady" bind:tick="handleRaf" bind:error="handleSceneError" antialias="{{antialias||true}}" preserveDrawingBuffer="{{preserveDrawingBuffer||true}}" renderScale="{{renderScale||2.0}}" fps="{{fps||60}}" dpiScale="{{dpiScale||2.0}}" style="width: 100%; height: 100%; transform: translateZ(0); will-change: transform;">
+  <xr-assets bind:progress="handleAssetsProgress" bind:loaded="handleAssetsLoaded" bind:error="handleAssetsError">
+    <xr-asset-load type="gltf" asset-id="model" src="{{modelPath}}" />
+    <xr-asset-post-process asset-id="fxaa" type="fxaa"/>
+    <xr-asset-load type="env-data" asset-id="env1" src="{{envPath}}" />
+  </xr-assets>
+  <xr-env env-data="env1" />
+  <xr-node>
+    <xr-node node-id="target" position="0 0 0" />
+    <xr-gltf id="model" node-id="model" position="{{position}}" scale="{{scale}}" rotation="{{rotation}}" model="model"></xr-gltf>
+    <xr-camera id="camera" node-id="camera" position="{{cameraPosition}}" clear-color="{{cameraClearColor}}" target="target" camera-orbit-control="" near="{{cameraNear}}" far="{{cameraFar}}" fov="{{cameraFov}}" post-process="fxaa"></xr-camera>
+  </xr-node>
+  <xr-node node-id="lights">
+    <xr-light type="ambient" color="{{ambientLightColor}}" intensity="{{ambientLightIntensity}}" />
+    <xr-light type="directional" rotation="{{mainLightRotation}}" color="{{mainLightColor}}" intensity="{{mainLightIntensity}}" />
+    <xr-light type="directional" rotation="{{fillLightRotation}}" color="{{fillLightColor}}" intensity="{{fillLightIntensity}}" />
+    <xr-light type="directional" rotation="{{backLightRotation}}" color="{{backLightColor}}" intensity="{{backLightIntensity}}" />
+  </xr-node>
+</xr-scene>

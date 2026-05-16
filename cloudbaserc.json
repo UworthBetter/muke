@@ -1,107 +1,27 @@
 {
   "$schema": "https://framework-1258016615.tcloudbaseapp.com/schema/latest.json",
   "version": "2.0",
-  "_comment": "云开发配置 - 已启用TCB连接",
-  "_disabled": false,
   "envId": "cloud1-6g9yfnola1764237",
   "region": "ap-shanghai",
   "functionRoot": "cloud/functions",
   "functions": [
     {
-      "name": "art-collections",
-      "timeout": 10,
+      "name": "unified-api",
+      "timeout": 15,
       "envVariables": {},
       "runtime": "Nodejs18.15"
     },
     {
-      "name": "collections",
-      "timeout": 10,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "user",
-      "timeout": 5,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "model-manager",
-      "timeout": 10,
+      "name": "user-auth",
+      "timeout": 15,
       "envVariables": {},
       "runtime": "Nodejs18.15"
     },
     {
       "name": "tcb-init",
-      "timeout": 10,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "tcb-collections",
       "timeout": 15,
       "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "data-migrate",
-      "timeout": 30,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "user-v3",
-      "timeout": 5,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "tcb-collections-v2",
-      "timeout": 15,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "model-manager-v2",
-      "timeout": 10,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "tcb-init-v2",
-      "timeout": 10,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "get-comments",
-      "timeout": 15,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "add-comment",
-      "timeout": 10,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "add-reply",
-      "timeout": 10,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "toggle-like",
-      "timeout": 10,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
-    },
-    {
-      "name": "user-login",
-      "timeout": 15,
-      "envVariables": {},
-      "runtime": "Nodejs18.15"
+      "runtime": "Nodejs16.13"
     }
   ],
   "database": {

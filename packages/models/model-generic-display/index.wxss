@@ -1,57 +1,20 @@
-/* 温暖画廊风格数字藏品详情页样式 */
+/* 数字藏品详情页样式 */
 page {
-  background: linear-gradient(135deg, #f5f2ed 0%, #e8e1d7 100%);
-  color: #3d352a;
+  background: #f5f3f0;
+  color: #1a1a1a;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
-  position: relative;
 }
 
-/* 添加纹理效果 */
-page::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: 
-    repeating-linear-gradient(45deg, rgba(205, 190, 171, 0.03) 0px, rgba(205, 190, 171, 0.03) 2px, transparent 2px, transparent 4px),
-    repeating-linear-gradient(-45deg, rgba(205, 190, 171, 0.03) 0px, rgba(205, 190, 171, 0.03) 2px, transparent 2px, transparent 4px);
-  z-index: 0;
-  pointer-events: none;
-}
-
-.nav-bar,
-.container {
-  position: relative;
-  z-index: 1;
-}
-
-/* ==================== 温暖画廊风格导航栏 ==================== */
+/* ==================== 导航栏 ==================== */
 .nav-bar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   height: 140rpx;
-  background: linear-gradient(135deg, #ffffff 0%, #faf8f5 100%);
+  background: #ffffff;
   z-index: 1000;
-  box-shadow: 
-    0 4rpx 20rpx rgba(157, 121, 84, 0.15),
-    0 2rpx 8rpx rgba(157, 121, 84, 0.1),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.8);
-  border-bottom: 3rpx solid #c4a57b;
-  position: relative;
-}
-
-.nav-bar::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3rpx;
-  background: linear-gradient(90deg, #c4a57b 0%, #d4b595 50%, #c4a57b 100%);
+  box-shadow: 0 1rpx 0 rgba(0, 0, 0, 0.06);
 }
 
 .nav-content {
@@ -75,29 +38,24 @@ page::before {
 .back-button {
   width: 60rpx;
   height: 60rpx;
-  background: linear-gradient(135deg, #f5f2ed 0%, #ede8dd 100%);
-  border: 2rpx solid #c4a57b;
+  background: #f5f2ed;
+  border: none;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
-  box-shadow: 
-    0 3rpx 10rpx rgba(157, 121, 84, 0.2),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.4);
 }
 
 .back-button:active {
   transform: scale(0.92);
-  box-shadow: 
-    0 1rpx 4rpx rgba(157, 121, 84, 0.3),
-    inset 0 1rpx 2rpx rgba(157, 121, 84, 0.2);
+  background: #ede8dd;
 }
 
 .back-icon {
   font-size: 30rpx;
   font-weight: 600;
-  color: #8d6e51;
+  color: #3d352a;
 }
 
 .nav-center {
@@ -110,14 +68,13 @@ page::before {
 
 .nav-title {
   font-size: 34rpx;
-  font-weight: 700;
-  color: #3d352a;
+  font-weight: 600;
+  color: #1a1a1a;
   text-align: center;
   max-width: 400rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-shadow: 0 1rpx 2rpx rgba(157, 121, 84, 0.1);
 }
 
 /* ==================== 容器布局 ==================== */
@@ -126,36 +83,29 @@ page::before {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(135deg, #f5f2ed 0%, #e8e1d7 100%);
-  padding-top: 140rpx; /* 为导航栏留出空间 */
+  background: #f5f3f0;
+  padding-top: 140rpx;
 }
 
 /* ==================== 模型展示区 ==================== */
 .model-showcase {
   position: relative;
-  height: 45vh; /* 恢复原始高度，确保模型完整展示 */
-  background: linear-gradient(135deg, #ffffff 0%, #faf8f5 100%);
-  box-shadow: 
-    0 4rpx 20rpx rgba(157, 121, 84, 0.15),
-    0 2rpx 8rpx rgba(157, 121, 84, 0.1);
-  border-bottom: 3rpx solid #c4a57b;
+  height: 45vh;
+  background: #faf8f5;
   overflow: hidden;
-  /* 添加画框效果 */
-  margin: 20rpx;
-  border: 8rpx solid #c4a57b;
-  border-radius: 8rpx;
+  margin: 24rpx;
+  border: 2rpx solid rgba(196, 165, 123, 0.3);
+  border-radius: 12rpx;
+  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
 }
 
 /* ==================== 模型查看器 ==================== */
 .model-viewer-container {
   width: 100%;
   height: 100%;
-  border-radius: 0;
   overflow: hidden;
-  background: linear-gradient(135deg, #f5f2ed 0%, #ede8dd 100%);
+  background: linear-gradient(180deg, #f8f6f3 0%, #f0ece6 100%);
   position: relative;
-  border: 2rpx solid #d4b595;
-  box-shadow: inset 0 2rpx 4rpx rgba(157, 121, 84, 0.1);
 }
 
 /* ==================== 骨架屏 ==================== */
@@ -257,37 +207,19 @@ page::before {
 /* ==================== 内容区域 ==================== */
 .content {
   flex: 1;
-  padding: 20rpx 20rpx 0; /* 减小左右内边距，底部为讨论区留空间 */
-  background: linear-gradient(135deg, #f5f2ed 0%, #e8e1d7 100%);
+  padding: 20rpx 24rpx 0;
+  background: #f5f3f0;
 }
 
 /* ==================== 信息卡片系统 ==================== */
 .info-card, .description-card, .blockchain-card, .stats-card {
-  background: linear-gradient(135deg, #ffffff 0%, #faf8f5 100%);
-  border-radius: 14rpx;
-  padding: 30rpx; /* 减小内边距使布局更紧凑 */
-  margin-bottom: 20rpx; /* 减小卡片间距 */
+  background: #ffffff;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
   border: none;
-  box-shadow: 
-    0 4rpx 20rpx rgba(157, 121, 84, 0.15),
-    0 2rpx 8rpx rgba(157, 121, 84, 0.1),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.8);
+  box-shadow: 0 1rpx 8rpx rgba(0, 0, 0, 0.04);
   position: relative;
-}
-
-/* 卡片边框装饰 */
-.info-card::before,
-.description-card::before,
-.blockchain-card::before,
-.stats-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3rpx;
-  background: linear-gradient(90deg, #c4a57b 0%, #d4b595 50%, #c4a57b 100%);
-  border-radius: 16rpx 16rpx 0 0;
 }
 
 /* ==================== 藏品信息头部 ==================== */
@@ -307,10 +239,9 @@ page::before {
 .collection-title {
   font-size: 40rpx;
   font-weight: 700;
-  color: #3d352a;
+  color: #1a1a1a;
   margin-bottom: 20rpx;
   line-height: 1.3;
-  text-shadow: 0 1rpx 2rpx rgba(157, 121, 84, 0.1);
 }
 
 .badge-section {
@@ -323,27 +254,21 @@ page::before {
 .cert-badge, .edition-badge {
   display: flex;
   align-items: center;
-  padding: 14rpx 22rpx;
-  border-radius: 20rpx;
+  padding: 10rpx 18rpx;
+  border-radius: 8rpx;
   font-size: 22rpx;
-  font-weight: 600;
-  box-shadow: 
-    0 4rpx 12rpx rgba(157, 121, 84, 0.3),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.2);
+  font-weight: 500;
   transition: all 0.3s ease;
-  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.2);
 }
 
 .cert-badge {
-  background: linear-gradient(135deg, #b85c38 0%, #d4784c 100%);
+  background: #b85c38;
   color: white;
-  border: 1rpx solid rgba(255, 255, 255, 0.2);
 }
 
 .edition-badge {
-  background: linear-gradient(135deg, #8d6e51 0%, #a67c52 100%);
+  background: #3d352a;
   color: white;
-  border: 1rpx solid rgba(255, 255, 255, 0.2);
 }
 
 .cert-badge icon, .edition-badge icon {
@@ -355,22 +280,17 @@ page::before {
   display: flex;
   align-items: center;
   margin-bottom: 40rpx;
-  padding: 26rpx;
-  background: linear-gradient(135deg, #f5f2ed 0%, #ede8dd 100%);
-  border-radius: 14rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.2);
-  box-shadow: inset 0 2rpx 4rpx rgba(157, 121, 84, 0.1);
+  padding: 24rpx;
+  background: #f8f6f3;
+  border-radius: 12rpx;
 }
 
 .creator-avatar {
-  width: 80rpx;
-  height: 80rpx;
+  width: 72rpx;
+  height: 72rpx;
   border-radius: 50%;
-  margin-right: 24rpx;
-  border: 3rpx solid #c4a57b;
-  box-shadow: 
-    0 3rpx 10rpx rgba(157, 121, 84, 0.2),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.4);
+  margin-right: 20rpx;
+  border: none;
 }
 
 .creator-details {
@@ -380,37 +300,34 @@ page::before {
 .creator-name {
   font-size: 28rpx;
   font-weight: 600;
-  color: #3d352a;
-  margin-bottom: 8rpx;
-  text-shadow: 0 1rpx 2rpx rgba(157, 121, 84, 0.1);
+  color: #1a1a1a;
+  margin-bottom: 6rpx;
 }
 
 .creator-bio {
   font-size: 24rpx;
-  color: #8d6e51;
+  color: #666;
   line-height: 1.4;
 }
 
 /* ==================== 价格信息 ==================== */
 .price-section {
-  background: linear-gradient(135deg, #f5f2ed 0%, #ede8dd 100%);
-  border-radius: 14rpx;
-  padding: 30rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.2);
-  box-shadow: inset 0 2rpx 4rpx rgba(157, 121, 84, 0.1);
+  background: #f8f6f3;
+  border-radius: 12rpx;
+  padding: 28rpx;
 }
 
 .current-price {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30rpx;
+  margin-bottom: 28rpx;
   position: relative;
 }
 
 .price-label {
   font-size: 28rpx;
-  color: #8d6e51;
+  color: #666;
   font-weight: 500;
 }
 
@@ -418,7 +335,6 @@ page::before {
   font-size: 44rpx;
   font-weight: 800;
   color: #b85c38;
-  text-shadow: 0 1rpx 2rpx rgba(184, 92, 56, 0.2);
 }
 
 .price-stats {
@@ -431,18 +347,14 @@ page::before {
   flex: 1;
   text-align: center;
   padding: 18rpx 14rpx;
-  background: linear-gradient(135deg, #ffffff 0%, #faf8f5 100%);
+  background: #ffffff;
   border-radius: 10rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.2);
-  box-shadow: 
-    0 2rpx 8rpx rgba(157, 121, 84, 0.1),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.6);
 }
 
 .stat-label {
   display: block;
   font-size: 22rpx;
-  color: #8d6e51;
+  color: #999;
   margin-bottom: 8rpx;
   font-weight: 500;
 }
@@ -451,37 +363,24 @@ page::before {
   display: block;
   font-size: 24rpx;
   font-weight: 600;
-  color: #3d352a;
-  text-shadow: 0 1rpx 2rpx rgba(157, 121, 84, 0.1);
+  color: #1a1a1a;
 }
 
 /* ==================== 卡片标题 ==================== */
 .card-title {
   display: flex;
   align-items: center;
-  margin-bottom: 30rpx;
+  margin-bottom: 28rpx;
   font-size: 30rpx;
   font-weight: 600;
-  color: #3d352a;
-  padding-bottom: 18rpx;
-  border-bottom: 3rpx solid #c4a57b;
-  text-shadow: 0 1rpx 2rpx rgba(157, 121, 84, 0.1);
-  position: relative;
-}
-
-.card-title::after {
-  content: '';
-  position: absolute;
-  bottom: -3rpx;
-  left: 0;
-  width: 60rpx;
-  height: 3rpx;
-  background: linear-gradient(90deg, #a67c52 0%, #c4a57b 100%);
+  color: #1a1a1a;
+  padding-bottom: 16rpx;
+  border-bottom: 2rpx solid #eee;
 }
 
 .card-title icon {
   margin-right: 14rpx;
-  color: #8d6e51;
+  color: #999;
   font-size: 18rpx;
 }
 
@@ -572,26 +471,21 @@ page::before {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 30rpx 20rpx;
-  background: linear-gradient(135deg, #f5f2ed 0%, #ede8dd 100%);
-  border-radius: 14rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.2);
-  box-shadow: 
-    0 2rpx 8rpx rgba(157, 121, 84, 0.1),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.6);
+  padding: 28rpx 20rpx;
+  background: #f8f6f3;
+  border-radius: 12rpx;
 }
 
 .stats-card .stat-value {
   font-size: 32rpx;
   font-weight: 700;
-  color: #3d352a;
+  color: #1a1a1a;
   margin-bottom: 8rpx;
-  text-shadow: 0 1rpx 2rpx rgba(157, 121, 84, 0.1);
 }
 
 .stats-card .stat-label {
   font-size: 24rpx;
-  color: #8d6e51;
+  color: #999;
   font-weight: 500;
   text-align: center;
 }
@@ -605,130 +499,100 @@ page::before {
   .nav-content {
     padding: 0 20rpx;
   }
-  
+
   .content {
-    padding: 20rpx;
+    padding: 16rpx 20rpx 0;
   }
-  
+
   .info-card, .description-card, .blockchain-card, .stats-card {
-    margin-bottom: 20rpx;
-    padding: 30rpx;
+    padding: 24rpx;
   }
-  
+
   .collection-title {
     font-size: 36rpx;
   }
-  
+
   .price-amount {
     font-size: 40rpx;
   }
-  
-  .description-text {
-    font-size: 26rpx;
-  }
-  
-
 }
 
 /* ==================== 讨论区样式 ==================== */
 .discussion-section {
-  background: linear-gradient(135deg, #ffffff 0%, #faf8f5 100%);
-  border-radius: 14rpx;
+  background: #ffffff;
+  border-radius: 12rpx;
   padding: 30rpx;
   margin-top: 20rpx;
-  margin-bottom: 40rpx; /* 为底部留出空间 */
-  border: none;
-  box-shadow: 
-    0 4rpx 20rpx rgba(157, 121, 84, 0.15),
-    0 2rpx 8rpx rgba(157, 121, 84, 0.1),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.8);
+  margin-bottom: 40rpx;
+  box-shadow: 0 1rpx 8rpx rgba(0, 0, 0, 0.04);
   position: relative;
-}
-
-.discussion-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3rpx;
-  background: linear-gradient(90deg, #c4a57b 0%, #d4b595 50%, #c4a57b 100%);
-  border-radius: 16rpx 16rpx 0 0;
 }
 
 .discussion-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30rpx;
-  padding-bottom: 20rpx;
-  border-bottom: 2rpx solid #e8e1d7;
+  margin-bottom: 28rpx;
+  padding-bottom: 18rpx;
+  border-bottom: 2rpx solid #eee;
 }
 
 .section-title {
   display: flex;
   align-items: center;
   font-size: 32rpx;
-  font-weight: 700;
-  color: #3d352a;
-  text-shadow: 0 1rpx 2rpx rgba(157, 121, 84, 0.1);
+  font-weight: 600;
+  color: #1a1a1a;
 }
 
 .section-title icon {
   margin-right: 12rpx;
-  color: #8d6e51;
+  color: #999;
 }
 
 .comment-count {
   font-size: 24rpx;
-  color: #8d6e51;
+  color: #999;
   font-weight: 400;
   margin-left: 8rpx;
 }
 
 .sort-buttons {
   display: flex;
-  background: linear-gradient(135deg, #f5f2ed 0%, #ede8dd 100%);
-  border-radius: 20rpx;
+  background: #f5f2ed;
+  border-radius: 8rpx;
   padding: 4rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.2);
 }
 
 .sort-btn {
-  padding: 12rpx 20rpx;
+  padding: 10rpx 18rpx;
   font-size: 24rpx;
-  color: #8d6e51;
-  border-radius: 16rpx;
+  color: #666;
+  border-radius: 6rpx;
   transition: all 0.3s ease;
   font-weight: 500;
 }
 
 .sort-btn.active {
-  background: linear-gradient(135deg, #c4a57b 0%, #a67c52 100%);
+  background: #3d352a;
   color: white;
-  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.2);
 }
 
 /* 评论输入框 */
 .comment-input-section {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 30rpx;
+  margin-bottom: 28rpx;
   padding: 20rpx;
-  background: linear-gradient(135deg, #f5f2ed 0%, #ede8dd 100%);
-  border-radius: 14rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.2);
+  background: #f8f6f3;
+  border-radius: 12rpx;
 }
 
 .user-avatar-small {
-  width: 60rpx;
-  height: 60rpx;
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 50%;
-  margin-right: 16rpx;
-  border: 2rpx solid #c4a57b;
-  box-shadow: 
-    0 2rpx 8rpx rgba(157, 121, 84, 0.2),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.4);
+  margin-right: 14rpx;
 }
 
 .comment-input-wrapper {
@@ -737,19 +601,18 @@ page::before {
 
 .comment-input {
   width: 100%;
-  padding: 16rpx 20rpx;
+  padding: 14rpx 18rpx;
   background: white;
-  border: 1rpx solid rgba(196, 165, 123, 0.3);
-  border-radius: 10rpx;
+  border: 1rpx solid #e5e5e5;
+  border-radius: 8rpx;
   font-size: 28rpx;
-  color: #3d352a;
+  color: #1a1a1a;
   line-height: 1.5;
-  min-height: 80rpx;
-  box-shadow: inset 0 2rpx 4rpx rgba(157, 121, 84, 0.05);
+  min-height: 76rpx;
 }
 
 .comment-input::placeholder {
-  color: #a67c52;
+  color: #bbb;
 }
 
 .input-actions {
@@ -761,34 +624,27 @@ page::before {
 
 .char-count {
   font-size: 22rpx;
-  color: #8d6e51;
+  color: #bbb;
 }
 
 .submit-comment-btn {
-  background: linear-gradient(135deg, #b85c38 0%, #d4784c 100%);
+  background: #b85c38;
   color: white;
   border: none;
-  border-radius: 20rpx;
+  border-radius: 8rpx;
   padding: 10rpx 24rpx;
   font-size: 26rpx;
-  font-weight: 600;
-  box-shadow: 
-    0 3rpx 10rpx rgba(184, 92, 56, 0.3),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.2);
+  font-weight: 500;
   transition: all 0.3s ease;
 }
 
 .submit-comment-btn:disabled {
-  background: linear-gradient(135deg, #d4b595 0%, #c4a57b 100%);
-  box-shadow: none;
-  opacity: 0.6;
+  background: #ddd;
 }
 
 .submit-comment-btn:active:not(:disabled) {
-  transform: scale(0.95);
-  box-shadow: 
-    0 1rpx 4rpx rgba(184, 92, 56, 0.4),
-    inset 0 1rpx 2rpx rgba(0, 0, 0, 0.2);
+  transform: scale(0.96);
+  opacity: 0.9;
 }
 
 /* 评论列表 */
@@ -797,14 +653,10 @@ page::before {
 }
 
 .comment-item {
-  margin-bottom: 30rpx;
-  padding: 24rpx;
-  background: linear-gradient(135deg, #ffffff 0%, #faf8f5 100%);
-  border-radius: 14rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.15);
-  box-shadow: 
-    0 2rpx 8rpx rgba(157, 121, 84, 0.08),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.6);
+  margin-bottom: 24rpx;
+  padding: 22rpx;
+  background: #fafafa;
+  border-radius: 12rpx;
 }
 
 .comment-main {
@@ -813,14 +665,10 @@ page::before {
 }
 
 .comment-avatar {
-  width: 64rpx;
-  height: 64rpx;
+  width: 60rpx;
+  height: 60rpx;
   border-radius: 50%;
-  margin-right: 16rpx;
-  border: 2rpx solid #c4a57b;
-  box-shadow: 
-    0 2rpx 8rpx rgba(157, 121, 84, 0.2),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.4);
+  margin-right: 14rpx;
 }
 
 .comment-content-wrapper {
@@ -837,46 +685,44 @@ page::before {
 .comment-username {
   font-size: 28rpx;
   font-weight: 600;
-  color: #3d352a;
-  text-shadow: 0 1rpx 2rpx rgba(157, 121, 84, 0.1);
+  color: #1a1a1a;
 }
 
 .comment-time {
   font-size: 22rpx;
-  color: #8d6e51;
+  color: #bbb;
 }
 
 .comment-text {
   font-size: 28rpx;
-  color: #495057;
+  color: #333;
   line-height: 1.6;
-  margin-bottom: 16rpx;
+  margin-bottom: 14rpx;
 }
 
 .comment-actions {
   display: flex;
-  gap: 24rpx;
+  gap: 20rpx;
 }
 
 .action-btn {
   display: flex;
   align-items: center;
   gap: 6rpx;
-  padding: 8rpx 16rpx;
-  background: linear-gradient(135deg, #f5f2ed 0%, #ede8dd 100%);
-  border-radius: 16rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.2);
+  padding: 6rpx 14rpx;
+  background: #f0f0f0;
+  border-radius: 8rpx;
   transition: all 0.3s ease;
 }
 
 .action-btn:active {
-  transform: scale(0.95);
-  background: linear-gradient(135deg, #e8e1d7 0%, #dcd3c5 100%);
+  transform: scale(0.96);
+  background: #e5e5e5;
 }
 
 .action-text {
   font-size: 24rpx;
-  color: #8d6e51;
+  color: #666;
   font-weight: 500;
 }
 
@@ -884,12 +730,11 @@ page::before {
 .reply-input-section {
   display: flex;
   align-items: flex-start;
-  margin-top: 20rpx;
-  margin-left: 80rpx;
-  padding: 16rpx;
-  background: linear-gradient(135deg, #f8f6f2 0%, #f0ebe3 100%);
-  border-radius: 12rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.15);
+  margin-top: 18rpx;
+  margin-left: 74rpx;
+  padding: 14rpx;
+  background: #f5f5f5;
+  border-radius: 10rpx;
 }
 
 .reply-input-wrapper {
@@ -898,15 +743,14 @@ page::before {
 
 .reply-input {
   width: 100%;
-  padding: 12rpx 16rpx;
+  padding: 10rpx 14rpx;
   background: white;
-  border: 1rpx solid rgba(196, 165, 123, 0.2);
-  border-radius: 8rpx;
+  border: 1rpx solid #e5e5e5;
+  border-radius: 6rpx;
   font-size: 26rpx;
-  color: #3d352a;
+  color: #1a1a1a;
   line-height: 1.5;
-  min-height: 60rpx;
-  box-shadow: inset 0 1rpx 3rpx rgba(157, 121, 84, 0.05);
+  min-height: 56rpx;
 }
 
 .reply-actions {
@@ -918,52 +762,44 @@ page::before {
 
 .char-count-small {
   font-size: 20rpx;
-  color: #8d6e51;
+  color: #bbb;
 }
 
 .submit-reply-btn {
-  background: linear-gradient(135deg, #8d6e51 0%, #a67c52 100%);
+  background: #3d352a;
   color: white;
   border: none;
-  border-radius: 16rpx;
-  padding: 8rpx 20rpx;
+  border-radius: 6rpx;
+  padding: 8rpx 18rpx;
   font-size: 24rpx;
-  font-weight: 600;
-  box-shadow: 
-    0 2rpx 8rpx rgba(141, 110, 81, 0.3),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.2);
+  font-weight: 500;
   transition: all 0.3s ease;
 }
 
 .submit-reply-btn:disabled {
-  background: linear-gradient(135deg, #d4b595 0%, #c4a57b 100%);
-  box-shadow: none;
-  opacity: 0.6;
+  background: #ddd;
 }
 
 .submit-reply-btn:active:not(:disabled) {
-  transform: scale(0.95);
-  box-shadow: 
-    0 1rpx 4rpx rgba(141, 110, 81, 0.4),
-    inset 0 1rpx 2rpx rgba(0, 0, 0, 0.2);
+  transform: scale(0.96);
+  opacity: 0.9;
 }
 
 /* 回复列表 */
 .replies-list {
-  margin-top: 20rpx;
-  margin-left: 80rpx;
-  padding: 16rpx;
-  background: linear-gradient(135deg, #f8f6f2 0%, #f0ebe3 100%);
-  border-radius: 12rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.15);
+  margin-top: 18rpx;
+  margin-left: 74rpx;
+  padding: 14rpx;
+  background: #f5f5f5;
+  border-radius: 10rpx;
 }
 
 .reply-item {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 16rpx;
-  padding-bottom: 16rpx;
-  border-bottom: 1rpx solid rgba(196, 165, 123, 0.1);
+  margin-bottom: 14rpx;
+  padding-bottom: 14rpx;
+  border-bottom: 1rpx solid #eee;
 }
 
 .reply-item:last-child {
@@ -973,14 +809,10 @@ page::before {
 }
 
 .reply-avatar {
-  width: 48rpx;
-  height: 48rpx;
+  width: 44rpx;
+  height: 44rpx;
   border-radius: 50%;
-  margin-right: 12rpx;
-  border: 1rpx solid #c4a57b;
-  box-shadow: 
-    0 1rpx 4rpx rgba(157, 121, 84, 0.2),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.4);
+  margin-right: 10rpx;
 }
 
 .reply-content-wrapper {
@@ -997,20 +829,19 @@ page::before {
 .reply-username {
   font-size: 26rpx;
   font-weight: 600;
-  color: #3d352a;
-  text-shadow: 0 1rpx 2rpx rgba(157, 121, 84, 0.1);
+  color: #1a1a1a;
 }
 
 .reply-time {
   font-size: 20rpx;
-  color: #8d6e51;
+  color: #bbb;
 }
 
 .reply-text {
   font-size: 26rpx;
-  color: #495057;
+  color: #333;
   line-height: 1.5;
-  margin-bottom: 12rpx;
+  margin-bottom: 10rpx;
 }
 
 .reply-actions {
@@ -1022,44 +853,42 @@ page::before {
   display: flex;
   align-items: center;
   gap: 4rpx;
-  padding: 6rpx 12rpx;
-  background: linear-gradient(135deg, #ede8dd 0%, #e1d8c9 100%);
-  border-radius: 12rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.15);
+  padding: 4rpx 10rpx;
+  background: #eee;
+  border-radius: 6rpx;
   transition: all 0.3s ease;
 }
 
 .action-btn-small:active {
-  transform: scale(0.95);
-  background: linear-gradient(135deg, #e1d8c9 0%, #d5ccb7 100%);
+  transform: scale(0.96);
+  background: #e0e0e0;
 }
 
 .action-text-small {
   font-size: 22rpx;
-  color: #8d6e51;
+  color: #666;
   font-weight: 500;
 }
 
 /* 查看更多回复 */
 .more-replies {
-  margin-top: 16rpx;
-  margin-left: 80rpx;
-  padding: 12rpx;
+  margin-top: 14rpx;
+  margin-left: 74rpx;
+  padding: 10rpx;
   text-align: center;
-  background: linear-gradient(135deg, #f5f2ed 0%, #ede8dd 100%);
-  border-radius: 12rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.2);
+  background: #f0f0f0;
+  border-radius: 8rpx;
   transition: all 0.3s ease;
 }
 
 .more-replies:active {
   transform: scale(0.98);
-  background: linear-gradient(135deg, #e8e1d7 0%, #dcd3c5 100%);
+  background: #e5e5e5;
 }
 
 .more-replies text {
   font-size: 24rpx;
-  color: #8d6e51;
+  color: #666;
   font-weight: 500;
 }
 
@@ -1072,138 +901,64 @@ page::before {
 .empty-icon {
   font-size: 80rpx;
   margin-bottom: 20rpx;
-  opacity: 0.6;
+  opacity: 0.4;
 }
 
 .empty-text {
   font-size: 28rpx;
-  color: #8d6e51;
+  color: #999;
   line-height: 1.5;
 }
 
 /* 加载更多 */
 .load-more {
   text-align: center;
-  padding: 24rpx;
+  padding: 22rpx;
   margin-top: 20rpx;
-  background: linear-gradient(135deg, #f5f2ed 0%, #ede8dd 100%);
-  border-radius: 12rpx;
-  border: 1rpx solid rgba(196, 165, 123, 0.2);
+  background: #f5f5f5;
+  border-radius: 8rpx;
   transition: all 0.3s ease;
 }
 
 .load-more:active {
   transform: scale(0.98);
-  background: linear-gradient(135deg, #e8e1d7 0%, #dcd3c5 100%);
+  background: #eee;
 }
 
 .load-more text {
   font-size: 26rpx;
-  color: #8d6e51;
+  color: #666;
   font-weight: 500;
 }
 
 /* ==================== 响应式设计 ==================== */
-@media (max-width: 750rpx) {
-  .nav-content {
-    padding: 0 20rpx;
-  }
-  
-  .content {
-    padding: 20rpx;
-  }
-  
-  .info-card, .description-card, .blockchain-card, .stats-card {
-    margin-bottom: 20rpx;
-    padding: 30rpx;
-  }
-  
-  .discussion-section {
-    padding: 25rpx;
-  }
-  
-  .collection-title {
-    font-size: 36rpx;
-  }
-  
-  .price-amount {
-    font-size: 40rpx;
-  }
-  
-  .description-text {
-    font-size: 26rpx;
-  }
-  
-  .section-title {
-    font-size: 30rpx;
-  }
-  
-  .comment-input {
-    font-size: 26rpx;
-  }
-  
-  .comment-text {
-    font-size: 26rpx;
-  }
-}
-
 @media (max-width: 600rpx) {
   .model-showcase {
     height: 40vh;
   }
-  
+
   .nav-content {
     margin-top: 50rpx;
   }
-  
-  .card-header {
-    margin-bottom: 30rpx;
-  }
-  
+
   .price-stats {
     flex-direction: column;
-    gap: 12rpx;
+    gap: 10rpx;
   }
-  
+
   .stats-grid {
     flex-direction: column;
-    gap: 12rpx;
+    gap: 10rpx;
   }
-  
+
   .stats-card .stat-item {
     min-width: 100%;
     padding: 20rpx;
   }
-  
-  .discussion-section {
-    padding: 20rpx;
-  }
-  
+
   .discussion-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16rpx;
-  }
-  
-  .comment-input-section {
-    padding: 16rpx;
-  }
-  
-  .comment-item {
-    padding: 20rpx;
-  }
-  
-  .reply-input-section {
-    margin-left: 60rpx;
-    padding: 12rpx;
-  }
-  
-  .replies-list {
-    margin-left: 60rpx;
-    padding: 12rpx;
-  }
-  
-  .more-replies {
-    margin-left: 60rpx;
+    gap: 14rpx;
   }
 }

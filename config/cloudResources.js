@@ -49,8 +49,8 @@ const icons = {
 // 3D模型资源路径
 const models = {
   // 主要模型
-  zhuangyuanlang: `${CLOUD_BASE_URL}/assets/models/%E7%8A%B6%E5%85%83%E9%83%8E.glb`,
-  defaultModel: `${CLOUD_BASE_URL}/assets/models/model.glb`
+  zhuangyuanlang: `${CLOUD_BASE_URL}/models/%E7%8A%B6%E5%85%83%E9%83%8E.glb`,
+  defaultModel: `${CLOUD_BASE_URL}/models/model.glb`
 }
 
 /**

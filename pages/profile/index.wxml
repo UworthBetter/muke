@@ -5,7 +5,7 @@
   <view class="pre-login-page" wx:if="{{!isLoggedIn}}">
     <!-- 欢迎区域 -->
     <view class="welcome-section">
-      <image class="welcome-avatar" src="/assets/avatars/guest-avatar.png" mode="aspectFill"></image>
+      <image class="welcome-avatar" src="/assets/temp/avatar1.png" mode="aspectFill"></image>
       <text class="welcome-title">欢迎来到年画艺术家</text>
       <text class="welcome-subtitle">登录后解锁完整功能</text>
     </view>
@@ -21,7 +21,7 @@
           <text class="feature-desc">收藏您喜欢的艺术作品</text>
         </view>
       </view>
-      
+
       <view class="feature-item">
         <view class="feature-icon">
           <icon type="star" size="20" color="#4ECDC4"></icon>
@@ -31,7 +31,7 @@
           <text class="feature-desc">基于您的喜好智能推荐</text>
         </view>
       </view>
-      
+
       <view class="feature-item">
         <view class="feature-icon">
           <icon type="picture" size="20" color="#45B7D1"></icon>
@@ -45,11 +45,55 @@
 
     <!-- 登录按钮区域 -->
     <view class="login-section">
-      <login-button 
+      <login-button
+        id="loginBtn"
         bind:loginSuccess="onLoginSuccess"
         bind:logoutSuccess="onLogoutSuccess"
+        bind:authStart="onAuthStart"
       />
       <text class="login-tip">一键登录，安全便捷</text>
+    </view>
+  </view>
+
+  <!-- 授权弹窗 - 页面级别渲染，避免组件 fixed 定位问题 -->
+  <view wx:if="{{showAuthDialog}}" class="auth-overlay" bindtap="onAuthCancel">
+    <view class="auth-dialog" catchtap>
+      <text class="auth-title">授权个人信息</text>
+      <text class="auth-desc">请选择头像和昵称，完善您的资料</text>
+
+      <!-- 头像选择 -->
+      <view class="auth-avatar-wrap">
+        <button
+          class="auth-avatar-btn"
+          open-type="chooseAvatar"
+          bindchooseavatar="onChooseAvatar"
+        >
+          <image
+            class="auth-avatar-img"
+            src="{{authAvatarUrl || '/assets/temp/avatar1.png'}}"
+            mode="aspectFill"
+          />
+          <text class="auth-avatar-tip">点击选择头像</text>
+        </button>
+      </view>
+
+      <!-- 昵称输入 -->
+      <view class="auth-nickname-wrap">
+        <text class="auth-nickname-label">昵称</text>
+        <input
+          class="auth-nickname-input"
+          type="nickname"
+          placeholder="点击选择微信昵称"
+          value="{{authNickName}}"
+          bindinput="onNicknameInput"
+        />
+      </view>
+
+      <!-- 按钮区域 -->
+      <view class="auth-actions">
+        <button class="auth-cancel-btn" bindtap="onAuthCancel">取消</button>
+        <button class="auth-confirm-btn" bindtap="onAuthConfirm">确认登录</button>
+      </view>
     </view>
   </view>
 
@@ -58,7 +102,7 @@
     <!-- 顶部用户信息区域 -->
     <view class="user-header">
       <view class="user-avatar-section">
-        <image class="user-avatar" src="{{userInfo ? userInfo.avatarUrl : '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
+        <image class="user-avatar" src="{{userInfo && userInfo.avatarUrl ? userInfo.avatarUrl : '/assets/temp/avatar1.png'}}" mode="aspectFill"></image>
         <view class="user-info">
           <text class="user-name">{{userInfo ? userInfo.nickName : '加载中...'}}</text>
           <text class="user-id">ID: {{userId || '加载中...'}}</text>
@@ -110,10 +154,10 @@
             <icon type="wallet" size="24" color="#FFFFFF"></icon>
           </view>
           <text class="asset-label">余额</text>
-          <text class="asset-value">¥ 8,888.00</text>
+          <text class="asset-value">¥ {{balance || 0}}</text>
         </view>
         <view class="asset-status"></view>
-        <view class="asset-growth">+12.5%</view>
+        <view class="asset-growth">可用</view>
       </view>
       <view class="asset-item" 
             bindtouchstart="onAssetTouchStart" 
@@ -125,10 +169,10 @@
             <icon type="star" size="24" color="#FFFFFF"></icon>
           </view>
           <text class="asset-label">积分</text>
-          <text class="asset-value">5,280</text>
+          <text class="asset-value">{{points || 0}}</text>
         </view>
         <view class="asset-status warning"></view>
-        <view class="asset-growth">+5.2%</view>
+        <view class="asset-growth">累计</view>
       </view>
       <view class="asset-item" 
             bindtouchstart="onAssetTouchStart" 
@@ -140,10 +184,10 @@
             <icon type="card" size="24" color="#FFFFFF"></icon>
           </view>
           <text class="asset-label">优惠券</text>
-          <text class="asset-value">3张</text>
+          <text class="asset-value">{{coupons || 0}}张</text>
         </view>
         <view class="asset-status"></view>
-        <view class="asset-growth negative">-1张</view>
+        <view class="asset-growth">可用</view>
       </view>
       <view class="asset-item" 
             bindtouchstart="onAssetTouchStart" 
@@ -155,10 +199,10 @@
             <icon type="picture" size="24" color="#FFFFFF"></icon>
           </view>
           <text class="asset-label">数字藏品</text>
-          <text class="asset-value">28件</text>
+          <text class="asset-value">{{nfts || 0}}件</text>
         </view>
         <view class="asset-status"></view>
-        <view class="asset-growth">+8件</view>
+        <view class="asset-growth">已拥有</view>
       </view>
     </view>
   </view>

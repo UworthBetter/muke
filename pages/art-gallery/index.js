@@ -188,30 +188,20 @@ Page({
    */
   _formatCloudCollection(cloudItem, tempFileMap = {}) {
     // 处理图片路径：将云存储路径转换为可访问的URL
-    let imageUrl = cloudItem.previewPath || '/assets/collections/default-preview.jpg';
-    
-    // 如果是云存储路径，转换为静态托管访问URL
+    let imageUrl = cloudItem.previewPath || cloudItem.image || '/assets/collections/default-preview.jpg';
+
+    // 如果是云存储路径，优先使用临时链接
     if (imageUrl.startsWith('cloud://')) {
       logger.debug('处理云存储图片路径', { originalPath: imageUrl });
-      
-      // 将云存储路径转换为静态托管URL
-      const staticUrl = this._convertCloudPathToStaticUrl(imageUrl);
-      if (staticUrl) {
-        imageUrl = staticUrl;
-        logger.debug('成功转换为静态托管URL', { staticURL: imageUrl });
+
+      // 优先使用临时URL
+      if (tempFileMap[imageUrl] && tempFileMap[imageUrl].trim() !== '') {
+        imageUrl = tempFileMap[imageUrl];
+        logger.debug('使用临时URL', { tempURL: imageUrl });
       } else {
-        // 如果转换失败，尝试使用临时URL作为备用方案
-        if (tempFileMap[imageUrl] && tempFileMap[imageUrl].trim() !== '') {
-          imageUrl = tempFileMap[imageUrl];
-          logger.debug('使用临时URL作为备用', { tempURL: imageUrl });
-        } else {
-          logger.warn('云存储文件访问失败，使用默认图片', { 
-            cloudPath: imageUrl,
-            staticURL: staticUrl,
-            tempURL: tempFileMap[imageUrl]
-          });
-          imageUrl = '/assets/collections/default-preview.jpg';
-        }
+        // 如果没有临时URL，使用默认图片
+        logger.warn('云存储文件无临时链接，使用默认图片', { cloudPath: imageUrl });
+        imageUrl = '/assets/collections/default-preview.jpg';
       }
     }
     
@@ -564,8 +554,7 @@ Page({
   },
   
   /**
-   * 将云存储路径转换为静态托管访问URL
-   * 格式：cloud://envId.bucket/path/to/file → https://envId-xxx.tcloudbaseapp.com/path/to/file
+   * 将云存储路径转换为可访问的URL
    */
   _convertCloudPathToStaticUrl(cloudPath) {
     try {
@@ -584,35 +573,16 @@ Page({
 
       const [, envIdBucket, filePath] = match;
 
-      // 尝试从云环境信息获取正确的域名
-      let staticDomain;
-      try {
-        // 获取云环境信息
-        const systemInfo = wx.getSystemInfoSync();
-        const cloudInfo = wx.cloud.getWXContext();
+      // 云存储默认域名格式：envId.636c-envId-appId.tcloudbaseapp.com
+      const cloudDomain = '636c-cloud1-6g9yfnola1764237-1381446991.tcb.qcloud.la';
 
-        // 尝试构建静态托管域名
-        if (envIdBucket) {
-          // 从envId.bucket格式中提取envId
-          const envId = envIdBucket.split('.')[0];
-          staticDomain = `${envId}-1313349361.tcloudbaseapp.com`;
-        } else {
-          // 备用域名
-          staticDomain = 'cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com';
-        }
-      } catch (envError) {
-        // 环境信息获取失败时使用备用域名
-        staticDomain = 'cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com';
-      }
-
-      // 构建静态托管访问URL
-      const staticUrl = `https://${staticDomain}/${filePath}`;
+      // 构建云存储访问URL
+      const staticUrl = `https://${cloudDomain}/${filePath}`;
 
       logger.debug('云存储路径转换成功', {
         original: cloudPath,
         staticUrl: staticUrl,
-        filePath: filePath,
-        envIdBucket: envIdBucket
+        filePath: filePath
       });
 
       return staticUrl;

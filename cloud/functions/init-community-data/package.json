@@ -1,9 +1,0 @@
-{
-  "name": "init-community-data",
-  "version": "1.0.0",
-  "description": "社区数据初始化云函数",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "~2.6.3"
-  }
-}

@@ -5,10 +5,12 @@
     "pages/community/index",
     "pages/profile/index",
     "pages/collection-detail/index",
+    "pages/cart/index",
     "pages/favorites/index",
     "pages/post-detail/index",
     "pages/invite-friends/index",
-    "pages/activity-center/index"
+    "pages/activity-center/index",
+    "pages/publish/index"
   ],
   "subpackages": [
     {

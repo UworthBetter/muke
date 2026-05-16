@@ -91,7 +91,7 @@ class UserService {
   async updateProfile(userInfo) {
     try {
       const result = await wx.cloud.callFunction({
-        name: 'user-login',
+        name: 'user-auth',
         data: {
           action: 'updateProfile',
           userInfo: userInfo
@@ -140,7 +140,7 @@ class UserService {
   async logout() {
     try {
       const result = await wx.cloud.callFunction({
-        name: 'user-login',
+        name: 'user-auth',
         data: {
           action: 'logout'
         }
@@ -169,10 +169,14 @@ class UserService {
       await this.getCurrentUser()
       
       const result = await wx.cloud.callFunction({
-        name: 'add-comment',
+        name: 'unified-api',
         data: {
-          modelId: modelId,
-          content: content
+          action: 'addComment',
+          service: 'community',
+          data: {
+            modelId: modelId,
+            content: content
+          }
         }
       })
 
@@ -206,12 +210,16 @@ class UserService {
   async getComments(modelId, page = 1, pageSize = 10, sort = 'latest') {
     try {
       const result = await wx.cloud.callFunction({
-        name: 'get-comments',
+        name: 'unified-api',
         data: {
-          modelId: modelId,
-          page: page,
-          pageSize: pageSize,
-          sort: sort
+          action: 'getComments',
+          service: 'community',
+          data: {
+            modelId: modelId,
+            page: page,
+            pageSize: pageSize,
+            sort: sort
+          }
         }
       })
 
@@ -239,9 +247,14 @@ class UserService {
   async toggleLike(commentId) {
     try {
       const result = await wx.cloud.callFunction({
-        name: 'toggle-like',
+        name: 'unified-api',
         data: {
-          commentId: commentId
+          action: 'toggleLike',
+          service: 'community',
+          data: {
+            itemId: commentId,
+            itemType: 'comment'
+          }
         }
       })
 
@@ -270,7 +283,7 @@ class UserService {
   async _recordUserAction(actionType, extraData = {}) {
     try {
       await wx.cloud.callFunction({
-        name: 'user-login',
+        name: 'user-auth',
         data: {
           action: 'recordAction',
           actionType: actionType,

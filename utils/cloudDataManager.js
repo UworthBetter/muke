@@ -144,7 +144,7 @@ class CloudDataManager {
   async _getStaticHostingUrl(modelName) {
     // 使用静态托管域名直接访问
     const staticDomain = 'cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com'
-    const modelPath = `assets/models/${modelName}.glb`
+    const modelPath = `models/${modelName}.glb`
     
     // 直接构造静态托管URL
     const staticUrl = `https://${staticDomain}/${modelPath}`
@@ -326,14 +326,23 @@ class CloudDataManager {
   }
 
   /**
-   * 获取藏品详情（本地版）
+   * 获取藏品详情
    */
   async getCollectionById(collectionId) {
     try {
-      const collection = await dataManager.getCollectionById(collectionId)
-      
-      if (collection && collection.modelPath) {
-        // 如果藏品有模型路径，转换为本地URL
+      const result = await cloudService.getCollectionById(collectionId)
+
+      if (!result || !result.success) {
+        throw new Error(result?.message || '获取藏品详情失败')
+      }
+
+      const collection = result.data
+
+      if (!collection) {
+        throw new Error('藏品数据为空')
+      }
+
+      if (collection.modelPath) {
         const modelName = this._extractModelName(collection.modelPath)
         if (modelName) {
           try {
@@ -344,11 +353,32 @@ class CloudDataManager {
           }
         }
       }
-      
+
       return collection
     } catch (error) {
-      logger.error(`获取藏品详情失败 ${collectionId}:`, error)
-      throw error
+      logger.warn(`云端获取藏品详情失败，尝试本地数据: ${collectionId}`, error)
+      // 降级到本地数据
+      return this._getLocalCollectionById(collectionId)
+    }
+  }
+
+  /**
+   * 从本地数据获取藏品详情
+   */
+  _getLocalCollectionById(collectionId) {
+    try {
+      const collectionData = require('./collectionData')
+      const collection = collectionData.getCollectionById(collectionId)
+
+      if (!collection) {
+        throw new Error(`本地未找到藏品: ${collectionId}`)
+      }
+
+      logger.debug('使用本地藏品数据:', collection.title)
+      return collection
+    } catch (error) {
+      logger.error(`本地数据也未找到藏品 ${collectionId}:`, error)
+      throw new Error(`未找到藏品: ${collectionId}`)
     }
   }
 
@@ -379,21 +409,21 @@ class CloudDataManager {
    * 记录查看行为（本地版）
    */
   async recordView(collectionId, page = '') {
-    return await dataManager.recordView(collectionId, page)
+    return await cloudService.recordView(collectionId, page)
   }
 
   /**
    * 切换收藏状态（本地版）
    */
   async toggleFavorite(collectionId) {
-    return await dataManager.toggleFavorite(collectionId)
+    return await cloudService.toggleFavorite(collectionId)
   }
   
   /**
    * 获取热门藏品（本地版）
    */
   async getHotCollections(limit = 6) {
-    return await dataManager.getHotCollections(limit)
+    return await cloudService.getHotCollections(limit)
   }
 
   /**

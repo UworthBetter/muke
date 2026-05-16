@@ -42,6 +42,14 @@ class LoggerFactory {
   static createPageLogger(pageName) {
     return new Logger(pageName)
   }
+
+  static createServiceLogger(serviceName) {
+    return new Logger(serviceName)
+  }
 }
 
-module.exports = { Logger, createPageLogger: LoggerFactory.createPageLogger }
+module.exports = {
+  Logger,
+  createPageLogger: LoggerFactory.createPageLogger,
+  createServiceLogger: LoggerFactory.createServiceLogger
+}

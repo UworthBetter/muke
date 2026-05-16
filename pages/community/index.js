@@ -45,9 +45,10 @@ Page({
   loadPostsFromCloud: async function() {
     try {
       const res = await wx.cloud.callFunction({
-        name: 'community-data',
+        name: 'unified-api',
         data: {
           action: 'getPosts',
+          service: 'community',
           data: {
             page: this.data.page,
             pageSize: this.data.pageSize
@@ -71,9 +72,10 @@ Page({
           if (post.userId && !userInfo.username) {
             try {
               const userRes = await wx.cloud.callFunction({
-                name: 'user-v3',
+                name: 'unified-api',
                 data: {
                   action: 'getUserInfo',
+                  service: 'users',
                   data: {
                     userId: post.userId
                   }
@@ -580,9 +582,9 @@ Page({
 
   // 跳转到发布页面
   goToPublish: function() {
-    wx.showToast({
-      title: '内容发布即将开放',
-      icon: 'none'
+    this._needRefresh = true;
+    wx.navigateTo({
+      url: '/pages/publish/index'
     });
   },
 
@@ -617,7 +619,16 @@ Page({
 
   // 页面显示
   onShow: function() {
-    // 可以在这里更新数据
+    // 从发布页返回时刷新帖子列表
+    if (this._needRefresh) {
+      this._needRefresh = false;
+      this.setData({
+        page: 1,
+        hasMore: true,
+        waterfallColumns: this.data.waterfallColumns.map(() => [])
+      });
+      this.loadPostsFromCloud();
+    }
   },
 
   // 测试collectionId预览图加载功能

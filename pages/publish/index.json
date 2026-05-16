@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "page-header": "../../components/common/PageHeader"
+  },
+  "enablePullDownRefresh": false
+}

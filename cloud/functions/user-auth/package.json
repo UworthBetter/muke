@@ -1,0 +1,9 @@
+{
+  "name": "user-auth",
+  "version": "1.0.0",
+  "description": "统一用户认证与身份管理云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

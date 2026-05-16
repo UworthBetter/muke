@@ -1,0 +1,126 @@
+<!-- 发布帖子页面 -->
+<view class="publish-header-fixed">
+  <view class="nav-back" bindtap="goBack">
+    <icon type="back" size="20" color="#333"></icon>
+  </view>
+  <view class="nav-title">发布动态</view>
+  <view class="nav-placeholder"></view>
+</view>
+
+<scroll-view class="publish-container" scroll-y="true">
+  <!-- 用户信息 -->
+  <view class="user-section" wx:if="{{userInfo}}">
+    <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+    <view class="user-detail">
+      <text class="user-name">{{userInfo.nickName}}</text>
+      <text class="user-hint">分享你的文化体验</text>
+    </view>
+  </view>
+
+  <!-- 标题输入 -->
+  <view class="input-section">
+    <input
+      class="title-input"
+      placeholder="给动态起个标题吧"
+      value="{{title}}"
+      bindinput="onTitleInput"
+      maxlength="50"
+      placeholder-class="placeholder-text"
+    />
+  </view>
+
+  <!-- 内容输入 -->
+  <view class="input-section">
+    <textarea
+      class="content-input"
+      placeholder="分享你的想法、体验或创作..."
+      value="{{content}}"
+      bindinput="onContentInput"
+      maxlength="2000"
+      placeholder-class="placeholder-text"
+      auto-height
+      style="min-height: 200rpx;"
+    />
+    <text class="word-count">{{content.length}}/2000</text>
+  </view>
+
+  <!-- 图片上传区域 -->
+  <view class="image-section">
+    <view class="section-title">图片</view>
+    <view class="image-grid">
+      <block wx:for="{{images}}" wx:key="index">
+        <view class="image-item">
+          <image
+            class="preview-image"
+            src="{{item}}"
+            mode="aspectFill"
+            bindtap="previewImage"
+            data-src="{{item}}"
+          ></image>
+          <view class="remove-btn" catchtap="removeImage" data-index="{{index}}">
+            <icon type="clear" size="18" color="#fff"></icon>
+          </view>
+        </view>
+      </block>
+      <view class="image-item add-image" bindtap="chooseImage" wx:if="{{images.length < maxImages}}">
+        <icon type="camera" size="30" color="#ccc"></icon>
+        <text class="add-text">{{images.length}}/{{maxImages}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类选择 -->
+  <view class="category-section">
+    <view class="section-title">分类</view>
+    <view class="category-list">
+      <block wx:for="{{categories}}" wx:key="value">
+        <view
+          class="category-tag {{category === item.value ? 'active' : ''}}"
+          bindtap="chooseCategory"
+          data-value="{{item.value}}"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 标签输入 -->
+  <view class="tag-section">
+    <view class="section-title">标签 <text class="tag-hint">(最多5个)</text></view>
+    <view class="tag-list" wx:if="{{tags.length > 0}}">
+      <block wx:for="{{tags}}" wx:key="index">
+        <view class="tag-item">
+          <text class="tag-text">#{{item}}</text>
+          <view class="tag-remove" catchtap="removeTag" data-index="{{index}}">
+            <icon type="clear" size="14" color="#999"></icon>
+          </view>
+        </view>
+      </block>
+    </view>
+    <view class="tag-input-wrapper" wx:if="{{tags.length < 5}}">
+      <input
+        class="tag-input"
+        placeholder="输入标签后按回车添加"
+        value="{{tagInput}}"
+        bindinput="onTagInput"
+        bindconfirm="onTagConfirm"
+        placeholder-class="placeholder-text"
+      />
+    </view>
+  </view>
+
+  <!-- 底部安全距离 -->
+  <view style="height: 180rpx;"></view>
+</scroll-view>
+
+<!-- 底部发布按钮 -->
+<view class="publish-footer">
+  <button
+    class="publish-btn {{submitting || !title.trim() || !content.trim() ? 'disabled' : ''}}"
+    bindtap="submitPost"
+    disabled="{{submitting || !title.trim() || !content.trim()}}"
+  >
+    {{submitting ? '发布中...' : '发布'}}
+  </button>
+</view>

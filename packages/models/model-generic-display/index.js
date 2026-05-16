@@ -2,8 +2,9 @@ var sceneReadyBehavior = require('./scene-ready');
 const cloudService = require('../../../utils/services/cloudService');
 const cloudDataManager = require('../../../utils/cloudDataManager');
 const cloudModelConfig = require('../../../config/cloudModelConfig');
-const userAuth = require('../../../utils/userAuth');
+const authService = require('../../../services/authService');
 const logger = require('../../../utils/logger').createPageLogger('GenericModelDisplayPage');
+const modelCache = require('../../../utils/modelCache');
 
 Page({
   behaviors: [sceneReadyBehavior],
@@ -44,7 +45,7 @@ Page({
     
     // 模型配置（使用默认值）
     modelConfig: {
-      modelPath: '/assets/model.glb',
+      modelPath: '',
       envPath: 'https://mmbizwxaminiprogram-1258344707.cos.ap-guangzhou.myqcloud.com/xr-frame/demo/env-footprint/data.json',
       position: '0 0 0',
       scale: '2.7 2.7 2.7',
@@ -129,133 +130,82 @@ Page({
     currentUserId: '',
   },
 
-  async onLoad(options) {
+  onLoad: function(options) {
     logger.debug('Page loaded with options:', options);
 
-    // 预加载模型配置
-    this._preloadModelConfig();
-
-    // 显示加载状态
-    wx.showLoading({
-      title: '加载中...',
-      mask: true
-    });
-    
-    try {
-      // 从页面参数中获取藏品信息
-      if (options.title) {
-        this.setData({
-          pageTitle: decodeURIComponent(options.title)
-        });
-      }
-      
-      if (options.description) {
-        this.setData({
-          'collectionInfo.description': decodeURIComponent(options.description)
-        });
-      }
-      
-      if (options.author) {
-        this.setData({
-          'collectionInfo.creator': decodeURIComponent(options.author)
-        });
-      }
-      
-      // 处理价格参数
-      if (options.price) {
-        this.setData({
-          'collectionInfo.currentPrice': decodeURIComponent(options.price)
-        });
-      }
-      
-      if (options.priceLabel) {
-        this.setData({
-          'collectionInfo.edition': decodeURIComponent(options.priceLabel)
-        });
-      }
-      
-      // 设置模型路径（支持云存储和本地文件）
-      let modelPath = '/assets/model.glb'; // 默认模型路径
-      if (options.modelPath) {
-        modelPath = decodeURIComponent(options.modelPath);
-      } else if (options.id === 'model2') {
-        modelPath = '/assets/model2.glb';
-      }
-      
-      // 处理云端模型加载
-      if (modelPath.startsWith('cloud://') && this.data.cloudConfig.enabled) {
-        try {
-          // 显示云端模型加载状态
-          this._showCloudModelLoading('正在连接云端模型...');
-          
-          // 从云存储获取临时链接
-          const cloudUrl = await this._getCloudModelUrl(modelPath);
-          
-          // 云端模型加载成功
-          this._showCloudModelSuccess('云端模型连接成功');
-          
-          // 更新模型配置中的模型路径（使用云端路径）
-          this.setData({
-            'modelConfig.modelPath': cloudUrl
-          });
-          
-          logger.debug('云端模型路径已设置:', cloudUrl);
-          
-        } catch (error) {
-          logger.warn('云存储模型加载失败，使用本地文件:', error);
-          
-          // 云端模型加载失败，显示错误并降级
-          this._showCloudModelError('云端模型加载失败，使用本地文件');
-          
-          // 检查是否允许降级到本地
-          if (this.data.cloudConfig.loadingStrategy.fallbackToLocal) {
-            // 更新模型配置中的模型路径（使用本地路径）
-            this.setData({
-              'modelConfig.modelPath': '/assets/model.glb'
-            });
-          } else {
-            throw new Error('云端模型加载失败且不允许降级');
-          }
-        }
-      } else {
-        // 本地模型加载或云端功能禁用
-        const status = this.data.cloudConfig.enabled ? 
-          '使用本地模型文件' : '云端模型功能已禁用';
-        this._showCloudModelStatus(status);
-        
-        // 更新模型配置中的模型路径
-        this.setData({
-          'modelConfig.modelPath': modelPath
-        });
-      }
-      
-      // 根据藏品ID设置个性化信息
-      this._setupCollectionInfo(options.id, options);
-      
-      // 从云端加载藏品详情数据
-      await this._loadCollectionFromCloud(options.id);
-      
-      // 记录页面访问（云端）
-      await this._recordPageView(options.id);
-      
-      // 加载推荐藏品
-      await this._loadRecommendedCollections();
-      
-      // 初始化讨论区
-      await this._initDiscussionSection(options.id);
-      
-    } catch (error) {
-      logger.error('Failed to load page data:', error);
-      wx.showToast({
-        title: '数据加载失败',
-        icon: 'error'
-      });
-    } finally {
-      wx.hideLoading();
-
-      // 初始化现代国潮动画
-      this._initModernAnimations();
+    var modelPath = '/assets/model.glb';
+    if (options.modelPath) {
+      modelPath = decodeURIComponent(options.modelPath);
+    } else if (options.id === 'model2') {
+      modelPath = '/assets/model2.glb';
     }
+
+    var deviceInfo = wx.getDeviceInfo();
+    var isHighPerf = deviceInfo.platform === 'devtools' || deviceInfo.benchmarkLevel >= 0;
+
+    var updateData = {
+      'modelConfig.renderScale': isHighPerf ? 1.0 : 0.8,
+      'modelConfig.antialias': isHighPerf,
+      'modelConfig.fps': isHighPerf ? 60 : 30,
+      'modelConfig.dpiScale': isHighPerf ? 1.0 : 0.8,
+      'modelConfig.ambientLightIntensity': isHighPerf ? 1.2 : 1.0,
+      'modelConfig.mainLightIntensity': isHighPerf ? 3 : 2,
+      'modelConfig.fillLightIntensity': isHighPerf ? 1.5 : 1.2,
+      'modelConfig.backLightIntensity': isHighPerf ? 1 : 0.8,
+      loaded: false,
+      error: false
+    };
+
+    if (options.title) updateData.pageTitle = decodeURIComponent(options.title);
+    if (options.description) updateData['collectionInfo.description'] = decodeURIComponent(options.description);
+    if (options.author) updateData['collectionInfo.creator'] = decodeURIComponent(options.author);
+    if (options.price) updateData['collectionInfo.currentPrice'] = decodeURIComponent(options.price);
+    if (options.priceLabel) updateData['collectionInfo.edition'] = decodeURIComponent(options.priceLabel);
+
+    this.setData(updateData);
+
+    this._setupCollectionInfo(options.id, options);
+
+    var self = this;
+    wx.showLoading({ title: '加载中...', mask: true });
+
+    // 先缓存模型到本地，再设置路径触发渲染
+    this._resolveAndSetModelPath(modelPath);
+
+    Promise.all([
+      this._loadCollectionFromCloud(options.id),
+      this._recordPageView(options.id),
+      this._loadRecommendedCollections(),
+      this._initDiscussionSection(options.id)
+    ]).catch(function(error) {
+      logger.error('Failed to load page data:', error);
+    }).finally(function() {
+      wx.hideLoading();
+      self._initModernAnimations();
+    });
+  },
+
+  // 解析并设置模型路径（缓存到本地加速）
+  async _resolveAndSetModelPath(modelPath) {
+    // 本地路径直接使用
+    if (!modelPath || modelPath.startsWith('/')) {
+      this.setData({ 'modelConfig.modelPath': modelPath || '/assets/model.glb' });
+      return;
+    }
+
+    // 远程URL先尝试缓存到本地
+    if (/^https?:\/\//i.test(modelPath)) {
+      try {
+        const localPath = await modelCache.getLocalModelPath(modelPath);
+        this.setData({ 'modelConfig.modelPath': localPath });
+        return;
+      } catch (e) {
+        logger.warn('模型缓存失败，使用远程URL:', e);
+      }
+    }
+
+    // cloud:// 路径直接使用（XR-Frame可以处理）
+    this.setData({ 'modelConfig.modelPath': modelPath });
   },
   
   // 根据藏品ID设置个性化信息（与数据库藏品信息匹配）
@@ -346,7 +296,6 @@ Page({
     
     const info = collectionInfo[collectionId] || collectionInfo['model-1'];
     
-    // 更新藏品信息
     this.setData({
       'collectionInfo.creator': info.creator,
       'collectionInfo.creatorBio': info.creatorBio,
@@ -354,11 +303,7 @@ Page({
       'collectionInfo.highestPrice': info.highestPrice,
       'collectionInfo.description': info.description,
       'collectionInfo.edition': info.edition,
-      'collectionInfo.totalEdition': info.totalEdition
-    });
-    
-    // 设置模型信息
-    this.setData({
+      'collectionInfo.totalEdition': info.totalEdition,
       modelInfo: {
         id: collectionId,
         name: this.data.pageTitle || '默认模型',
@@ -398,38 +343,6 @@ Page({
           'collectionInfo.views': collection.views || this.data.collectionInfo.views,
           'collectionInfo.likes': collection.likes ? collection.likes.toString() : this.data.collectionInfo.likes
         });
-        
-        // 更新模型路径（支持云存储）
-        if (collection.modelPath) {
-          let modelPath = collection.modelPath;
-          
-          // 如果是云存储路径，转换为可用的URL
-          if (modelPath.startsWith('cloud://')) {
-            try {
-              const cloudUrl = await this._getCloudModelUrl(modelPath);
-              modelPath = cloudUrl;
-              
-              logger.debug('云端模型路径转换成功:', cloudUrl);
-            } catch (error) {
-              logger.warn('云存储模型加载失败，使用本地文件:', error);
-              modelPath = '/assets/model.glb'; // 降级到本地文件
-            }
-          } else if (modelPath.startsWith('/assets/')) {
-            // 如果是本地路径，检查是否已经设置了云端路径
-            const currentModelPath = this.data.modelConfig.modelPath;
-            if (currentModelPath && !currentModelPath.startsWith('/assets/')) {
-              // 当前路径已经是云端路径，不覆盖
-              logger.debug('保持云端路径，不覆盖为本地路径');
-              return;
-            }
-          }
-          
-          this.setData({
-            'modelConfig.modelPath': modelPath
-          });
-          
-          logger.debug('模型路径已更新:', modelPath);
-        }
         
         logger.debug('藏品数据从云端加载成功', collection);
       }
@@ -856,7 +769,7 @@ Page({
 
   // 计算模型框架位置
   _calculateModelFrame: function() {
-    const info = wx.getSystemInfoSync();
+    const info = wx.getWindowInfo();
     const windowWidth = info.windowWidth;
     const windowHeight = info.windowHeight;
     
@@ -878,10 +791,9 @@ Page({
 
   // 预加载模型配置
   _preloadModelConfig() {
-    // 根据设备性能调整渲染参数
-    const systemInfo = wx.getSystemInfoSync();
-    const isHighPerformance = systemInfo.platform === 'devtools' ||
-                           systemInfo.benchmarkLevel >= 0;
+    const deviceInfo = wx.getDeviceInfo();
+    const isHighPerformance = deviceInfo.platform === 'devtools' ||
+                           deviceInfo.benchmarkLevel >= 0;
 
     // 动态调整渲染参数
     const optimizedConfig = {
@@ -1075,8 +987,8 @@ Page({
     try {
       logger.debug('开始获取用户信息...');
       
-      // 使用新的用户认证系统
-      const user = await userAuth.getCurrentUser();
+      // 使用统一认证服务
+      const user = await authService.getCurrentUser();
       
       if (user) {
         this.setData({
@@ -1142,8 +1054,12 @@ Page({
       
       // 调用云函数获取评论
       const result = await wx.cloud.callFunction({
-        name: 'get-comments',
-        data: query
+        name: 'unified-api',
+        data: {
+          action: 'getComments',
+          service: 'community',
+          data: query
+        }
       });
       
       if (result.result && result.result.success) {
@@ -1337,7 +1253,7 @@ Page({
     
     try {
       // 重新获取最新的用户信息（确保身份正确）
-      const currentUser = await userAuth.getCurrentUser();
+      const currentUser = await authService.getCurrentUser();
       
       if (!currentUser || !currentUser._id) {
         wx.showToast({
@@ -1370,8 +1286,12 @@ Page({
       
       // 调用云函数提交评论（云函数会自动获取用户信息）
       const result = await wx.cloud.callFunction({
-        name: 'add-comment',
-        data: commentData
+        name: 'unified-api',
+        data: {
+          action: 'addComment',
+          service: 'community',
+          data: commentData
+        }
       });
       
       if (result.result && result.result.success) {
@@ -1472,8 +1392,15 @@ Page({
       
       // 调用云函数提交回复
       const result = await wx.cloud.callFunction({
-        name: 'add-reply',
-        data: replyData
+        name: 'unified-api',
+        data: {
+          action: 'addReply',
+          service: 'community',
+          data: {
+            commentId: commentId,
+            content: comment.replyContent.trim()
+          }
+        }
       });
       
       if (result.result && result.result.success) {
@@ -1581,11 +1508,14 @@ Page({
     try {
       // 调用云函数处理点赞
       const result = await wx.cloud.callFunction({
-        name: 'toggle-like',
+        name: 'unified-api',
         data: {
-          itemId: id,
-          itemType: type,
-          userId: this.data.currentUserId
+          action: 'toggleLike',
+          service: 'community',
+          data: {
+            itemId: id,
+            itemType: type
+          }
         }
       });
       
@@ -1679,8 +1609,7 @@ Page({
   // 注意：已移除模型控制相关的功能
 
   onUnload() {
-    // 页面卸载时清理资源
-    if (this.scene) {
+    if (this.scene && typeof this.scene.destroy === 'function') {
       this.scene.destroy();
     }
   }

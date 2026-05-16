@@ -21,31 +21,33 @@ module.exports = Behavior({
 
   methods: {
     _updateRenderSize: function() {
-      var info = wx.getSystemInfoSync();
+      var info = wx.getWindowInfo();
       var windowWidth = info.windowWidth;
-      // 调整高度为窗口高度的65%，为信息区域留出空间
-      var viewerHeight = info.windowHeight * 0.5;
-      
-      logger.debug('Window size:', windowWidth, viewerHeight);
-      
-      // 计算模型渲染框架的位置
-      var left = 0;
-      var top = 0; // 不需要偏移，使用默认位置
-      
+      var windowHeight = info.windowHeight;
+
+      // rpx 转 px 的比率
+      var ratio = 750 / windowWidth;
+
+      // 展示框容器偏移：margin 24rpx + border 2rpx (每侧)
+      var horizontalOffset = (24 + 2) * 2 / ratio;
+      var actualWidth = windowWidth - horizontalOffset;
+
+      // 高度匹配展示框 45vh，减去 border 上下
+      var borderPx = 2 * 2 / ratio;
+      var viewerHeight = windowHeight * 0.45 - borderPx;
+
       this.setData({
-        width: windowWidth,
-        height: viewerHeight,
-        renderWidth: windowWidth,
-        renderHeight: viewerHeight,
-        top: top,
-        left: left
+        width: Math.floor(actualWidth),
+        height: Math.floor(viewerHeight),
+        renderWidth: Math.floor(actualWidth),
+        renderHeight: Math.floor(viewerHeight),
+        top: 0,
+        left: 0
       });
-      
+
       logger.debug('Render size set:', {
-        width: windowWidth,
-        height: viewerHeight,
-        top: top,
-        left: left
+        width: Math.floor(actualWidth),
+        height: Math.floor(viewerHeight)
       });
     }
   }

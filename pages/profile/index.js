@@ -1,6 +1,5 @@
 const logger = require('../../utils/logger').createPageLogger('ProfilePage');
-const loginService = require('../../utils/loginService');
-const userDataManager = require('../../utils/userDataManager');
+const authService = require('../../services/authService');
 
 Page({
   data: {
@@ -10,7 +9,14 @@ Page({
     collectionCount: 0,
     followCount: 0,
     fansCount: 0,
-    isLoggedIn: false
+    balance: 0,
+    points: 0,
+    coupons: 0,
+    nfts: 0,
+    isLoggedIn: false,
+    showAuthDialog: false,
+    authAvatarUrl: '',
+    authNickName: ''
   },
 
   onLoad(options) {
@@ -21,10 +27,6 @@ Page({
   onShow() {
     // 页面显示时检查登录状态
     this.checkLoginStatus();
-  },
-
-  onShow() {
-    // 页面显示时的逻辑
   },
 
   // 导航方法
@@ -279,23 +281,22 @@ Page({
   // 检查登录状态
   async checkLoginStatus() {
     try {
-      const isLoggedIn = await loginService.checkLoginStatus();
+      const isLoggedIn = await authService.isLoggedIn();
       if (isLoggedIn) {
-        // 登录后从云服务加载完整的用户数据
         await this.loadUserDataFromCloud();
       } else {
         this.setData({
           isLoggedIn: false,
           userInfo: null,
           userId: '',
-          userLevel: 'VIP会员',
+          userLevel: '普通会员',
           collectionCount: 0,
           followCount: 0,
           fansCount: 0,
-          balance: 8888.00,
-          points: 5280,
-          coupons: 3,
-          nfts: 28
+          balance: 0,
+          points: 0,
+          coupons: 0,
+          nfts: 0
         });
       }
     } catch (error) {
@@ -304,77 +305,65 @@ Page({
         isLoggedIn: false,
         userInfo: null,
         userId: '',
-        userLevel: 'VIP会员',
+        userLevel: '普通会员',
         collectionCount: 0,
         followCount: 0,
         fansCount: 0,
-        balance: 8888.00,
-        points: 5280,
-        coupons: 3,
-        nfts: 28
+        balance: 0,
+        points: 0,
+        coupons: 0,
+        nfts: 0
       });
     }
   },
 
-  // 从云服务加载完整的用户数据
+  // 从统一认证服务加载完整的用户数据
   async loadUserDataFromCloud() {
     try {
-      // 使用用户数据管理器加载所有数据
-      const userData = await userDataManager.loadUserData();
-      
-      // 获取页面所需的所有数据
-      const pageData = userDataManager.getPageData();
-      
+      const user = await authService.getCurrentUser();
+      const stats = await authService.getUserStats();
+
       this.setData({
         isLoggedIn: true,
-        ...pageData
+        userInfo: user,
+        userId: user._id,
+        userLevel: user.userLevel || '普通会员',
+        collectionCount: stats.collectionCount || 0,
+        followCount: stats.followCount || 0,
+        fansCount: stats.fansCount || 0,
+        balance: user.balance || 0,
+        points: user.points || 0,
+        coupons: user.coupons || 0,
+        nfts: user.nfts || 0
       });
-      
     } catch (error) {
-      console.error('从云服务加载用户数据失败:', error);
-      // 如果云服务失败，使用本地缓存的用户信息
-      const userInfo = loginService.getCurrentUser();
-      if (userInfo) {
+      console.error('加载用户数据失败:', error);
+      const user = await authService.getCurrentUser();
+      if (user && !user.isAnonymous) {
         this.setData({
           isLoggedIn: true,
-          userInfo: userInfo,
-          userId: this.generateUserId(userInfo),
-          userLevel: userInfo.userLevel || 'VIP会员',
-          collectionCount: userInfo.collectionCount || 0,
-          followCount: userInfo.followCount || 0,
-          fansCount: userInfo.fansCount || 0,
-          balance: userInfo.balance || 8888.00,
-          points: userInfo.points || 5280,
-          coupons: userInfo.coupons || 3,
-          nfts: userInfo.nfts || 28
+          userInfo: user,
+          userId: user._id,
+          userLevel: user.userLevel || '普通会员',
+          collectionCount: 0,
+          followCount: 0,
+          fansCount: 0,
+          balance: user.balance || 0,
+          points: user.points || 0,
+          coupons: user.coupons || 0,
+          nfts: user.nfts || 0
         });
       }
     }
   },
 
-  // 生成用户ID（基于openid或昵称）
-  generateUserId(userInfo) {
-    if (userInfo && userInfo.nickName) {
-      // 简单生成一个基于昵称的ID
-      let hash = 0;
-      for (let i = 0; i < userInfo.nickName.length; i++) {
-        hash = ((hash << 5) - hash) + userInfo.nickName.charCodeAt(i);
-        hash = hash & hash; // 转换为32位整数
-      }
-      return Math.abs(hash).toString().substring(0, 8);
-    }
-    return '88888888';
-  },
-
   // 登录成功回调
   async onLoginSuccess(e) {
     const { userInfo, isNewUser } = e.detail;
-    
+
     try {
-      // 登录后从云服务加载完整的用户数据
       await this.loadUserDataFromCloud();
 
-      // 显示欢迎消息
       wx.showToast({
         title: isNewUser ? '欢迎新用户！' : '欢迎回来！',
         icon: 'success',
@@ -382,18 +371,17 @@ Page({
       });
     } catch (error) {
       console.error('登录后加载用户数据失败:', error);
-      // 如果云服务失败，使用本地用户信息
       this.setData({
         userInfo: userInfo,
-        userId: this.generateUserId(userInfo),
-        userLevel: userInfo.userLevel || 'VIP会员',
-        collectionCount: userInfo.collectionCount || 0,
-        followCount: userInfo.followCount || 0,
-        fansCount: userInfo.fansCount || 0,
-        balance: userInfo.balance || 8888.00,
-        points: userInfo.points || 5280,
-        coupons: userInfo.coupons || 3,
-        nfts: userInfo.nfts || 28,
+        userId: userInfo._id || '',
+        userLevel: userInfo.userLevel || '普通会员',
+        collectionCount: 0,
+        followCount: 0,
+        fansCount: 0,
+        balance: userInfo.balance || 0,
+        points: userInfo.points || 0,
+        coupons: userInfo.coupons || 0,
+        nfts: userInfo.nfts || 0,
         isLoggedIn: true
       });
     }
@@ -401,21 +389,18 @@ Page({
 
   // 退出登录回调
   onLogoutSuccess() {
-    // 清空用户数据管理器
-    userDataManager.clearUserData();
-    
     this.setData({
       userInfo: null,
       userId: '',
-      userLevel: 'VIP会员',
+      userLevel: '普通会员',
       isLoggedIn: false,
       collectionCount: 0,
       followCount: 0,
       fansCount: 0,
-      balance: 8888.00,
-      points: 5280,
-      coupons: 3,
-      nfts: 28
+      balance: 0,
+      points: 0,
+      coupons: 0,
+      nfts: 0
     });
 
     wx.showToast({
@@ -425,27 +410,103 @@ Page({
     });
   },
 
+  // 授权弹窗相关方法
+  onAuthStart() {
+    this.setData({
+      showAuthDialog: true,
+      authAvatarUrl: '/assets/temp/avatar1.png',
+      authNickName: ''
+    });
+  },
+
+  onChooseAvatar(e) {
+    const avatarUrl = e.detail.avatarUrl;
+    if (avatarUrl) {
+      this.setData({ authAvatarUrl: avatarUrl });
+    }
+  },
+
+  onNicknameInput(e) {
+    this.setData({ authNickName: e.detail.value });
+  },
+
+  onAuthCancel() {
+    this.setData({
+      showAuthDialog: false,
+      authAvatarUrl: '',
+      authNickName: ''
+    });
+  },
+
+  async onAuthConfirm() {
+    const { authAvatarUrl, authNickName } = this.data;
+
+    if (!authNickName || !authNickName.trim()) {
+      wx.showToast({ title: '请输入昵称', icon: 'none' });
+      return;
+    }
+
+    try {
+      wx.showLoading({ title: '登录中...', mask: true });
+
+      const loginBtn = this.selectComponent('#loginBtn');
+      const userInfo = {
+        nickName: authNickName.trim(),
+        avatarUrl: authAvatarUrl || '/assets/temp/avatar1.png'
+      };
+
+      const result = await loginBtn.confirmLogin(userInfo);
+
+      this.setData({
+        showAuthDialog: false,
+        authAvatarUrl: '',
+        authNickName: ''
+      });
+
+      wx.hideLoading();
+
+      // 刷新页面用户数据
+      await this.loadUserDataFromCloud();
+
+      wx.showToast({
+        title: result.isNewUser ? '欢迎新用户！' : '登录成功',
+        icon: 'success',
+        duration: 2000
+      });
+    } catch (error) {
+      wx.hideLoading();
+      console.error('登录失败:', error);
+      wx.showToast({
+        title: error.message || '登录失败，请重试',
+        icon: 'error',
+        duration: 2000
+      });
+    }
+  },
+
   // 处理退出登录
   handleLogout() {
     wx.showModal({
       title: '确认退出',
       content: '确定要退出登录吗？',
-      success: (res) => {
+      success: async (res) => {
         if (res.confirm) {
-          // 调用登录服务退出登录
-          const loginService = require('../../utils/loginService');
-          loginService.logout();
-          
-          // 更新页面状态
+          await authService.logout();
+
           this.setData({
             userInfo: null,
             userId: '',
             isLoggedIn: false,
+            userLevel: '普通会员',
             collectionCount: 0,
             followCount: 0,
-            fansCount: 0
+            fansCount: 0,
+            balance: 0,
+            points: 0,
+            coupons: 0,
+            nfts: 0
           });
-          
+
           wx.showToast({
             title: '已退出登录',
             icon: 'success',

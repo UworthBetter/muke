@@ -42,47 +42,11 @@ Page({
   },
   
   goToNewModelPage() {
-    logger.debug('Navigating to new model scene page');
-    wx.navigateTo({
-      url: '/packages/models/model-new-scene/index',
-      success: function(res) {
-        logger.debug('Navigation to new model scene page success', res);
-        wx.showToast({
-          title: '跳转成功',
-          icon: 'success'
-        });
-      },
-      fail: function(err) {
-        logger.error('Navigation to new model scene page failed:', err);
-        wx.showModal({
-          title: '跳转失败',
-          content: '错误信息: ' + (err.errMsg || JSON.stringify(err)),
-          showCancel: false
-        });
-      }
-    });
+    this.goToGenericModelPage();
   },
   
   goToCustomModelPage() {
-    logger.debug('Navigating to custom model scene page');
-    wx.navigateTo({
-      url: '/packages/models/model-custom-example/index',
-      success: function(res) {
-        logger.debug('Navigation to custom model scene page success', res);
-        wx.showToast({
-          title: '跳转成功',
-          icon: 'success'
-        });
-      },
-      fail: function(err) {
-        logger.error('Navigation to custom model scene page failed:', err);
-        wx.showModal({
-          title: '跳转失败',
-          content: '错误信息: ' + (err.errMsg || JSON.stringify(err)),
-          showCancel: false
-        });
-      }
-    });
+    this.goToGenericModelPage();
   },
   
   goToGenericModelPage() {
@@ -268,37 +232,62 @@ Page({
   async _loadHotModels() {
     try {
       logger.debug('开始加载热门3D模型数据');
-      
+
       // 优先使用云端数据获取3D模型类型的藏品
       const result = await collectionAPI.getPaginatedCollections(
         1,
         6,
         { type: '3d' }
       );
-      
+
       if (result && result.list && result.list.length > 0) {
         // 使用云端数据
         const collections = result.list;
         logger.debug('云端3D模型数据加载成功:', collections.length);
-        
+
+        // 收集所有需要转换的云存储路径
+        const cloudPaths = collections
+          .map(item => item.image || item.previewPath)
+          .filter(path => path && path.startsWith('cloud://'));
+
+        // 批量获取临时链接
+        let tempUrlMap = {};
+        if (cloudPaths.length > 0) {
+          try {
+            const tempResult = await wx.cloud.getTempFileURL({
+              fileList: cloudPaths
+            });
+            if (tempResult.fileList) {
+              tempResult.fileList.forEach(file => {
+                if (file.tempFileURL) {
+                  tempUrlMap[file.fileID] = file.tempFileURL;
+                }
+              });
+            }
+          } catch (e) {
+            logger.warn('获取临时链接失败:', e);
+          }
+        }
+
         // 转换数据格式为前端需要的格式
         const formattedModels = collections.map(item => {
+          const imagePath = item.image || item.previewPath;
           return {
             id: item._id || item.id,
             type: item.type || '3d',
-            title: item.name || item.title,
+            title: item.title || item.name,
             creator: item.creator || '云端数据',
-            image: this._formatImageUrl(item.previewPath),
-            priceLabel: '3D模型',
-            priceValue: item.price ? `¥ ${item.price}` : '免费体验',
+            image: tempUrlMap[imagePath] || '/assets/collections/default-preview.jpg',
+            priceLabel: item.priceLabel || '3D模型',
+            priceValue: item.priceValue || (item.price ? `¥ ${item.price}` : '免费体验'),
             modelPath: item.modelPath,
             description: item.description || '精选3D模型',
-            author: item.author || '云端数据',
+            author: item.author || item.creator || '云端数据',
             tags: item.tags || ['3D', '模型'],
             createTime: item.createTime || new Date().toISOString()
           };
         });
-        
+
         this.setData({
           hotModels: formattedModels
         });
@@ -413,7 +402,7 @@ Page({
   },
 
   /**
-   * 将云存储路径转换为静态托管访问URL
+   * 将云存储路径转换为可访问的URL
    */
   _convertCloudPathToStaticUrl(cloudPath) {
     try {
@@ -432,35 +421,16 @@ Page({
 
       const [, envIdBucket, filePath] = match;
 
-      // 尝试从云环境信息获取正确的域名
-      let staticDomain;
-      try {
-        // 获取云环境信息
-        const systemInfo = wx.getSystemInfoSync();
-        const cloudInfo = wx.cloud.getWXContext();
+      // 云存储默认域名格式：envId.636c-envId-appId.tcloudbaseapp.com
+      const cloudDomain = '636c-cloud1-6g9yfnola1764237-1381446991.tcb.qcloud.la';
 
-        // 尝试构建静态托管域名
-        if (envIdBucket) {
-          // 从envId.bucket格式中提取envId
-          const envId = envIdBucket.split('.')[0];
-          staticDomain = `${envId}-1313349361.tcloudbaseapp.com`;
-        } else {
-          // 备用域名
-          staticDomain = 'cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com';
-        }
-      } catch (envError) {
-        // 环境信息获取失败时使用备用域名
-        staticDomain = 'cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com';
-      }
-
-      // 构建静态托管访问URL
-      const staticUrl = `https://${staticDomain}/${filePath}`;
+      // 构建云存储访问URL
+      const staticUrl = `https://${cloudDomain}/${filePath}`;
 
       logger.debug('云存储路径转换成功', {
         original: cloudPath,
         staticUrl: staticUrl,
-        filePath: filePath,
-        envIdBucket: envIdBucket
+        filePath: filePath
       });
 
       return staticUrl;

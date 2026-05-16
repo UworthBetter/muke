@@ -116,30 +116,29 @@ class UserAuthManager {
    */
   async _getWxContext() {
     try {
-      // 方法1：通过云函数获取OpenId
+      // 方法1：通过 user-auth 云函数获取用户信息
       const result = await wx.cloud.callFunction({
-        name: 'getOpenId',
+        name: 'user-auth',
         data: {
-          source: 'user_auth_manager',
-          timestamp: Date.now()
+          action: 'getUserInfo'
         }
       })
-      
+
       if (result.result && result.result.success && result.result.data) {
-        const data = result.result.data
+        const user = result.result.data.user || result.result.data
         return {
-          OPENID: data.openid,
-          UNIONID: data.unionid,
-          APPID: data.appid,
-          ENV: data.env
+          OPENID: user.openId || user.openid,
+          UNIONID: user.unionId,
+          APPID: user.appId,
+          ENV: cloud.DYNAMIC_CURRENT_ENV
         }
       }
 
-      // 方法2：通过user-login云函数获取
+      // 方法2：通过 login 接口获取
       const loginResult = await wx.cloud.callFunction({
-        name: 'user-login',
+        name: 'user-auth',
         data: {
-          action: 'refresh'
+          action: 'login'
         }
       })
       

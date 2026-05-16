@@ -1,9 +1,0 @@
-{
-  "name": "unified-api",
-  "version": "1.0.0",
-  "description": "统一API云函数 - 整合多个功能，减少云函数数量，提高性能",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "~2.6.3"
-  }
-}

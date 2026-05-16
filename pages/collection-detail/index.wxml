@@ -1,5 +1,28 @@
 <!-- 藏品详情页面 -->
 <view class="detail-container">
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{pageState === 'loading'}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 错误状态 -->
+  <view class="error-state" wx:if="{{pageState === 'error'}}">
+    <text class="error-icon">⚠️</text>
+    <text class="error-text">{{errorMessage}}</text>
+    <button class="retry-btn" bindtap="retryLoad">重试</button>
+    <button class="back-btn-error" bindtap="goBack">返回</button>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{pageState === 'empty'}}">
+    <text class="empty-icon">📭</text>
+    <text class="empty-text">{{errorMessage || '未找到该藏品'}}</text>
+    <button class="back-btn-error" bindtap="goBack">返回</button>
+  </view>
+
+  <!-- 正常内容 -->
+  <block wx:if="{{pageState === 'success'}}">
   <!-- 头部图片区域 -->
   <view class="header-section">
     <image class="detail-image" src="{{collection.image}}" mode="aspectFit" lazy-load="true" />
@@ -13,7 +36,7 @@
   </view>
 
   <!-- 内容和讨论区的滚动容器 -->
-  <scroll-view class="main-scroll-container" scroll-y="true">
+  <scroll-view class="main-scroll-container" scroll-y="true" style="padding-bottom: 120rpx;">
     <!-- 内容区域 -->
     <view class="content-section">
       <!-- 基本信息 -->
@@ -66,14 +89,14 @@
       </view>
 
       <!-- 3D模型预览区域 -->
-      <view class="model-section" wx:if="{{collection.type === '3d' && collection.modelPath}}">
+      <view class="model-section" wx:if="{{collection.hasModelPreview}}">
         <text class="model-title">3D模型预览</text>
         <view class="model-viewer-container" bindtap="viewFullModel">
           <!-- 3D模型查看器 -->
           <model-generic-viewer
-            model-path="{{collection.modelPath}}"
+            model-path="{{collection.viewerModelPath}}"
             position="0 0 0"
-            scale="1 1 1"
+            scale="2.7 2.7 2.7"
             rotation="0 0 0"
             camera-position="0 0 3"
             camera-clear-color="0.925 0.925 0.925 1"
@@ -81,23 +104,44 @@
             camera-far="1000"
             camera-fov="60"
             ambient-light-color="1 1 1"
-            ambient-light-intensity="1.0"
-            main-light-rotation="45 45 0"
+            ambient-light-intensity="1.2"
+            main-light-rotation="40 180 0"
             main-light-color="1 1 1"
-            main-light-intensity="2"
+            main-light-intensity="3"
             render-scale="1.0"
             antialias="true"
             preserve-drawing-buffer="false"
             fps="30"
+            dpi-scale="1.0"
             disable-scroll="true"
             bind:ready="handleModelReady"
+            bind:progress="handleModelProgress"
             bind:loaded="handleModelLoaded"
             bind:error="handleModelError">
           </model-generic-viewer>
+
+          <view class="model-error-overlay" wx:if="{{modelPreviewError}}">
+            <text class="model-error-text">{{modelPreviewErrorMessage}}</text>
+          </view>
           
           <view class="model-hint-overlay">
             <text class="model-hint-text">点击查看完整3D模型</text>
           </view>
+        </view>
+        <view class="model-debug-toggle" bindtap="toggleModelDebug">模型调试</view>
+        <view class="model-debug-panel" wx:if="{{modelDebugVisible}}">
+          <text class="debug-line">id: {{modelDebugInfo.collectionId}}</text>
+          <text class="debug-line">type: {{modelDebugInfo.type}}</text>
+          <text class="debug-line">step: {{modelDebugInfo.resolveStep}}</text>
+          <text class="debug-line">source: {{modelDebugInfo.sourceModelPath}}</text>
+          <text class="debug-line">cloudUrl: {{modelDebugInfo.cloudModelUrl}}</text>
+          <text class="debug-line">tempUrl: {{modelDebugInfo.tempFileURL}}</text>
+          <text class="debug-line">staticUrl: {{modelDebugInfo.staticFallbackUrl}}</text>
+          <text class="debug-line">viewer: {{modelDebugInfo.viewerModelPath}}</text>
+          <text class="debug-line">preview: {{modelDebugInfo.hasModelPreview}}</text>
+          <text class="debug-line">ready: {{modelDebugInfo.ready}} loaded: {{modelDebugInfo.loaded}} progress: {{modelDebugInfo.progress}}</text>
+          <text class="debug-line">event: {{modelDebugInfo.lastEvent}}</text>
+          <text class="debug-line debug-error">error: {{modelDebugInfo.error}}</text>
         </view>
       </view>
     </view>
@@ -194,4 +238,29 @@
       </view>
     </view>
   </scroll-view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-action-bar">
+    <view class="action-left">
+      <view class="action-icon-btn" bindtap="toggleFavorite">
+        <text class="action-icon {{isFavorite ? 'active' : ''}}">{{isFavorite ? '❤️' : '🤍'}}</text>
+        <text class="action-text">收藏</text>
+      </view>
+      <view class="action-icon-btn" bindtap="shareCollection">
+        <text class="action-icon">📤</text>
+        <text class="action-text">分享</text>
+      </view>
+      <view class="action-icon-btn cart-btn" bindtap="goToCart">
+        <text class="action-icon">🛒</text>
+        <text class="action-text">购物车</text>
+        <view class="cart-badge" wx:if="{{cartCount > 0}}">{{cartCount}}</view>
+      </view>
+    </view>
+    <view class="action-right">
+      <button class="add-to-cart-btn {{isInCart ? 'in-cart' : ''}}" bindtap="addToCart">
+        {{isInCart ? '✓ 已加入购物车' : '加入购物车'}}
+      </button>
+    </view>
+  </view>
+  </block>
 </view>

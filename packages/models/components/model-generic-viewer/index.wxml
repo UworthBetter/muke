@@ -1,53 +1,19 @@
-<xr-scene id="xr-scene" bind:ready="handleReady" bind:tick="handleRaf" bind:error="handleSceneError"
-  antialias="{{antialias||true}}" 
-  preserveDrawingBuffer="{{preserveDrawingBuffer||true}}" 
-  renderScale="{{renderScale||2.0}}" 
-  fps="{{fps||60}}"
-  dpiScale="{{dpiScale||2.0}}"
-  style="transform: translateZ(0); will-change: transform;">
+<xr-scene wx:if="{{modelPath}}" id="xr-scene" bind:ready="handleReady" bind:tick="handleRaf" bind:error="handleSceneError" antialias="{{antialias||true}}" preserveDrawingBuffer="{{preserveDrawingBuffer||false}}" renderScale="{{renderScale||1.0}}" fps="{{fps||30}}" dpiScale="{{dpiScale||1.0}}" style="width: 100%; height: 100%; transform: translateZ(0); will-change: transform;">
   <xr-assets bind:progress="handleAssetsProgress" bind:loaded="handleAssetsLoaded" bind:error="handleAssetsError">
     <xr-asset-load type="gltf" asset-id="model" src="{{modelPath}}" />
-    <!-- 添加FXAA抗锯齿后处理效果 -->
     <xr-asset-post-process asset-id="fxaa" type="fxaa"/>
-    <!-- 环境贴图 -->
-    <xr-asset-load 
-      type="env-data" 
-      asset-id="env1" 
-      src="{{envPath}}" />
+    <xr-asset-load type="env-data" asset-id="env1" src="{{envPath}}" />
   </xr-assets>
-  <!-- 应用环境贴图 -->
   <xr-env env-data="env1" />
   <xr-node>
     <xr-node node-id="target" position="0 0 0" />
-    <xr-gltf 
-      id="model"
-      node-id="model" 
-      position="{{position}}" 
-      scale="{{scale}}" 
-      rotation="{{rotation}}" 
-      model="model">
-    </xr-gltf>
-    <xr-camera
-      id="camera" 
-      node-id="camera" 
-      position="{{cameraPosition}}" 
-      clear-color="{{cameraClearColor}}"
-      target="target" 
-      camera-orbit-control=""
-      near="{{cameraNear}}"
-      far="{{cameraFar}}"
-      fov="{{cameraFov}}"
-      post-process="fxaa">
-    </xr-camera>
+    <xr-gltf id="model" node-id="model" position="{{position}}" scale="{{scale}}" rotation="{{rotation}}" model="model"></xr-gltf>
+    <xr-camera id="camera" node-id="camera" position="{{cameraPosition}}" clear-color="{{cameraClearColor}}" target="target" camera-orbit-control="" near="{{cameraNear}}" far="{{cameraFar}}" fov="{{cameraFov}}" post-process="fxaa"></xr-camera>
   </xr-node>
   <xr-node node-id="lights">
-    <!-- 环境光提供基础照明 -->
     <xr-light type="ambient" color="{{ambientLightColor}}" intensity="{{ambientLightIntensity}}" />
-    <!-- 主光源，模拟主照明 -->
     <xr-light type="directional" rotation="{{mainLightRotation}}" color="{{mainLightColor}}" intensity="{{mainLightIntensity}}" />
-    <!-- 补充光源，减少阴影过硬的问题 -->
     <xr-light type="directional" rotation="{{fillLightRotation}}" color="{{fillLightColor}}" intensity="{{fillLightIntensity}}" />
-    <!-- 背光，增加模型边缘的立体感 -->
     <xr-light type="directional" rotation="{{backLightRotation}}" color="{{backLightColor}}" intensity="{{backLightIntensity}}" />
   </xr-node>
 </xr-scene>

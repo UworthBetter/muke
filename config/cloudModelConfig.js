@@ -14,7 +14,7 @@ const cloudModelConfig = {
     enabled: true,
     bucket: '636c-cloud1-6g9yfnola1764237-1381446991',
     envId: 'cloud1-6g9yfnola1764237',
-    modelsPath: 'assets/models',
+    modelsPath: 'models',
     previewsPath: 'assets/model_preview'
   },
   
@@ -104,7 +104,7 @@ function resetConfig() {
       enabled: true,
       bucket: '636c-cloud1-6g9yfnola1764237-1381446991',
       envId: 'cloud1-6g9yfnola1764237',
-      modelsPath: 'assets/models',
+      modelsPath: 'models',
       previewsPath: 'assets/model_preview'
     },
     security: {

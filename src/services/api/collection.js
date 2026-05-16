@@ -91,16 +91,14 @@ class CollectionAPI {
    */
   static formatCollectionData(rawData, tempFileMap = {}) {
     // 处理图片路径：将云存储路径转换为可访问的URL
-    let imageUrl = rawData.previewPath || '/assets/collections/default-preview.jpg'
-    
-    // 如果是云存储路径，转换为临时URL或静态托管URL
+    let imageUrl = rawData.image || rawData.previewPath || '/assets/collections/default-preview.jpg'
+
+    // 如果是云存储路径，优先使用临时URL
     if (imageUrl.startsWith('cloud://')) {
-      // 优先使用临时URL
       if (tempFileMap[imageUrl]) {
         imageUrl = tempFileMap[imageUrl]
       } else {
-        // 备用方案：转换为静态托管URL
-        imageUrl = this.convertCloudPathToStaticUrl(imageUrl) || imageUrl
+        imageUrl = '/assets/collections/default-preview.jpg'
       }
     }
     
@@ -160,10 +158,10 @@ class CollectionAPI {
    */
   static async batchGetTempFileURL(collections) {
     try {
-      // 提取所有云存储路径
+      // 提取所有云存储路径（同时检查 image 和 previewPath 字段）
       const cloudFilePaths = collections
-        .filter(item => item.previewPath && item.previewPath.startsWith('cloud://'))
-        .map(item => item.previewPath)
+        .map(item => item.image || item.previewPath)
+        .filter(path => path && path.startsWith('cloud://'))
 
       if (cloudFilePaths.length === 0) {
         return {}

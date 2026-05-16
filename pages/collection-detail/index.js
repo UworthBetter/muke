@@ -1,21 +1,49 @@
 // 藏品详情页面逻辑
 const cloudDataManager = require('../../utils/cloudDataManager');
-const userService = require('../../services/userService');
+const cartManager = require('../../utils/cartManager');
+const authService = require('../../services/authService');
 const logger = require('../../utils/logger').createPageLogger('CollectionDetail');
+const config = require('../../config/index.js');
+const modelCache = require('../../utils/modelCache');
 
 Page({
   data: {
     collection: {},           // 当前藏品数据
     isFavorite: false,        // 收藏状态
     collectionId: '',          // 藏品ID
-    
+    isInCart: false,           // 是否已在购物车
+    cartCount: 0,              // 购物车数量
+
+    // 页面状态
+    pageState: 'loading',     // loading | success | error | empty
+    errorMessage: '',
+    modelPreviewError: false,
+    modelPreviewErrorMessage: '',
+    modelDebugVisible: false,
+    modelDebugInfo: {
+      collectionId: '',
+      type: '',
+      sourceModelPath: '',
+      cloudModelUrl: '',
+      tempFileURL: '',
+      staticFallbackUrl: '',
+      viewerModelPath: '',
+      hasModelPreview: false,
+      resolveStep: '',
+      progress: 0,
+      ready: false,
+      loaded: false,
+      error: '',
+      lastEvent: ''
+    },
+
     // 讨论区数据
     commentText: '',
     commentsList: [],
     hasMoreComments: true,
     currentPage: 1,
     pageSize: 10,
-    
+
     // 用户信息
     userInfo: {
       avatar: '/assets/avatars/default-avatar.jpg',
@@ -34,7 +62,10 @@ Page({
         return;
       }
 
-      this.setData({ collectionId });
+      this.setData({
+        collectionId,
+        modelDebugVisible: options.debug === '1' || options.debug === 'true'
+      });
       
       // 初始化用户服务并加载数据
       this._initializePage(collectionId);
@@ -50,29 +81,18 @@ Page({
    */
   async _initializePage(collectionId) {
     try {
-      // 显示加载状态
-      wx.showLoading({
-        title: '加载中...',
-        mask: true
-      });
+      // 并行加载：用户服务 + 购物车 + 藏品详情
+      const [, ,] = await Promise.all([
+        authService.getCurrentUser().catch(e => logger.warn('用户初始化失败:', e)),
+        Promise.resolve(this._loadCartStatus()),
+        this._loadCollectionDetail(collectionId)
+      ]);
 
-      // 初始化用户服务
-      await userService.initialize();
-      
-      // 加载藏品详情
-      await this._loadCollectionDetail(collectionId);
-      
-      // 加载评论列表
-      await this._loadComments(true);
-      
-      wx.hideLoading();
-      
     } catch (error) {
       logger.error('页面初始化失败:', error);
-      wx.hideLoading();
-      wx.showToast({
-        title: '加载失败，请重试',
-        icon: 'none'
+      this.setData({
+        pageState: 'error',
+        errorMessage: error.message || '加载失败，请重试'
       });
     }
   },
@@ -137,49 +157,220 @@ Page({
    */
   async _loadCollectionDetail(collectionId) {
     try {
+      this.setData({ pageState: 'loading' });
+
       const collection = await cloudDataManager.getCollectionById(collectionId);
       if (!collection) {
-        throw new Error(`Collection not found: ${collectionId}`);
+        this.setData({
+          pageState: 'empty',
+          errorMessage: '未找到该藏品'
+        });
+        return;
       }
 
       logger.debug('Loaded collection detail:', collection);
-      this.setData({ collection });
 
-      // 设置页面标题
+      // 先设置基本信息让页面快速展示
+      this.setData({
+        collection,
+        pageState: 'success',
+        modelPreviewError: false,
+        modelPreviewErrorMessage: ''
+      });
+
       wx.setNavigationBarTitle({
         title: collection.title || '藏品详情'
       });
 
-      // 加载收藏状态
-      await this._loadFavoriteStatus(collectionId);
-      
-      // 记录藏品查看（云端）
-      await this._recordCollectionView(collectionId);
-      
-      // 加载讨论区数据
-      await this._loadComments();
+      // 并行处理：模型路径解析 + 收藏状态 + 浏览记录 + 评论
+      await Promise.all([
+        this._prepareCollectionForDisplay(collection),
+        this._loadFavoriteStatus(collectionId),
+        this._recordCollectionView(collectionId),
+        this._loadComments()
+      ]);
 
     } catch (error) {
       logger.error('Failed to load collection detail:', error);
-      this._handleCollectionLoadError(error, collectionId);
+      this.setData({
+        pageState: 'error',
+        errorMessage: error.message || '加载失败，请重试'
+      });
     }
   },
-  
+
   /**
-   * 处理藏品加载错误
+   * 规范化详情页展示资源。
+   * XR-Frame 需要可访问的本地绝对路径或 HTTPS URL，不能直接消费 cloud:// 文件 ID。
    */
-  _handleCollectionLoadError(error, collectionId) {
-    logger.error('Collection load error details:', { error, collectionId });
-    
-    wx.showModal({
-      title: '加载失败',
-      content: `无法加载藏品信息（ID: ${collectionId}）`,
-      showCancel: false,
-      confirmText: '返回',
-      success: () => {
-        wx.navigateBack();
+  async _prepareCollectionForDisplay(collection) {
+    if (!collection) return;
+    this._updateModelDebug({
+      collectionId: this.data.collectionId,
+      type: collection.type || '',
+      sourceModelPath: collection.modelPath || '',
+      cloudModelUrl: collection.cloudModelUrl || '',
+      resolveStep: 'prepare-start'
+    });
+
+    if (collection.image && collection.image.startsWith('cloud://')) {
+      try {
+        const tempUrl = await this._getTempFileURL(collection.image);
+        if (tempUrl) {
+          collection.image = tempUrl;
+        }
+      } catch (e) {
+        logger.warn('获取图片临时链接失败:', e);
+      }
+    }
+
+    const viewerModelPath = await this._resolveViewerModelPath(collection);
+    collection.viewerModelPath = viewerModelPath;
+    collection.hasModelPreview = this._isModelCollection(collection) && !!viewerModelPath;
+    this._updateModelDebug({
+      viewerModelPath,
+      hasModelPreview: collection.hasModelPreview,
+      resolveStep: collection.hasModelPreview ? 'preview-ready' : 'no-preview'
+    });
+  },
+
+  async _resolveViewerModelPath(collection) {
+    const modelPath = collection.modelPath || collection.cloudModelUrl;
+    if (!modelPath) {
+      this._updateModelDebug({ resolveStep: 'missing-model-path' });
+      return '';
+    }
+
+    // 本地路径直接返回
+    if (modelPath.startsWith('/')) {
+      this._updateModelDebug({ resolveStep: 'local-path' });
+      return modelPath;
+    }
+
+    let remoteUrl = '';
+
+    if (modelPath.startsWith('cloud://')) {
+      // 优先尝试静态URL（跳过 getTempFileURL API 调用）
+      const staticUrl = this._convertCloudPathToStaticUrl(modelPath);
+      if (staticUrl) {
+        remoteUrl = staticUrl;
+        this._updateModelDebug({ staticFallbackUrl: staticUrl, resolveStep: 'static-url' });
+      } else {
+        // 降级到 getTempFileURL
+        try {
+          const tempUrl = await this._getTempFileURL(modelPath);
+          if (tempUrl) {
+            remoteUrl = this._normalizeModelUrl(tempUrl);
+            this._updateModelDebug({ tempFileURL: remoteUrl, resolveStep: 'temp-url' });
+          }
+        } catch (error) {
+          logger.warn('获取模型临时链接失败:', error);
+        }
+
+        // 最后降级到 cloudModelUrl
+        if (!remoteUrl && collection.cloudModelUrl && /^https?:\/\//i.test(collection.cloudModelUrl)) {
+          remoteUrl = this._normalizeModelUrl(collection.cloudModelUrl);
+          this._updateModelDebug({ cloudModelUrl: remoteUrl, resolveStep: 'cloud-url-fallback' });
+        }
+      }
+    } else if (/^https?:\/\//i.test(modelPath)) {
+      remoteUrl = this._normalizeModelUrl(modelPath);
+      this._updateModelDebug({ resolveStep: 'direct-http-url' });
+    } else {
+      this._updateModelDebug({ resolveStep: 'local-relative-path' });
+      return `/${modelPath}`;
+    }
+
+    if (!remoteUrl) return '';
+
+    // 下载到本地缓存加速后续加载
+    try {
+      const localPath = await modelCache.getLocalModelPath(remoteUrl);
+      this._updateModelDebug({ resolveStep: localPath !== remoteUrl ? 'cached-local' : 'remote-url' });
+      return localPath;
+    } catch (e) {
+      this._updateModelDebug({ resolveStep: 'remote-url-fallback' });
+      return remoteUrl;
+    }
+  },
+
+  _convertCloudPathToStaticUrl(cloudPath) {
+    const match = /^cloud:\/\/[^/]+\/(.+)$/.exec(cloudPath || '');
+    if (!match) {
+      logger.warn('模型云存储路径格式不正确', { cloudPath });
+      return '';
+    }
+
+    const filePath = match[1].replace(/^assets\/models\//, 'models/');
+    const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
+    return `https://${config.cloud.storage.domain}/${encodedPath}`;
+  },
+
+  _normalizeModelUrl(url) {
+    return encodeURI(url).replace(/%25([0-9A-Fa-f]{2})/g, '%$1');
+  },
+
+  _isModelCollection(collection) {
+    const type = String(collection.type || '').toLowerCase();
+    return type === '3d' || type === '3d-model' || /\.(glb|gltf)(\?|#|$)/i.test(collection.modelPath || '');
+  },
+
+  _updateModelDebug(patch) {
+    this.setData({
+      modelDebugInfo: {
+        ...this.data.modelDebugInfo,
+        ...patch
       }
     });
+  },
+
+  toggleModelDebug() {
+    this.setData({
+      modelDebugVisible: !this.data.modelDebugVisible
+    });
+  },
+
+  /**
+   * 重试加载
+   */
+  retryLoad() {
+    const { collectionId } = this.data;
+    if (collectionId) {
+      this._loadCollectionDetail(collectionId);
+    }
+  },
+
+  /**
+   * 获取云存储文件的临时访问链接
+   */
+  async _getTempFileURL(cloudPath) {
+    try {
+      const result = await wx.cloud.getTempFileURL({
+        fileList: [cloudPath]
+      });
+      logger.debug('getTempFileURL result:', result);
+
+      if (result.fileList && result.fileList.length > 0) {
+        const fileInfo = result.fileList[0];
+        if (fileInfo.errMsg) {
+          this._updateModelDebug({
+            error: fileInfo.errMsg,
+            lastEvent: 'getTempFileURL.errMsg'
+          });
+        }
+        if (fileInfo.tempFileURL) {
+          return fileInfo.tempFileURL;
+        }
+      }
+      return null;
+    } catch (error) {
+      logger.error('获取临时链接失败:', error);
+      this._updateModelDebug({
+        error: error.message || String(error),
+        lastEvent: 'getTempFileURL.throw'
+      });
+      return null;
+    }
   },
 
   /**
@@ -217,33 +408,94 @@ Page({
    * 切换收藏状态
    */
   async toggleFavorite() {
-    const { collectionId, isFavorite } = this.data;
-    
-    try {
-      // 使用云端收藏管理（支持自动同步）
-      const result = await cloudDataManager.toggleFavorite(collectionId);
-      
-      // 更新本地状态
-      this.setData({ isFavorite: result.isFavorite });
+    const { collectionId } = this.data;
 
-      // 显示提示
+    try {
+      const result = await cloudDataManager.toggleFavorite(collectionId);
+
+      if (!result || !result.success) {
+        throw new Error(result?.message || '操作失败')
+      }
+
+      const newIsFavorite = result.data.isFavorite;
+      this.setData({ isFavorite: newIsFavorite });
+
       wx.showToast({
-        title: result.isFavorite ? '已收藏' : '已取消收藏',
+        title: newIsFavorite ? '已收藏' : '已取消收藏',
         icon: 'success',
         duration: 1000
       });
 
-      logger.debug('Favorite status toggled:', result.isFavorite);
+      logger.debug('Favorite status toggled:', newIsFavorite);
 
     } catch (error) {
       logger.error('Failed to toggle favorite:', error);
       wx.showToast({
-        title: '操作失败',
+        title: error.message || '操作失败',
         icon: 'error'
       });
     }
   },
-  
+
+  /**
+   * 加载购物车状态
+   */
+  _loadCartStatus() {
+    const { collectionId } = this.data
+    if (collectionId) {
+      this.setData({
+        isInCart: cartManager.isInCart(collectionId),
+        cartCount: cartManager.getCartCount()
+      })
+    }
+  },
+
+  /**
+   * 加入购物车
+   */
+  addToCart() {
+    const { collection, collectionId } = this.data
+
+    if (!collection || !collectionId) {
+      wx.showToast({
+        title: '藏品信息加载中',
+        icon: 'none'
+      })
+      return
+    }
+
+    const result = cartManager.addToCart(collection)
+
+    if (result.success) {
+      this.setData({
+        isInCart: true,
+        cartCount: cartManager.getCartCount()
+      })
+
+      wx.showToast({
+        title: result.message,
+        icon: 'success',
+        duration: 1500
+      })
+
+      logger.info('加入购物车成功:', collection.title)
+    } else {
+      wx.showToast({
+        title: result.message,
+        icon: 'none'
+      })
+    }
+  },
+
+  /**
+   * 跳转到购物车
+   */
+  goToCart() {
+    wx.navigateTo({
+      url: '/pages/cart/index'
+    })
+  },
+
   /**
    * 记录藏品查看
    */
@@ -271,12 +523,12 @@ Page({
    */
   viewFullModel() {
     const { collection } = this.data;
-    if (collection.type === '3d' && collection.modelPath) {
-      logger.debug('View full 3D model:', collection.modelPath);
-      
-      // 安全处理URL参数（小程序兼容方式）
+    if (collection.hasModelPreview) {
+      const modelPath = collection.viewerModelPath || collection.cloudModelUrl || collection.modelPath;
+      logger.debug('View full 3D model:', modelPath);
+
       const queryParams = [
-        `modelPath=${encodeURIComponent(collection.modelPath)}`,
+        `modelPath=${encodeURIComponent(modelPath)}`,
         `title=${encodeURIComponent(collection.title || '未知模型')}`
       ].join('&');
       
@@ -297,6 +549,19 @@ Page({
    */
   handleModelReady(e) {
     logger.debug('3D model is ready', e.detail);
+    this._updateModelDebug({
+      ready: true,
+      lastEvent: 'ready'
+    });
+  },
+
+  handleModelProgress(e) {
+    const progress = e.detail?.value?.progress || e.detail?.progress || 0;
+    logger.debug('3D model loading progress', e.detail);
+    this._updateModelDebug({
+      progress,
+      lastEvent: 'progress'
+    });
   },
 
   /**
@@ -304,11 +569,15 @@ Page({
    */
   handleModelLoaded(e) {
     logger.debug('3D model loaded successfully', e.detail);
-    // 可以在这里添加模型加载完成的UI反馈
-    wx.showToast({
-      title: '模型加载完成',
-      icon: 'success',
-      duration: 1000
+    this.setData({
+      modelPreviewError: false,
+      modelPreviewErrorMessage: ''
+    });
+    this._updateModelDebug({
+      loaded: true,
+      progress: 100,
+      error: '',
+      lastEvent: 'loaded'
     });
   },
 
@@ -317,6 +586,15 @@ Page({
    */
   handleModelError(e) {
     logger.error('3D model loading error', e.detail);
+    const errorMessage = e.detail?.error || e.detail?.errorMsg || e.detail?.value?.error || JSON.stringify(e.detail || {});
+    this.setData({
+      modelPreviewError: true,
+      modelPreviewErrorMessage: `模型预览加载失败：${errorMessage || '请查看调试信息'}`
+    });
+    this._updateModelDebug({
+      error: errorMessage,
+      lastEvent: 'error'
+    });
     wx.showToast({
       title: '模型加载失败',
       icon: 'error'
@@ -367,10 +645,10 @@ Page({
       
       // 使用用户服务加载评论
       const { currentPage, pageSize } = this.data;
-      const result = await userService.getComments(
-        collectionId, 
-        currentPage, 
-        pageSize, 
+      const result = await authService.getComments(
+        collectionId,
+        currentPage,
+        pageSize,
         'latest'
       );
       
@@ -492,8 +770,8 @@ Page({
   async _loadRepliesForComments(comments) {
     try {
       const db = wx.cloud.database();
-      const repliesCollection = db.collection('comment_replies');
-      
+      const repliesCollection = db.collection('replies');
+
       for (const comment of comments) {
         const repliesResult = await repliesCollection
           .where({
@@ -501,16 +779,15 @@ Page({
           })
           .orderBy('createTime', 'asc')
           .get();
-        
+
         if (repliesResult && repliesResult.data) {
           const replies = repliesResult.data.map(reply => ({
             id: reply._id,
-            userName: reply.userName || '匿名用户',
-            userAvatar: reply.userAvatar || '/assets/avatars/default-avatar.jpg',
+            userName: reply.username || '匿名用户',
+            userAvatar: reply.avatar || '/assets/avatars/default-avatar.jpg',
             content: reply.content
           }));
-          
-          // 更新评论的回复列表
+
           const commentIndex = this.data.commentsList.findIndex(c => c.id === comment.id);
           if (commentIndex !== -1) {
             this.setData({
@@ -566,7 +843,7 @@ Page({
     
     try {
       // 检查用户权限
-      const hasPermission = await userService.checkPermission('comment');
+      const hasPermission = await authService.checkPermission('comment');
       if (!hasPermission) {
         wx.showToast({
           title: '暂无评论权限',
@@ -581,12 +858,12 @@ Page({
         mask: true
       });
       
-      // 调用用户服务提交评论
-      const result = await userService.submitComment(collectionId, commentText.trim());
+      // 调用统一认证服务提交评论
+      const result = await authService.submitComment(collectionId, commentText.trim());
       
       if (result.success) {
         // 创建新评论对象用于显示
-        const currentUser = await userService.getCurrentUser();
+        const currentUser = await authService.getCurrentUser();
         const newComment = {
           id: result.data.commentId,
           userName: result.data.username || currentUser.nickName,
@@ -638,7 +915,7 @@ Page({
     
     try {
       // 检查用户权限
-      const hasPermission = await userService.checkPermission('like');
+      const hasPermission = await authService.checkPermission('like');
       if (!hasPermission) {
         wx.showToast({
           title: '暂无点赞权限',
@@ -661,8 +938,8 @@ Page({
         [`commentsList[${commentIndex}].likeCount`]: isLiked ? likeCount - 1 : likeCount + 1
       });
       
-      // 调用用户服务处理点赞
-      const result = await userService.toggleLike(commentId);
+      // 调用统一认证服务处理点赞
+      const result = await authService.toggleLike(commentId);
       
       if (!result.success) {
         // 回滚UI状态
@@ -731,54 +1008,48 @@ Page({
   // 提交回复
   async submitReply(e) {
     const commentId = e.currentTarget.dataset.id;
-    const { commentsList, userInfo } = this.data;
-    
-    // 找到目标评论
+    const { commentsList } = this.data;
+
     const commentIndex = commentsList.findIndex(item => item.id === commentId);
     if (commentIndex === -1) return;
-    
+
     const replyText = commentsList[commentIndex].replyText;
     if (!replyText || !replyText.trim()) {
       return;
     }
-    
+
     try {
-      // 显示加载状态
-      wx.showLoading({
-        title: '回复中...',
-        mask: true
-      });
-      
-      // 模拟API请求
-      await new Promise(resolve => setTimeout(resolve, 800));
-      
-      // 创建新回复
-      const newReply = {
-        id: Date.now(),
-        userName: userInfo.nickname || '访客用户',
-        userAvatar: userInfo.avatar || '/assets/avatars/default-avatar.jpg',
-        content: replyText.trim()
-      };
-      
-      // 添加到回复列表
-      const replies = commentsList[commentIndex].replies || [];
-      this.setData({
-        [`commentsList[${commentIndex}].replies`]: [...replies, newReply],
-        [`commentsList[${commentIndex}].showReplyInput`]: false,
-        [`commentsList[${commentIndex}].replyText`]: ''
-      });
-      
-      wx.hideLoading();
-      wx.showToast({
-        title: '回复成功',
-        icon: 'success'
-      });
-      
+      wx.showLoading({ title: '回复中...', mask: true });
+
+      const result = await authService.submitReply(commentId, replyText.trim());
+
+      if (result && result.success) {
+        const currentUser = await authService.getCurrentUser();
+        const newReply = {
+          id: result.data.replyId,
+          userName: result.data.username || currentUser.nickName || '微信用户',
+          userAvatar: result.data.avatar || currentUser.avatarUrl || '/assets/avatars/default-avatar.jpg',
+          content: replyText.trim()
+        };
+
+        const replies = commentsList[commentIndex].replies || [];
+        this.setData({
+          [`commentsList[${commentIndex}].replies`]: [...replies, newReply],
+          [`commentsList[${commentIndex}].showReplyInput`]: false,
+          [`commentsList[${commentIndex}].replyText`]: ''
+        });
+
+        wx.hideLoading();
+        wx.showToast({ title: '回复成功', icon: 'success' });
+      } else {
+        throw new Error((result && result.error) || '回复失败');
+      }
+
     } catch (error) {
       logger.error('提交回复失败:', error);
       wx.hideLoading();
       wx.showToast({
-        title: '回复失败，请重试',
+        title: error.message || '回复失败，请重试',
         icon: 'none'
       });
     }
