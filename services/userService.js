@@ -4,7 +4,7 @@
  */
 
 const userAuthManager = require('../utils/userAuth')
-const logger = require('../utils/logger').createModuleLogger('UserService')
+const logger = require('../utils/logger').createServiceLogger('UserService')
 
 class UserService {
   constructor() {

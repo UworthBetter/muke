@@ -3,8 +3,10 @@ const cloudService = require('../../../utils/services/cloudService');
 const cloudDataManager = require('../../../utils/cloudDataManager');
 const cloudModelConfig = require('../../../config/cloudModelConfig');
 const authService = require('../../../services/authService');
+const cartManager = require('../../../utils/cartManager');
 const logger = require('../../../utils/logger').createPageLogger('GenericModelDisplayPage');
 const modelCache = require('../../../utils/modelCache');
+const config = require('../../../config/index.js');
 
 Page({
   behaviors: [sceneReadyBehavior],
@@ -46,7 +48,7 @@ Page({
     // 模型配置（使用默认值）
     modelConfig: {
       modelPath: '',
-      envPath: 'https://mmbizwxaminiprogram-1258344707.cos.ap-guangzhou.myqcloud.com/xr-frame/demo/env-footprint/data.json',
+      envPath: config.models.envPath,
       position: '0 0 0',
       scale: '2.7 2.7 2.7',
       rotation: '0 0 0',
@@ -75,7 +77,7 @@ Page({
     
     // 模型信息
     modelInfo: null,
-    
+
     // 数字藏品信息（与数据库字段匹配）
     collectionInfo: {
       creator: '传统工艺大师',
@@ -101,12 +103,19 @@ Page({
       stock: 50,
       views: 156,
       timeLeft: '长期有效',
-      isCertified: true
+      isCertified: true,
+      tags: [],
+      creationTime: '',
+      fileSize: ''
     },
     
     // 收藏状态
     isLiked: false,
-    
+    isFavorite: false,
+    isInCart: false,
+    cartCount: 0,
+    collectionId: '',
+
     // 推荐藏品
     recommendedCollections: [],
     
@@ -143,6 +152,11 @@ Page({
     var deviceInfo = wx.getDeviceInfo();
     var isHighPerf = deviceInfo.platform === 'devtools' || deviceInfo.benchmarkLevel >= 0;
 
+    // 设置collectionId
+    if (options.id) {
+      this.setData({ collectionId: options.id });
+    }
+
     var updateData = {
       'modelConfig.renderScale': isHighPerf ? 1.0 : 0.8,
       'modelConfig.antialias': isHighPerf,
@@ -176,7 +190,9 @@ Page({
       this._loadCollectionFromCloud(options.id),
       this._recordPageView(options.id),
       this._loadRecommendedCollections(),
-      this._initDiscussionSection(options.id)
+      this._initDiscussionSection(options.id),
+      this._loadFavoriteStatus(options.id),
+      this._loadCartStatus()
     ]).catch(function(error) {
       logger.error('Failed to load page data:', error);
     }).finally(function() {
@@ -185,7 +201,7 @@ Page({
     });
   },
 
-  // 解析并设置模型路径（缓存到本地加速）
+  // 解析并设置模型路径（使用静态托管URL）
   async _resolveAndSetModelPath(modelPath) {
     // 本地路径直接使用
     if (!modelPath || modelPath.startsWith('/')) {
@@ -193,18 +209,43 @@ Page({
       return;
     }
 
-    // 远程URL先尝试缓存到本地
-    if (/^https?:\/\//i.test(modelPath)) {
-      try {
-        const localPath = await modelCache.getLocalModelPath(modelPath);
-        this.setData({ 'modelConfig.modelPath': localPath });
+    // cloud:// 路径：转换为静态托管URL
+    if (modelPath.startsWith('cloud://')) {
+      const httpsUrl = config.resolveCloudModelUrl(modelPath);
+      if (httpsUrl) {
+        // 先检查缓存，命中则直接用本地文件
+        const cached = modelCache.getCachedLocalModelPath(httpsUrl);
+        if (cached) {
+          logger.debug('模型缓存命中，直接使用本地文件');
+          this.setData({ 'modelConfig.modelPath': cached });
+          return;
+        }
+        // 未命中：立即用HTTPS URL渲染（不阻塞），后台下载缓存
+        this.setData({ 'modelConfig.modelPath': httpsUrl });
+        modelCache.getLocalModelPath(httpsUrl).catch(e => {
+          logger.warn('后台缓存模型失败:', e);
+        });
         return;
-      } catch (e) {
-        logger.warn('模型缓存失败，使用远程URL:', e);
       }
     }
 
-    // cloud:// 路径直接使用（XR-Frame可以处理）
+    // HTTPS路径：同样先检查缓存
+    if (/^https?:\/\//i.test(modelPath)) {
+      const cached = modelCache.getCachedLocalModelPath(modelPath);
+      if (cached) {
+        logger.debug('模型缓存命中，直接使用本地文件');
+        this.setData({ 'modelConfig.modelPath': cached });
+        return;
+      }
+      // 未命中：立即渲染，后台缓存
+      this.setData({ 'modelConfig.modelPath': modelPath });
+      modelCache.getLocalModelPath(modelPath).catch(e => {
+        logger.warn('后台缓存模型失败:', e);
+      });
+      return;
+    }
+
+    // 兜底：直接使用原始路径
     this.setData({ 'modelConfig.modelPath': modelPath });
   },
   
@@ -330,7 +371,7 @@ Page({
         
         // 更新藏品信息（与数据库字段匹配）
         this.setData({
-          pageTitle: collection.name || this.data.pageTitle,
+          pageTitle: collection.name || collection.title || this.data.pageTitle,
           'collectionInfo.creator': collection.creator || this.data.collectionInfo.creator,
           'collectionInfo.currentPrice': collection.price ? collection.price.toString() : this.data.collectionInfo.currentPrice,
           'collectionInfo.description': collection.description || this.data.collectionInfo.description,
@@ -341,7 +382,10 @@ Page({
           'collectionInfo.edition': collection.edition || this.data.collectionInfo.edition,
           'collectionInfo.stock': collection.stock || this.data.collectionInfo.stock,
           'collectionInfo.views': collection.views || this.data.collectionInfo.views,
-          'collectionInfo.likes': collection.likes ? collection.likes.toString() : this.data.collectionInfo.likes
+          'collectionInfo.likes': collection.likes ? collection.likes.toString() : this.data.collectionInfo.likes,
+          'collectionInfo.tags': collection.tags || this.data.collectionInfo.tags,
+          'collectionInfo.creationTime': collection.creationTime || collection.createTime || this.data.collectionInfo.creationTime,
+          'collectionInfo.fileSize': collection.fileSize || this.data.collectionInfo.fileSize
         });
         
         logger.debug('藏品数据从云端加载成功', collection);
@@ -544,61 +588,39 @@ Page({
     }
   },
   
-  // 降级推荐藏品数据（基于数据库中的真实藏品）
-  async _loadFallbackRecommendedCollections() {
-    // 使用云存储路径，避免本地路径问题
+  // 降级推荐藏品数据（使用本地图片，避免云存储路径问题）
+  _loadFallbackRecommendedCollections() {
     const fallbackCollections = [
       {
         id: '4ea4942768f39662034dd5233763082d',
-        image: 'cloud://collections/年画门神.jpg',
+        image: '/assets/temp/collection1.jpg',
         title: '年画门神',
         price: '299'
       },
       {
         id: 'a8b8467568f3966a0357efac4c690d6a',
-        image: 'cloud://collections/年画娃娃.jpg',
+        image: '/assets/temp/collection2.jpg',
         title: '年画娃娃',
         price: '199'
       },
       {
         id: '4ea4942768f39671034dd5fc49fa645d',
-        image: 'cloud://collections/苏轼.jpg',
+        image: '/assets/temp/collection3.jpg',
         title: '苏轼',
         price: '399'
       },
       {
         id: '5c64f3fb68f396780354d9ce39ffb4e9',
-        image: 'cloud://collections/武松.jpg',
+        image: '/assets/collections/default-preview.jpg',
         title: '武松',
         price: '349'
       }
     ];
-    
-    // 将云存储路径转换为临时URL
-    const collectionsWithUrls = await Promise.all(fallbackCollections.map(async (item) => {
-      try {
-        if (item.image.startsWith('cloud://')) {
-          const tempUrl = await cloudService.getTempFileURL(item.image);
-          return {
-            ...item,
-            image: tempUrl
-          };
-        }
-        return item;
-      } catch (error) {
-        console.warn('获取云存储图片临时链接失败:', error);
-        // 使用默认图片作为降级方案
-        return {
-          ...item,
-          image: '/assets/collections/default.jpg'
-        };
-      }
-    }));
-    
+
     this.setData({
-      recommendedCollections: collectionsWithUrls
+      recommendedCollections: fallbackCollections
     });
-    
+
     logger.debug('使用降级推荐藏品数据', fallbackCollections);
   },
   
@@ -767,6 +789,110 @@ Page({
     });
   },
 
+  // 切换收藏状态
+  async toggleFavorite() {
+    const { collectionId } = this.data;
+    if (!collectionId) return;
+
+    try {
+      const result = await cloudDataManager.toggleFavorite(collectionId);
+      if (!result || !result.success) {
+        throw new Error(result?.message || '操作失败');
+      }
+
+      const newIsFavorite = result.data.isFavorite;
+      this.setData({ isFavorite: newIsFavorite });
+
+      wx.showToast({
+        title: newIsFavorite ? '已收藏' : '已取消收藏',
+        icon: 'success',
+        duration: 1000
+      });
+    } catch (error) {
+      logger.error('收藏操作失败:', error);
+      wx.showToast({
+        title: error.message || '操作失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 加入购物车
+  addToCart() {
+    const { collectionId, collectionInfo, pageTitle } = this.data;
+    if (!collectionId) {
+      wx.showToast({ title: '藏品信息加载中', icon: 'none' });
+      return;
+    }
+
+    const collection = {
+      id: collectionId,
+      title: pageTitle,
+      ...collectionInfo
+    };
+
+    const result = cartManager.addToCart(collection);
+    if (result.success) {
+      this.setData({
+        isInCart: true,
+        cartCount: cartManager.getCartCount()
+      });
+      wx.showToast({ title: result.message, icon: 'success', duration: 1500 });
+    } else {
+      wx.showToast({ title: result.message, icon: 'none' });
+    }
+  },
+
+  // 跳转到购物车
+  goToCart() {
+    wx.navigateTo({ url: '/pages/cart/index' });
+  },
+
+  // 分享藏品
+  shareCollection() {
+    wx.showToast({ title: '分享功能已触发', icon: 'success' });
+  },
+
+  // 页面分享配置
+  onShareAppMessage() {
+    const { pageTitle, collectionInfo, collectionId } = this.data;
+    return {
+      title: `${pageTitle} - 数字艺术藏品`,
+      path: `/packages/models/model-generic-display/index?id=${collectionId}`,
+      imageUrl: collectionInfo.creatorAvatar
+    };
+  },
+
+  onShareTimeline() {
+    const { pageTitle, collectionInfo } = this.data;
+    return {
+      title: `${pageTitle} - 数字艺术藏品`,
+      imageUrl: collectionInfo.creatorAvatar
+    };
+  },
+
+  // 加载收藏状态
+  async _loadFavoriteStatus(collectionId) {
+    if (!collectionId) return;
+    try {
+      const favorites = wx.getStorageSync('favorites') || {};
+      this.setData({ isFavorite: !!favorites[collectionId] });
+    } catch (error) {
+      logger.warn('加载收藏状态失败:', error);
+    }
+  },
+
+  // 加载购物车状态
+  _loadCartStatus() {
+    const { collectionId } = this.data;
+    if (collectionId) {
+      this.setData({
+        isInCart: cartManager.isInCart(collectionId),
+        cartCount: cartManager.getCartCount()
+      });
+    }
+  },
+
   // 计算模型框架位置
   _calculateModelFrame: function() {
     const info = wx.getWindowInfo();
@@ -817,20 +943,11 @@ Page({
     logger.debug('模型配置已优化:', optimizedConfig);
   },
 
-  // 优化模型加载流程
+  // 优化模型加载流程（已移除假的进度模拟，使用真实下载进度）
   async _optimizedModelLoad() {
     const startTime = Date.now();
 
     try {
-      // 显示优化后的加载状态
-      this._showOptimizedLoadingStatus();
-
-      // 预热缓存
-      await this._warmupCache();
-
-      // 分阶段加载
-      await this._stagedModelLoad();
-
       const loadTime = Date.now() - startTime;
       logger.info('模型加载完成，耗时:', loadTime + 'ms');
 
@@ -839,80 +956,6 @@ Page({
       logger.error('模型加载失败:', error);
       return { success: false, error };
     }
-  },
-
-  // 显示优化的加载状态
-  _showOptimizedLoadingStatus() {
-    const loadingMessages = [
-      '正在准备3D模型...',
-      '正在加载纹理...',
-      '正在优化渲染...',
-      '即将完成...'
-    ];
-
-    let messageIndex = 0;
-    const loadingInterval = setInterval(() => {
-      if (messageIndex >= loadingMessages.length) {
-        clearInterval(loadingInterval);
-        return;
-      }
-
-      this.setData({
-        cloudModelStatus: loadingMessages[messageIndex]
-      });
-
-      messageIndex++;
-    }, 800);
-
-    // 清理定时器
-    setTimeout(() => {
-      clearInterval(loadingInterval);
-    }, 4000);
-  },
-
-  // 预热缓存
-  async _warmupCache() {
-    try {
-      // 预加载常用资源
-      const preloadImages = [
-        '/assets/collections/default.jpg',
-        '/assets/avatars/default-avatar.jpg'
-      ];
-
-      await Promise.all(preloadImages.map(src => {
-        return new Promise((resolve) => {
-          const img = new Image();
-          img.onload = resolve;
-          img.onerror = resolve;
-          img.src = src;
-        });
-      }));
-    } catch (error) {
-      logger.warn('缓存预热失败:', error);
-    }
-  },
-
-  // 分阶段加载
-  async _stagedModelLoad() {
-    return new Promise((resolve) => {
-      // 模拟分阶段加载过程
-      setTimeout(() => {
-        this._updateCloudModelProgress(25, '基础模型加载完成');
-      }, 500);
-
-      setTimeout(() => {
-        this._updateCloudModelProgress(50, '纹理材质加载中');
-      }, 1000);
-
-      setTimeout(() => {
-        this._updateCloudModelProgress(75, '光照优化中');
-      }, 1500);
-
-      setTimeout(() => {
-        this._updateCloudModelProgress(100, '模型就绪');
-        resolve();
-      }, 2000);
-    });
   },
 
   // ==================== 现代国潮动画系统 ====================

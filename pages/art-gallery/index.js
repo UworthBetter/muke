@@ -2,6 +2,9 @@
 const collectionAPI = require('../../src/services/api/collection.js');
 const navigation = require('../../utils/navigation.js');
 const logger = require('../../utils/logger').createPageLogger('ArtGallery');
+const modelCache = require('../../utils/modelCache');
+const config = require('../../config/index.js');
+const cloudResources = require('../../config/cloudResources');
 
 Page({
   data: {
@@ -158,7 +161,10 @@ Page({
         hasMore: pagination.hasNext,
         source: '云端数据'
       });
-      
+
+      // 后台预加载当前页3D模型文件
+      this._preloadModelFiles(formattedCollections);
+
     } catch (error) {
       logger.error('加载藏品数据失败', error);
       wx.showToast({
@@ -573,8 +579,8 @@ Page({
 
       const [, envIdBucket, filePath] = match;
 
-      // 云存储默认域名格式：envId.636c-envId-appId.tcloudbaseapp.com
-      const cloudDomain = '636c-cloud1-6g9yfnola1764237-1381446991.tcb.qcloud.la';
+      // 使用云端资源配置中的基础URL
+      const cloudDomain = cloudResources.CLOUD_BASE_URL.replace('https://', '');
 
       // 构建云存储访问URL
       const staticUrl = `https://${cloudDomain}/${filePath}`;
@@ -640,5 +646,31 @@ Page({
       title: '数字艺术藏品馆 - 探索独特的数字艺术世界',
       imageUrl: '/assets/share-cover.jpg'
     };
+  },
+
+  /**
+   * 后台预加载3D模型文件
+   * 当用户浏览画廊时，提前下载模型到本地缓存
+   */
+  _preloadModelFiles(collections) {
+    if (!collections || !collections.length) return;
+
+    collections.forEach(item => {
+      if (!item.modelPath) return;
+
+      let preloadUrl = '';
+
+      if (item.modelPath.startsWith('cloud://')) {
+        preloadUrl = config.resolveCloudModelUrl(item.modelPath);
+      } else if (/^https?:\/\//i.test(item.modelPath)) {
+        preloadUrl = item.modelPath;
+      }
+
+      if (preloadUrl) {
+        modelCache.preloadModel(preloadUrl);
+      }
+    });
+
+    logger.debug('已触发模型预加载', { count: collections.length });
   }
 })

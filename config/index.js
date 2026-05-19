@@ -51,6 +51,13 @@ module.exports = {
       addComment: 'unified-api',
       addReply: 'unified-api',
       toggleLike: 'unified-api'
+    },
+    orders: {
+      create: 'orders',
+      getList: 'orders',
+      getDetail: 'orders',
+      updateStatus: 'orders',
+      cancel: 'orders'
     }
   },
 
@@ -58,12 +65,27 @@ module.exports = {
   models: {
     basePath: '/assets/models/',
     supportedFormats: ['.glb', '.gltf'],
+    // xr-frame 环境资源路径（微信官方示例）
+    envPath: 'https://mmbizwxaminiprogram-1258344707.cos.ap-guangzhou.myqcloud.com/xr-frame/demo/env-footprint/data.json',
     defaultConfig: {
       position: '0 0 0',
       scale: '2.7 2.7 2.7',
       rotation: '0 0 0',
       cameraPosition: '0 0 3'
     }
+  },
+
+  /**
+   * 将 cloud:// 路径统一转换为可下载的 HTTPS URL
+   * 优先使用静态托管路径 assets/models/
+   */
+  resolveCloudModelUrl(cloudPath) {
+    if (!cloudPath || !cloudPath.startsWith('cloud://')) return cloudPath;
+    const match = /^cloud:\/\/[^/]+\/(.+)$/.exec(cloudPath);
+    if (!match) return '';
+    const filePath = match[1].replace(/^models\//, 'assets/models/');
+    const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
+    return `https://${this.cloud.storage.domain}/${encodedPath}`;
   },
 
   // 性能优化配置

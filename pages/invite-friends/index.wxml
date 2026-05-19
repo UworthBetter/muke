@@ -20,9 +20,24 @@
     <view class="qrcode-section">
       <text class="section-title">扫描二维码加入</text>
       <view class="qrcode-container">
-        <image class="custom-qrcode" src="/assets/qrcode.png" mode="aspectFit"></image>
+        <canvas 
+          id="qrcodeCanvas" 
+          type="2d" 
+          class="qrcode-canvas"
+          style="width: 200px; height: 200px;"
+        ></canvas>
       </view>
       <text class="qrcode-tip">长按保存二维码分享给好友</text>
+      <button class="save-qrcode-btn" bindtap="saveQRCode">保存二维码</button>
+    </view>
+
+    <!-- 邀请码显示 -->
+    <view class="invitecode-section">
+      <text class="section-title">我的邀请码</text>
+      <view class="invitecode-container">
+        <text class="invitecode-text">{{inviteCode}}</text>
+      </view>
+      <text class="invitecode-tip">邀请码已自动填入二维码</text>
     </view>
 
     <!-- 邀请链接区域 -->
@@ -58,6 +73,6 @@
   <!-- 分享按钮 -->
   <view class="share-buttons">
     <button class="share-btn primary" bindtap="shareToWechat">分享给微信好友</button>
-    <button class="share-btn secondary" open-type="share" bindtap="shareToTimeline">分享到朋友圈</button>
+    <button class="share-btn secondary" open-type="share">分享到朋友圈</button>
   </view>
 </view>

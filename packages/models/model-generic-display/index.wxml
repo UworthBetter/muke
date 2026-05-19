@@ -123,6 +123,24 @@
           </view>
         </view>
       </view>
+
+      <!-- 标签 -->
+      <view class="tags-section" wx:if="{{collectionInfo.tags && collectionInfo.tags.length > 0}}">
+        <view class="tag-chip" wx:for="{{collectionInfo.tags}}" wx:key="*this">
+          <text>{{item}}</text>
+        </view>
+      </view>
+
+      <!-- 统计信息（紧凑行） -->
+      <view class="stats-inline">
+        <text class="stats-inline-item">剩余库存 {{collectionInfo.stock || collectionInfo.inventory}}</text>
+        <text class="stats-inline-dot">·</text>
+        <text class="stats-inline-item">浏览 {{collectionInfo.views}}</text>
+        <text class="stats-inline-dot">·</text>
+        <text class="stats-inline-item">收藏 {{collectionInfo.likes}}</text>
+        <text class="stats-inline-dot">·</text>
+        <text class="stats-inline-item">评论 {{totalComments}}</text>
+      </view>
     </view>
 
     <!-- 作品描述 -->
@@ -132,9 +150,19 @@
         <text>作品描述</text>
       </view>
       <text class="description-text">{{collectionInfo.detailedDescription || collectionInfo.description}}</text>
-      <view class="dimensions-info" wx:if="{{collectionInfo.dimensions}}">
-        <text class="dimensions-label">尺寸：</text>
-        <text class="dimensions-value">{{collectionInfo.dimensions}}</text>
+      <view class="detail-fields">
+        <view class="detail-field" wx:if="{{collectionInfo.creationTime}}">
+          <text class="detail-field-label">创作时间</text>
+          <text class="detail-field-value">{{collectionInfo.creationTime}}</text>
+        </view>
+        <view class="detail-field" wx:if="{{collectionInfo.dimensions}}">
+          <text class="detail-field-label">尺寸</text>
+          <text class="detail-field-value">{{collectionInfo.dimensions}}</text>
+        </view>
+        <view class="detail-field" wx:if="{{collectionInfo.fileSize}}">
+          <text class="detail-field-label">文件大小</text>
+          <text class="detail-field-value">{{collectionInfo.fileSize}}</text>
+        </view>
       </view>
     </view>
 
@@ -156,32 +184,6 @@
         <view class="info-item">
           <text class="info-label">区块链</text>
           <text class="info-value">{{collectionInfo.blockchain}}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 统计信息 -->
-    <view class="stats-card">
-      <view class="card-title">
-        <icon type="info" size="16" color="#666"></icon>
-        <text>统计信息</text>
-      </view>
-      <view class="stats-grid">
-        <view class="stat-item">
-          <text class="stat-value">{{collectionInfo.stock || collectionInfo.inventory}}</text>
-          <text class="stat-label">剩余库存</text>
-        </view>
-        <view class="stat-item">
-          <text class="stat-value">{{collectionInfo.views}}</text>
-          <text class="stat-label">浏览量</text>
-        </view>
-        <view class="stat-item">
-          <text class="stat-value">{{collectionInfo.likes}}</text>
-          <text class="stat-label">收藏量</text>
-        </view>
-        <view class="stat-item">
-          <text class="stat-value">{{totalComments}}</text>
-          <text class="stat-label">评论数</text>
         </view>
       </view>
     </view>
@@ -308,4 +310,34 @@
       </view>
     </view>
   </scroll-view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-action-bar">
+    <view class="action-icon-group">
+      <view class="action-icon-item" bindtap="toggleFavorite">
+        <view class="action-icon {{isFavorite ? 'active' : ''}}">
+          <text>{{isFavorite ? '♥' : '♡'}}</text>
+        </view>
+        <text class="action-icon-label">{{isFavorite ? '已收藏' : '收藏'}}</text>
+      </view>
+      <view class="action-icon-item" bindtap="shareCollection">
+        <view class="action-icon">
+          <text>↗</text>
+        </view>
+        <text class="action-icon-label">分享</text>
+      </view>
+      <view class="action-icon-item" bindtap="goToCart">
+        <view class="action-icon">
+          <text>🛒</text>
+          <view class="cart-badge" wx:if="{{cartCount > 0}}">
+            <text>{{cartCount}}</text>
+          </view>
+        </view>
+        <text class="action-icon-label">购物车</text>
+      </view>
+    </view>
+    <view class="add-cart-btn {{isInCart ? 'in-cart' : ''}}" bindtap="{{isInCart ? 'goToCart' : 'addToCart'}}">
+      <text>{{isInCart ? '已加入购物车' : '加入购物车'}}</text>
+    </view>
+  </view>
 </view>

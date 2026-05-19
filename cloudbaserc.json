@@ -18,10 +18,16 @@
       "runtime": "Nodejs18.15"
     },
     {
+      "name": "orders",
+      "timeout": 15,
+      "envVariables": {},
+      "runtime": "Nodejs18.15"
+    },
+    {
       "name": "tcb-init",
       "timeout": 15,
       "envVariables": {},
-      "runtime": "Nodejs16.13"
+      "runtime": "Nodejs18.15"
     }
   ],
   "database": {

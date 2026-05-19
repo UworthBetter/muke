@@ -274,6 +274,10 @@ async function handleCommunity(action, data, wxContext) {
     case 'toggleLike': return await toggleCommentLike(data, wxContext)
     case 'getPosts': return await getPosts(data)
     case 'addPost': return await addPost(data, wxContext)
+    case 'getPostById': return await getPostById(data, wxContext)
+    case 'togglePostLike': return await togglePostLike(data, wxContext)
+    case 'toggleFollow': return await toggleFollow(data, wxContext)
+    case 'reportContent': return await reportContent(data, wxContext)
     default: return { success: false, error: '社区服务未知操作', data: null }
   }
 }
@@ -498,4 +502,140 @@ async function addPost(params, wxContext) {
 
   const result = await db.collection('community_posts').add({ data: postData })
   return { success: true, data: { _id: result._id, ...postData } }
+}
+
+// ── 帖子详情相关 ────────────────────────────────────────────────────
+
+async function getPostById(params = {}, wxContext) {
+  const { postId } = params
+  if (!postId) throw new Error('帖子ID不能为空')
+
+  let item = null
+  try {
+    const result = await db.collection('community_posts').doc(postId).get()
+    item = result.data
+  } catch (e) {
+    // doc 不存在则尝试 where 查询
+    const result = await db.collection('community_posts').where({ _id: postId }).get()
+    if (result.data.length > 0) item = result.data[0]
+  }
+
+  if (!item) return { success: true, data: null }
+
+  // 查询当前用户是否已点赞该帖子
+  let isLiked = false
+  const callerOpenId = wxContext.OPENID
+  if (callerOpenId) {
+    const userRecord = await findUserByOpenId(callerOpenId)
+    if (userRecord) {
+      const likeResult = await db.collection('user_likes')
+        .where({ userId: userRecord._id, itemType: 'post', itemId: postId }).get()
+      isLiked = likeResult.data.length > 0
+    }
+  }
+
+  // 查询当前用户是否已关注帖子作者
+  let isFollowing = false
+  if (item.userId && callerOpenId) {
+    const userRecord = await findUserByOpenId(callerOpenId)
+    if (userRecord && userRecord._id !== item.userId) {
+      const followResult = await db.collection('user_follows')
+        .where({ followerId: userRecord._id, targetUserId: item.userId }).get()
+      isFollowing = followResult.data.length > 0
+    }
+  }
+
+  // 增加浏览量（异步，不阻塞返回）
+  db.collection('community_posts').doc(postId).update({
+    data: { viewCount: _.inc(1) }
+  }).catch(() => {})
+
+  // 记录浏览日志
+  if (callerOpenId) {
+    const userRecord = await findUserByOpenId(callerOpenId)
+    if (userRecord) {
+      db.collection('user_access_logs').add({
+        data: {
+          userId: userRecord._id, openId: callerOpenId,
+          collectionId: postId, page: 'post-detail', action: 'view',
+          createTime: db.serverDate()
+        }
+      }).catch(() => {})
+    }
+  }
+
+  return { success: true, data: { ...item, isLiked, isFollowing } }
+}
+
+async function togglePostLike(params, wxContext) {
+  const { postId } = params
+  if (!postId) throw new Error('帖子ID不能为空')
+
+  const callerOpenId = wxContext.OPENID
+  const userRecord = await findUserByOpenId(callerOpenId)
+  if (!userRecord) throw new Error('用户未找到')
+
+  const userId = userRecord._id
+  const existing = await db.collection('user_likes')
+    .where({ userId, itemType: 'post', itemId: postId }).get()
+
+  if (existing.data.length > 0) {
+    await db.collection('user_likes').doc(existing.data[0]._id).remove()
+    await db.collection('community_posts').doc(postId).update({
+      data: { likeCount: _.inc(-1) }
+    }).catch(() => {})
+    return { success: true, data: { isLiked: false } }
+  } else {
+    await db.collection('user_likes').add({
+      data: { userId, openId: callerOpenId, itemType: 'post', itemId: postId, createTime: db.serverDate() }
+    })
+    await db.collection('community_posts').doc(postId).update({
+      data: { likeCount: _.inc(1) }
+    }).catch(() => {})
+    return { success: true, data: { isLiked: true } }
+  }
+}
+
+async function toggleFollow(params, wxContext) {
+  const { targetUserId } = params
+  if (!targetUserId) throw new Error('目标用户ID不能为空')
+
+  const callerOpenId = wxContext.OPENID
+  const userRecord = await findUserByOpenId(callerOpenId)
+  if (!userRecord) throw new Error('用户未找到')
+
+  const followerId = userRecord._id
+  if (followerId === targetUserId) return { success: false, error: '不能关注自己' }
+
+  const existing = await db.collection('user_follows')
+    .where({ followerId, targetUserId }).get()
+
+  if (existing.data.length > 0) {
+    await db.collection('user_follows').doc(existing.data[0]._id).remove()
+    return { success: true, data: { isFollowing: false } }
+  } else {
+    await db.collection('user_follows').add({
+      data: { followerId, openId: callerOpenId, targetUserId, createTime: db.serverDate() }
+    })
+    return { success: true, data: { isFollowing: true } }
+  }
+}
+
+async function reportContent(params, wxContext) {
+  const { targetId, targetType = 'post', reason } = params
+  if (!targetId || !reason) throw new Error('参数不完整')
+
+  const callerOpenId = wxContext.OPENID
+  const userRecord = await findUserByOpenId(callerOpenId)
+  const userId = userRecord ? userRecord._id : callerOpenId
+
+  await db.collection('content_reports').add({
+    data: {
+      reporterId: userId, openId: callerOpenId,
+      targetId, targetType, reason,
+      status: 'pending', createTime: db.serverDate()
+    }
+  })
+
+  return { success: true, data: { message: '举报已提交' } }
 }

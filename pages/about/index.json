@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "page-header": "/components/common/PageHeader"
+  },
+  "navigationBarTitleText": "关于我们",
+  "navigationStyle": "custom"
+}

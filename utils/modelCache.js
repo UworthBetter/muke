@@ -33,9 +33,10 @@ function _isCacheValid(entry) {
 /**
  * 获取模型本地路径（优先缓存）
  * @param {string} url 远程模型URL（HTTPS）
+ * @param {Function} onProgress 下载进度回调 (progress: number) => void
  * @returns {Promise<string>} 本地文件路径或原始URL
  */
-async function getLocalModelPath(url) {
+async function getLocalModelPath(url, onProgress) {
   if (!url || !/^https?:\/\//i.test(url)) {
     return url;
   }
@@ -43,7 +44,6 @@ async function getLocalModelPath(url) {
   // 1. 检查内存缓存
   const memEntry = memoryCache[url];
   if (_isCacheValid(memEntry)) {
-    // 验证文件是否仍然存在
     try {
       const stat = wx.getFileSystemManager().statSync(memEntry.localPath);
       if (stat) {
@@ -74,7 +74,7 @@ async function getLocalModelPath(url) {
 
   // 3. 下载到本地
   try {
-    const localPath = await _downloadModel(url);
+    const localPath = await _downloadModel(url, onProgress);
     if (localPath) {
       const entry = { localPath, timestamp: Date.now() };
       memoryCache[url] = entry;
@@ -90,24 +90,21 @@ async function getLocalModelPath(url) {
   return url;
 }
 
-function _downloadModel(url) {
+function _downloadModel(url, onProgress) {
   return new Promise((resolve) => {
     const task = wx.downloadFile({
       url: url,
       timeout: 30000,
       success: (res) => {
         if (res.statusCode === 200 && res.tempFilePath) {
-          // 保存到持久化的用户目录，避免临时文件被清理
           const fs = wx.getFileSystemManager();
           const fileName = 'model_' + _hashUrl(url) + '.glb';
           const savedPath = `${wx.env.USER_DATA_PATH}/${fileName}`;
           try {
-            // 如果已存在旧文件先删除
             try { fs.unlinkSync(savedPath); } catch (e) { /* ignore */ }
             fs.saveFileSync(res.tempFilePath, savedPath);
             resolve(savedPath);
           } catch (e) {
-            // saveFile失败就用临时路径
             logger.warn('保存模型文件失败，使用临时路径:', e);
             resolve(res.tempFilePath);
           }
@@ -120,6 +117,12 @@ function _downloadModel(url) {
         resolve(null);
       }
     });
+
+    if (onProgress && typeof onProgress === 'function') {
+      task.onProgressUpdate((res) => {
+        onProgress(res.progress || 0);
+      });
+    }
   });
 }
 
@@ -160,8 +163,45 @@ function clearCache() {
   } catch (e) { /* ignore */ }
 }
 
+/**
+ * 同步检查缓存（不触发下载），用于快速判断是否已有本地文件
+ * @param {string} url 远程模型URL
+ * @returns {string|null} 本地文件路径或null
+ */
+function getCachedLocalModelPath(url) {
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+
+  // 检查内存缓存
+  const memEntry = memoryCache[url];
+  if (_isCacheValid(memEntry)) {
+    try {
+      wx.getFileSystemManager().statSync(memEntry.localPath);
+      return memEntry.localPath;
+    } catch (e) {
+      delete memoryCache[url];
+    }
+  }
+
+  // 检查存储缓存
+  const storageCache = _getStorageCache();
+  const storageEntry = storageCache[url];
+  if (_isCacheValid(storageEntry)) {
+    try {
+      wx.getFileSystemManager().statSync(storageEntry.localPath);
+      memoryCache[url] = storageEntry;
+      return storageEntry.localPath;
+    } catch (e) {
+      delete storageCache[url];
+      _saveStorageCache(storageCache);
+    }
+  }
+
+  return null;
+}
+
 module.exports = {
   getLocalModelPath,
+  getCachedLocalModelPath,
   preloadModel,
   clearCache
 };

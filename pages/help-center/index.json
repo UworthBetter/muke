@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "page-header": "/components/common/PageHeader"
+  },
+  "navigationBarTitleText": "帮助中心",
+  "navigationStyle": "custom"
+}

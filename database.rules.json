@@ -11,6 +11,10 @@
     "user_actions": {
       "read": "auth != null",
       "write": "auth != null && doc._openid == auth.openid"
+    },
+    "orders": {
+      "read": "auth != null && doc._openid == auth.openid",
+      "write": "auth != null && doc._openid == auth.openid"
     }
   }
 }

@@ -3,6 +3,8 @@
  * TCB API 已启用，使用云端数据模式
  */
 
+const logger = require('../logger').createServiceLogger('TCBService')
+
 class TCBService {
   constructor() {
     this.initialized = false
@@ -15,10 +17,10 @@ class TCBService {
    * 初始化TCB环境 - 已启用
    */
   async init() {
-    console.log('TCB服务已启用，正在初始化云端数据模式')
+    logger.info('TCB服务已启用，正在初始化云端数据模式')
     try {
       // 初始化云开发环境
-      const config = require('../config/project.config')
+      const config = require('../../config/index.js')
       this.envId = config.cloud.tcb.envId
       this.region = config.cloud.tcb.region
       
@@ -26,10 +28,10 @@ class TCBService {
       this.db = wx.cloud.database()
       this.initialized = true
       
-      console.log('TCB环境初始化成功')
+      logger.info('TCB环境初始化成功')
       return this.db
     } catch (error) {
-      console.error('TCB环境初始化失败:', error)
+      logger.error('TCB环境初始化失败:', error)
       this.initialized = false
       this.db = null
       throw error
@@ -62,7 +64,7 @@ class TCBService {
       
       return result.result
     } catch (error) {
-      console.error(`调用云函数 ${name} 失败:`, error)
+      logger.error(`调用云函数 ${name} 失败:`, error)
       throw error
     }
   }
@@ -131,7 +133,7 @@ class TCBService {
         }
       }
     } catch (error) {
-      console.error('获取藏品列表失败:', error)
+      logger.error('获取藏品列表失败:', error)
       throw error
     }
   }
@@ -173,7 +175,7 @@ class TCBService {
         data: result.data[0]
       }
     } catch (error) {
-      console.error('获取藏品详情失败:', error)
+      logger.error('获取藏品详情失败:', error)
       throw error
     }
   }
@@ -194,7 +196,7 @@ class TCBService {
           }
         })
     } catch (error) {
-      console.warn('更新浏览量失败:', error)
+      logger.warn('更新浏览量失败:', error)
     }
   }
 
@@ -263,7 +265,7 @@ class TCBService {
         }
       }
     } catch (error) {
-      console.error('切换收藏状态失败:', error)
+      logger.error('切换收藏状态失败:', error)
       throw error
     }
   }
@@ -321,7 +323,7 @@ class TCBService {
         }
       }
     } catch (error) {
-      console.error('获取收藏列表失败:', error)
+      logger.error('获取收藏列表失败:', error)
       throw error
     }
   }
@@ -342,7 +344,7 @@ class TCBService {
       
       return result.fileID
     } catch (error) {
-      console.error('文件上传失败:', error)
+      logger.error('文件上传失败:', error)
       throw error
     }
   }

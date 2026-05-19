@@ -1,0 +1,36 @@
+<page-header title="帮助中心"></page-header>
+<view class="page-container">
+    <!-- 功能列表 -->
+    <view class="content-section">
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="help" size="18" color="#666"></icon>
+          <text class="menu-text">常见问题</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">查看FAQ</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="help" size="18" color="#666"></icon>
+          <text class="menu-text">使用教程</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">快速上手指南</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="help" size="18" color="#666"></icon>
+          <text class="menu-text">联系客服</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">在线咨询</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+    </view>
+</view>

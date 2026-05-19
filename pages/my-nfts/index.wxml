@@ -1,0 +1,43 @@
+<page-header title="我的藏品"></page-header>
+<view class="page-container">
+    <!-- 空状态 -->
+    <view class="empty-state">
+      <icon type="info" size="48" color="#ccc"></icon>
+      <text class="empty-text">暂无数字藏品</text>
+      <text class="empty-desc">购买您的第一件数字藏品</text>
+    </view>
+
+    <!-- 功能列表 -->
+    <view class="content-section">
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="picture" size="18" color="#666"></icon>
+          <text class="menu-text">全部藏品</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">查看所有藏品</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="picture" size="18" color="#666"></icon>
+          <text class="menu-text">已上架</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">正在展示的藏品</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="picture" size="18" color="#666"></icon>
+          <text class="menu-text">已下架</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">已下架的藏品</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+    </view>
+</view>

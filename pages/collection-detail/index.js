@@ -19,25 +19,7 @@ Page({
     errorMessage: '',
     modelPreviewError: false,
     modelPreviewErrorMessage: '',
-    modelDebugVisible: false,
-    modelDebugInfo: {
-      collectionId: '',
-      type: '',
-      sourceModelPath: '',
-      cloudModelUrl: '',
-      tempFileURL: '',
-      staticFallbackUrl: '',
-      viewerModelPath: '',
-      hasModelPreview: false,
-      resolveStep: '',
-      progress: 0,
-      ready: false,
-      loaded: false,
-      error: '',
-      lastEvent: ''
-    },
 
-    // 讨论区数据
     commentText: '',
     commentsList: [],
     hasMoreComments: true,
@@ -213,18 +195,18 @@ Page({
       resolveStep: 'prepare-start'
     });
 
-    if (collection.image && collection.image.startsWith('cloud://')) {
-      try {
-        const tempUrl = await this._getTempFileURL(collection.image);
-        if (tempUrl) {
-          collection.image = tempUrl;
-        }
-      } catch (e) {
-        logger.warn('获取图片临时链接失败:', e);
-      }
-    }
+    // 并行：图片URL解析 + 模型路径解析，不互相等待
+    const [, viewerModelPath] = await Promise.all([
+      // 图片URL解析（不阻塞模型加载）
+      collection.image && collection.image.startsWith('cloud://')
+        ? this._getTempFileURL(collection.image).then(tempUrl => {
+            if (tempUrl) collection.image = tempUrl;
+          }).catch(e => logger.warn('获取图片临时链接失败:', e))
+        : Promise.resolve(),
+      // 模型路径解析（尽早开始）
+      this._resolveViewerModelPath(collection)
+    ]);
 
-    const viewerModelPath = await this._resolveViewerModelPath(collection);
     collection.viewerModelPath = viewerModelPath;
     collection.hasModelPreview = this._isModelCollection(collection) && !!viewerModelPath;
     this._updateModelDebug({
@@ -250,28 +232,21 @@ Page({
     let remoteUrl = '';
 
     if (modelPath.startsWith('cloud://')) {
-      // 优先尝试静态URL（跳过 getTempFileURL API 调用）
-      const staticUrl = this._convertCloudPathToStaticUrl(modelPath);
-      if (staticUrl) {
-        remoteUrl = staticUrl;
-        this._updateModelDebug({ staticFallbackUrl: staticUrl, resolveStep: 'static-url' });
-      } else {
-        // 降级到 getTempFileURL
-        try {
-          const tempUrl = await this._getTempFileURL(modelPath);
-          if (tempUrl) {
-            remoteUrl = this._normalizeModelUrl(tempUrl);
-            this._updateModelDebug({ tempFileURL: remoteUrl, resolveStep: 'temp-url' });
-          }
-        } catch (error) {
-          logger.warn('获取模型临时链接失败:', error);
+      // 直接使用 getTempFileURL 获取临时链接
+      try {
+        const tempUrl = await this._getTempFileURL(modelPath);
+        if (tempUrl) {
+          remoteUrl = this._normalizeModelUrl(tempUrl);
+          this._updateModelDebug({ tempFileURL: remoteUrl, resolveStep: 'temp-url' });
         }
+      } catch (error) {
+        logger.warn('获取模型临时链接失败:', error);
+      }
 
-        // 最后降级到 cloudModelUrl
-        if (!remoteUrl && collection.cloudModelUrl && /^https?:\/\//i.test(collection.cloudModelUrl)) {
-          remoteUrl = this._normalizeModelUrl(collection.cloudModelUrl);
-          this._updateModelDebug({ cloudModelUrl: remoteUrl, resolveStep: 'cloud-url-fallback' });
-        }
+      // 降级到 cloudModelUrl
+      if (!remoteUrl && collection.cloudModelUrl && /^https?:\/\//i.test(collection.cloudModelUrl)) {
+        remoteUrl = this._normalizeModelUrl(collection.cloudModelUrl);
+        this._updateModelDebug({ cloudModelUrl: remoteUrl, resolveStep: 'cloud-url-fallback' });
       }
     } else if (/^https?:\/\//i.test(modelPath)) {
       remoteUrl = this._normalizeModelUrl(modelPath);
@@ -283,9 +258,14 @@ Page({
 
     if (!remoteUrl) return '';
 
-    // 下载到本地缓存加速后续加载
+    // 下载到本地缓存加速后续加载，传入真实下载进度
     try {
-      const localPath = await modelCache.getLocalModelPath(remoteUrl);
+      const localPath = await modelCache.getLocalModelPath(remoteUrl, (progress) => {
+        this._updateModelDebug({
+          progress,
+          lastEvent: 'download-progress'
+        });
+      });
       this._updateModelDebug({ resolveStep: localPath !== remoteUrl ? 'cached-local' : 'remote-url' });
       return localPath;
     } catch (e) {
@@ -295,15 +275,11 @@ Page({
   },
 
   _convertCloudPathToStaticUrl(cloudPath) {
-    const match = /^cloud:\/\/[^/]+\/(.+)$/.exec(cloudPath || '');
-    if (!match) {
+    const url = config.resolveCloudModelUrl(cloudPath);
+    if (!url) {
       logger.warn('模型云存储路径格式不正确', { cloudPath });
-      return '';
     }
-
-    const filePath = match[1].replace(/^assets\/models\//, 'models/');
-    const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
-    return `https://${config.cloud.storage.domain}/${encodedPath}`;
+    return url;
   },
 
   _normalizeModelUrl(url) {

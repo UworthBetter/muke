@@ -169,7 +169,7 @@ class CloudStorageMigrator {
    */
   _getEnvId() {
     try {
-      const config = require('../config/project.config')
+      const config = require('../config/index.js')
       return config.cloud.tcb.envId
     } catch (error) {
       return 'cloud1-6g9yfnola1764237' // 默认环境ID

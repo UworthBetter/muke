@@ -1,13 +1,15 @@
 const logger = require('../../utils/logger').createPageLogger('ActivityCenterPage');
+const userAuth = require('../../utils/userAuth');
 
 Page({
   data: {
     userInfo: {
-      name: '艺术收藏家',
-      level: 'VIP会员',
-      points: 1280,
-      avatar: '/assets/avatar.png'
-    }
+      name: '加载中...',
+      level: '',
+      points: 0,
+      avatar: '/assets/temp/avatar1.png'
+    },
+    isLoading: true
   },
 
   onLoad(options) {
@@ -22,15 +24,27 @@ Page({
   /**
    * 刷新用户信息
    */
-  _refreshUserInfo() {
-    // 模拟从服务器获取最新用户信息
-    setTimeout(() => {
-      const updatedPoints = Math.floor(Math.random() * 200) + 1280;
-      this.setData({
-        'userInfo.points': updatedPoints
-      });
-      logger.debug('User info refreshed', { points: updatedPoints });
-    }, 1000);
+  async _refreshUserInfo() {
+    try {
+      this.setData({ isLoading: true });
+      
+      // 从云函数获取用户信息
+      const user = await userAuth.getCurrentUser();
+      
+      if (user) {
+        this.setData({
+          'userInfo.name': user.nickName || '艺术收藏家',
+          'userInfo.level': user.userLevel || '普通会员',
+          'userInfo.points': user.points || 0,
+          'userInfo.avatar': user.avatarUrl || '/assets/temp/avatar1.png',
+          isLoading: false
+        });
+        logger.debug('User info refreshed from cloud', { points: user.points });
+      }
+    } catch (error) {
+      logger.error('Failed to refresh user info:', error);
+      this.setData({ isLoading: false });
+    }
   },
 
   /**
@@ -38,10 +52,8 @@ Page({
    */
   goToPointsMall() {
     logger.debug('Navigating to points mall');
-    wx.showModal({
-      title: '积分商城',
-      content: '积分兑换活动即将开放，可先通过每日签到累计积分。',
-      showCancel: false
+    wx.navigateTo({
+      url: '/pages/points-mall/index'
     });
   },
 
@@ -68,36 +80,63 @@ Page({
   /**
    * 处理每日签到
    */
-  _handleDailyCheckin() {
-    const today = new Date().toDateString();
-    const lastCheckin = wx.getStorageSync('lastCheckinDate');
-    
-    if (lastCheckin === today) {
-      wx.showToast({
-        title: '今日已签到',
-        icon: 'success'
-      });
-      return;
-    }
-
-    // 模拟签到奖励
-    const rewardPoints = Math.floor(Math.random() * 50) + 10;
-    const newPoints = this.data.userInfo.points + rewardPoints;
-    
-    this.setData({
-      'userInfo.points': newPoints
-    });
-    
-    wx.setStorageSync('lastCheckinDate', today);
-    
-    wx.showModal({
-      title: '签到成功',
-      content: `获得 ${rewardPoints} 积分！当前积分：${newPoints}`,
-      showCancel: false,
-      success: () => {
-        logger.debug('Daily checkin completed', { rewardPoints, newPoints });
+  async _handleDailyCheckin() {
+    try {
+      const user = await userAuth.getCurrentUser();
+      if (!user) {
+        wx.showToast({ title: '请先登录', icon: 'error' });
+        return;
       }
-    });
+      
+      // 检查今日是否已签到
+      const today = new Date().toDateString();
+      const lastCheckin = wx.getStorageSync('lastCheckinDate');
+      
+      if (lastCheckin === today) {
+        wx.showToast({
+          title: '今日已签到',
+          icon: 'success'
+        });
+        return;
+      }
+      
+      // 调用云函数进行签到
+      const result = await wx.cloud.callFunction({
+        name: 'user-auth',
+        data: {
+          action: 'recordAction',
+          actionType: 'daily_checkin',
+          extraData: { date: today }
+        }
+      });
+      
+      if (result.result && result.result.success) {
+        const rewardPoints = result.result.data.rewardPoints || 10;
+        const newPoints = (user.points || 0) + rewardPoints;
+        
+        // 更新本地状态
+        this.setData({
+          'userInfo.points': newPoints
+        });
+        
+        // 更新本地存储
+        wx.setStorageSync('lastCheckinDate', today);
+        
+        wx.showModal({
+          title: '签到成功',
+          content: `获得 ${rewardPoints} 积分！当前积分：${newPoints}`,
+          showCancel: false,
+          success: () => {
+            logger.debug('Daily checkin completed', { rewardPoints, newPoints });
+          }
+        });
+      } else {
+        wx.showToast({ title: '签到失败', icon: 'error' });
+      }
+    } catch (error) {
+      logger.error('Daily checkin failed:', error);
+      wx.showToast({ title: '签到失败', icon: 'error' });
+    }
   },
 
   /**
@@ -105,10 +144,8 @@ Page({
    */
   goToTaskCenter() {
     logger.debug('Navigating to task center');
-    wx.showModal({
-      title: '任务中心',
-      content: '每日签到已开放，更多任务会随活动批次更新。',
-      showCancel: false
+    wx.navigateTo({
+      url: '/pages/task-center/index'
     });
   },
 

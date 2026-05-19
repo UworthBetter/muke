@@ -1,6 +1,7 @@
 // 购物车页面逻辑
 const cartManager = require('../../utils/cartManager')
 const logger = require('../../utils/logger').createPageLogger('Cart')
+const config = require('../../config/index.js')
 
 Page({
   data: {
@@ -277,9 +278,8 @@ Page({
   /**
    * 去结算
    */
-  checkout() {
+  async checkout() {
     const { selectedItems, cartItems } = this.data
-
     if (selectedItems.length === 0) {
       wx.showToast({
         title: '请选择要结算的商品',
@@ -287,33 +287,82 @@ Page({
       })
       return
     }
-
     // 获取选中的商品
     const selectedGoods = cartItems.filter(item => selectedItems.includes(item.id))
-
-    // 跳转到订单确认页面（这里先显示提示）
-    wx.showModal({
-      title: '结算确认',
-      content: `您选择了 ${selectedGoods.length} 件商品，总计 ${this.data.cartTotal}`,
-      showCancel: true,
-      confirmText: '确认结算',
-      confirmColor: '#b85c38',
-      success: (res) => {
-        if (res.confirm) {
-          wx.showToast({
-            title: '订单创建成功',
-            icon: 'success'
-          })
-
-          // 清除已结算的商品
-          selectedItems.forEach(id => {
-            cartManager.removeFromCart(id)
-          })
-
-          this._loadCartData()
-        }
-      }
+    // 确认结算弹窗
+    const confirmed = await new Promise((resolve) => {
+      wx.showModal({
+        title: '结算确认',
+        content: `您选择了 ${selectedGoods.length} 件商品，总计 ${this.data.cartTotal}`,
+        showCancel: true,
+        confirmText: '确认结算',
+        confirmColor: '#b85c38',
+        success: (res) => resolve(res.confirm),
+        fail: () => resolve(false)
+      })
     })
+
+    if (!confirmed) return
+
+    // 显示加载
+    wx.showLoading({ title: '正在创建订单...', mask: true })
+
+    try {
+      // 构建订单商品数据
+      const orderItems = selectedGoods.map(item => ({
+        id: item.id,
+        quantity: item.quantity || 1
+      }))
+
+      // 调用订单云函数
+      const result = await wx.cloud.callFunction({
+        name: config.api.orders.create,
+        data: {
+          action: 'create',
+          data: { items: orderItems }
+        }
+      })
+
+      const orderResult = result.result
+
+      if (!orderResult || !orderResult.success) {
+        throw new Error(orderResult?.error || '订单创建失败')
+      }
+
+      wx.hideLoading()
+
+      // 清除已结算的购物车商品
+      const cartItemIds = orderResult.data.cartItemIds || selectedItems
+      cartItemIds.forEach(id => {
+        cartManager.removeFromCart(id)
+      })
+
+      // 显示成功并跳转
+      wx.showToast({
+        title: '订单创建成功',
+        icon: 'success',
+        duration: 1500
+      })
+
+      // 刷新购物车
+      this._loadCartData()
+
+      // 延迟跳转到订单详情（预留，等订单详情页实现后启用）
+      // setTimeout(() => {
+      //   wx.navigateTo({
+      //     url: `/pages/order-detail/index?id=${orderResult.data.orderId}`
+      //   })
+      // }, 1500)
+
+    } catch (error) {
+      wx.hideLoading()
+      logger.error('订单创建失败:', error)
+      wx.showToast({
+        title: error.message || '订单创建失败，请重试',
+        icon: 'none',
+        duration: 2000
+      })
+    }
   },
 
   /**
@@ -329,7 +378,7 @@ Page({
   goToDetail(e) {
     const { id } = e.currentTarget.dataset
     wx.navigateTo({
-      url: `/pages/collection-detail/index?id=${id}`
+      url: `/packages/models/model-generic-display/index?id=${id}`
     })
   }
 })

@@ -1,4 +1,62 @@
 // 帖子详情页面逻辑
+const unifiedService = require('../../utils/services/unifiedService')
+const logger = require('../../utils/logger').createPageLogger('PostDetail')
+
+// 时间格式化：将 Date/serverDate 转为 "X分钟前" 等
+function formatTimeAgo(date) {
+  if (!date) return ''
+  const now = Date.now()
+  const d = date instanceof Date ? date.getTime() : new Date(date).getTime()
+  const diff = Math.max(0, now - d)
+  const seconds = Math.floor(diff / 1000)
+  if (seconds < 60) return '刚刚'
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes}分钟前`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}小时前`
+  const days = Math.floor(hours / 24)
+  if (days < 30) return `${days}天前`
+  const months = Math.floor(days / 30)
+  if (months < 12) return `${months}个月前`
+  return `${Math.floor(months / 12)}年前`
+}
+
+// 将云端帖子数据映射为页面数据
+function mapPostData(cloudPost) {
+  return {
+    id: cloudPost._id,
+    userId: cloudPost.userId || '',
+    userAvatar: cloudPost.userAvatar || '/assets/temp/avatar1.png',
+    username: cloudPost.username || '微信用户',
+    postTime: formatTimeAgo(cloudPost.createTime),
+    title: cloudPost.title || '',
+    content: cloudPost.content || '',
+    images: cloudPost.images || [],
+    tags: cloudPost.tags || [],
+    isLiked: cloudPost.isLiked || false,
+    isFollowing: cloudPost.isFollowing || false,
+    likeCount: cloudPost.likeCount || 0,
+    commentCount: cloudPost.commentCount || 0,
+    viewCount: cloudPost.viewCount || 0
+  }
+}
+
+// 将云端评论数据映射为页面格式
+function mapCommentData(cloudComment) {
+  return {
+    id: cloudComment._id,
+    userId: cloudComment.userId || '',
+    userAvatar: cloudComment.avatar || '/assets/temp/avatar2.png',
+    username: cloudComment.username || '微信用户',
+    timeAgo: formatTimeAgo(cloudComment.createTime),
+    content: cloudComment.content || '',
+    isLiked: cloudComment._isLiked || false,
+    likeCount: cloudComment.likeCount || 0,
+    replyCount: cloudComment.replyCount || 0,
+    replies: [] // 回复需要单独加载
+  }
+}
+
 Page({
   data: {
     postId: '',
@@ -12,171 +70,164 @@ Page({
     loadingComments: false,
     showEmoji: false,
     showKeyboard: false,
+    isLoading: true,
+    errorMsg: '',
+    commentPage: 1,
+    pageSize: 10,
+    isSubmitting: false,
     emojiList: ['😊', '😂', '❤️', '👍', '🔥', '💯', '🎉', '🤔', '😭', '👀', '💪', '✨', '🌟', '💖', '🎨', '🔮']
   },
 
   onLoad: function(options) {
-    const postId = options.id;
-    this.setData({ postId });
-    this.loadPostDetail(postId);
-    this.loadComments();
+    const postId = options.id
+    if (!postId) {
+      this.setData({ isLoading: false, errorMsg: '帖子不存在' })
+      return
+    }
+    this.setData({ postId })
+    this.loadPostDetail(postId)
+    this.loadComments()
   },
 
-  // 加载帖子详情
+  // 加载帖子详情 - 从云端获取真实数据
   loadPostDetail: function(postId) {
-    // 模拟帖子数据
-    const mockPost = {
-      id: postId,
-      userAvatar: '/assets/temp/avatar1.png',
-      username: '数字收藏家小王',
-      postTime: '2024年1月15日 14:30',
-      title: '我的第一个数字藏品收藏',
-      content: '今天终于入手了梦寐以求的数字艺术品！这个设计真的太惊艳了，细节处理得非常到位。\n\n作为一个刚入门的数字收藏爱好者，我想分享一些心得体会。首先，选择平台非常重要，一定要选择正规、有保障的平台。其次，要了解作品的创作背景和艺术价值，这不仅能帮助我们做出更好的选择，也能让收藏更有意义。\n\n这个作品我最喜欢的是它的创新性设计，将传统艺术元素与现代数字技术完美融合。每一个细节都经过精心打磨，从色彩搭配到线条处理都体现了创作者的匠心独运。\n\n数字藏品不仅是一种投资，更是对艺术创作的支持和认可。希望我的分享能帮助到更多刚入门的朋友！',
-      images: [
-        '/assets/temp/collection1.jpg',
-        '/assets/temp/collection2.jpg',
-        '/assets/temp/collection3.jpg'
-      ],
-      tags: ['数字艺术', '新手收藏', '心得分享'],
-      isLiked: false,
-      isFollowing: false,
-      likeCount: 128,
-      commentCount: 45,
-      viewCount: 1456
-    };
+    this.setData({ isLoading: true, errorMsg: '' })
 
-    this.setData({ post: mockPost });
-  },
-
-  // 加载评论
-  loadComments: function() {
-    this.setData({ loadingComments: true });
-
-    // 模拟评论数据
-    const mockComments = [
-      {
-        id: '1',
-        userAvatar: '/assets/temp/avatar2.png',
-        username: '艺术鉴赏师',
-        timeAgo: '1小时前',
-        content: '这个藏品确实很有特色！设计师的用心程度可见一斑。特别是色彩搭配，既传统又现代。',
-        isLiked: true,
-        likeCount: 23,
-        replies: [
-          {
-            id: '1-1',
-            username: '数字收藏家小王',
-            replyTo: '艺术鉴赏师',
-            content: '谢谢专业的点评！我也特别喜欢色彩处理的部分。',
-            timeAgo: '30分钟前'
-          },
-          {
-            id: '1-2',
-            username: '创作者小李',
-            replyTo: '艺术鉴赏师',
-            content: '这是我最用心的一次创作，感谢大家的认可和支持。',
-            timeAgo: '15分钟前'
-          }
-        ]
-      },
-      {
-        id: '2',
-        userAvatar: '/assets/temp/avatar3.png',
-        username: '收藏小白',
-        timeAgo: '2小时前',
-        content: '请问这个藏品是在哪里购买的？新手想了解一下渠道和注意事项。',
-        isLiked: false,
-        likeCount: 8,
-        replies: [
-          {
-            id: '2-1',
-            username: '数字收藏家小王',
-            replyTo: '收藏小白',
-            content: '是在官方平台购买的，新手建议选择正规平台，注意查看发行方资质和作品版权信息。',
-            timeAgo: '1小时前'
-          }
-        ]
-      },
-      {
-        id: '3',
-        userAvatar: '/assets/temp/avatar4.png',
-        username: '资深藏家',
-        timeAgo: '3小时前',
-        content: '作为一个从事数字收藏多年的老玩家，想提醒新人几点：1. 不要盲目追热点 2. 关注作品的艺术价值 3. 长期持有心态很重要 4. 注意信息安全。楼主的分享很有价值！',
-        isLiked: true,
-        likeCount: 45,
-        replies: []
+    unifiedService.getPostById(postId).then(result => {
+      if (result.success && result.data) {
+        const post = mapPostData(result.data)
+        this.setData({ post, isLoading: false })
+      } else {
+        this.setData({ isLoading: false, errorMsg: '帖子不存在或已被删除' })
       }
-    ];
-
-    setTimeout(() => {
-      this.setData({
-        comments: mockComments,
-        loadingComments: false
-      });
-    }, 800);
+    }).catch(error => {
+      logger.error('加载帖子详情失败:', error)
+      this.setData({ isLoading: false, errorMsg: '加载失败，请稍后重试' })
+    })
   },
 
-  // 切换关注
+  // 加载评论 - 从comments集合分页加载
+  loadComments: function(reset) {
+    if (this.data.loadingComments) return
+
+    const page = reset ? 1 : this.data.commentPage
+    this.setData({ loadingComments: true })
+
+    unifiedService.getComments(this.data.postId, {
+      page,
+      pageSize: this.data.pageSize,
+      sort: this.data.sortType === 'hot' ? 'hot' : 'latest'
+    }).then(result => {
+      if (result.success) {
+        const cloudComments = result.data.comments || []
+        const newComments = cloudComments.map(mapCommentData)
+        const hasMore = result.data.hasMore || false
+
+        this.setData({
+          comments: reset ? newComments : [...this.data.comments, ...newComments],
+          hasMoreComments: hasMore,
+          commentPage: page + 1,
+          loadingComments: false
+        })
+      } else {
+        this.setData({ loadingComments: false })
+      }
+    }).catch(error => {
+      logger.error('加载评论失败:', error)
+      this.setData({ loadingComments: false })
+    })
+  },
+
+  // 切换关注 - 写入user_follows集合
   toggleFollow: function() {
-    const post = this.data.post;
-    this.setData({
-      post: {
-        ...post,
-        isFollowing: !post.isFollowing
-      }
-    });
+    const post = this.data.post
+    if (!post.userId) return
 
-    wx.showToast({
-      title: post.isFollowing ? '已取消关注' : '关注成功',
-      icon: 'success'
-    });
+    // 乐观更新
+    this.setData({
+      'post.isFollowing': !post.isFollowing
+    })
+
+    unifiedService.toggleFollow(post.userId).then(result => {
+      if (result.success) {
+        this.setData({ 'post.isFollowing': result.data.isFollowing })
+        wx.showToast({
+          title: result.data.isFollowing ? '关注成功' : '已取消关注',
+          icon: 'success'
+        })
+      }
+    }).catch(error => {
+      logger.error('切换关注失败:', error)
+      // 回滚
+      this.setData({ 'post.isFollowing': post.isFollowing })
+      wx.showToast({ title: '操作失败', icon: 'none' })
+    })
   },
 
-  // 切换点赞
+  // 切换点赞 - 写入user_likes集合
   toggleLike: function() {
-    const post = this.data.post;
-    this.setData({
-      post: {
-        ...post,
-        isLiked: !post.isLiked,
-        likeCount: post.isLiked ? post.likeCount - 1 : post.likeCount + 1
-      }
-    });
+    const post = this.data.post
+    const wasLiked = post.isLiked
+    const wasCount = post.likeCount
 
-    // 触觉反馈
-    wx.vibrateShort({
-      type: 'light'
-    });
+    // 乐观更新
+    this.setData({
+      'post.isLiked': !wasLiked,
+      'post.likeCount': wasLiked ? wasCount - 1 : wasCount + 1
+    })
+
+    wx.vibrateShort({ type: 'light' })
+
+    unifiedService.togglePostLike(this.data.postId).then(result => {
+      if (result.success) {
+        this.setData({ 'post.isLiked': result.data.isLiked })
+      }
+    }).catch(error => {
+      logger.error('切换点赞失败:', error)
+      // 回滚
+      this.setData({
+        'post.isLiked': wasLiked,
+        'post.likeCount': wasCount
+      })
+      wx.showToast({ title: '操作失败', icon: 'none' })
+    })
   },
 
   // 切换评论点赞
   toggleCommentLike: function(e) {
-    const commentId = e.currentTarget.dataset.id;
+    const commentId = e.currentTarget.dataset.id
     const comments = this.data.comments.map(comment => {
       if (comment.id === commentId) {
+        const wasLiked = comment.isLiked
+        // 乐观更新
         return {
           ...comment,
-          isLiked: !comment.isLiked,
-          likeCount: comment.isLiked ? comment.likeCount - 1 : comment.likeCount + 1
-        };
+          isLiked: !wasLiked,
+          likeCount: wasLiked ? comment.likeCount - 1 : comment.likeCount + 1
+        }
       }
-      return comment;
-    });
+      return comment
+    })
+    this.setData({ comments })
 
-    this.setData({ comments });
+    // 调用云函数（复用toggleLike，itemType=comment）
+    unifiedService.callFunction(
+      'unified-api', 'toggleLike',
+      { itemId: commentId, itemType: 'comment' },
+      'community'
+    ).catch(error => {
+      logger.error('评论点赞失败:', error)
+    })
   },
 
   // 返回上一页
   goBack: function() {
-    wx.navigateBack({
-      delta: 1
-    });
+    wx.navigateBack({ delta: 1 })
   },
 
   // 显示更多操作
   showMore: function() {
-    const { post } = this.data;
+    const { post } = this.data
     wx.showActionSheet({
       itemList: [
         '分享给好友',
@@ -187,205 +238,189 @@ Page({
       ],
       success: (res) => {
         switch(res.tapIndex) {
-          case 0:
-            this.sharePost();
-            break;
-          case 1:
-            this.saveImages();
-            break;
-          case 2:
-            this.copyLink();
-            break;
-          case 3:
-            this.reportContent();
-            break;
-          case 4:
-            this.toggleFollow();
-            break;
+          case 0: this.sharePost(); break
+          case 1: this.saveImages(); break
+          case 2: this.copyLink(); break
+          case 3: this.reportContent(); break
+          case 4: this.toggleFollow(); break
         }
       }
-    });
+    })
   },
 
   // 分享帖子
   sharePost: function() {
-    const { post } = this.data;
     wx.showShareMenu({
-      withShareTicket: true,
-      success: function(res) {
-        console.log('分享成功:', res);
-      }
-    });
+      withShareTicket: true
+    })
   },
 
   // 保存图片
   saveImages: function() {
-    const { post } = this.data;
+    const { post } = this.data
     if (!post.images || post.images.length === 0) {
-      wx.showToast({
-        title: '暂无图片可保存',
-        icon: 'none'
-      });
-      return;
+      wx.showToast({ title: '暂无图片可保存', icon: 'none' })
+      return
     }
 
     wx.showActionSheet({
       itemList: post.images.map((_, index) => `保存第${index + 1}张图片`),
       success: (res) => {
-        const imageIndex = res.tapIndex;
+        const imageIndex = res.tapIndex
         wx.downloadFile({
           url: post.images[imageIndex],
           success: (res) => {
             wx.saveImageToPhotosAlbum({
               filePath: res.tempFilePath,
               success: () => {
-                wx.showToast({
-                  title: '保存成功',
-                  icon: 'success'
-                });
+                wx.showToast({ title: '保存成功', icon: 'success' })
               },
               fail: () => {
-                wx.showToast({
-                  title: '保存失败，请检查权限',
-                  icon: 'none'
-                });
+                wx.showToast({ title: '保存失败，请检查权限', icon: 'none' })
               }
-            });
+            })
           },
           fail: () => {
-            wx.showToast({
-              title: '下载失败',
-              icon: 'none'
-            });
+            wx.showToast({ title: '下载失败', icon: 'none' })
           }
-        });
+        })
       }
-    });
+    })
   },
 
   // 复制链接
   copyLink: function() {
-    const { postId } = this.data;
-    const link = `pages/post-detail/index?id=${postId}`;
+    const { postId } = this.data
+    const link = `pages/post-detail/index?id=${postId}`
 
     wx.setClipboardData({
       data: link,
       success: () => {
-        wx.showToast({
-          title: '链接已复制',
-          icon: 'success'
-        });
+        wx.showToast({ title: '链接已复制', icon: 'success' })
       }
-    });
+    })
   },
 
-  // 举报内容
+  // 举报内容 - 调用举报云函数
   reportContent: function() {
     wx.showActionSheet({
       itemList: ['垃圾广告', '色情低俗', '政治敏感', '人身攻击', '侵权内容'],
       success: (res) => {
-        const reasons = ['垃圾广告', '色情低俗', '政治敏感', '人身攻击', '侵权内容'];
-        const reason = reasons[res.tapIndex];
+        const reasons = ['垃圾广告', '色情低俗', '政治敏感', '人身攻击', '侵权内容']
+        const reason = reasons[res.tapIndex]
 
         wx.showModal({
           title: '举报确认',
           content: `确定要举报此内容为"${reason}"吗？`,
           success: (modalRes) => {
             if (modalRes.confirm) {
-              wx.showToast({
-                title: '举报成功，感谢反馈',
-                icon: 'success'
-              });
+              unifiedService.reportContent(this.data.postId, 'post', reason)
+                .then(result => {
+                  if (result.success) {
+                    wx.showToast({ title: '举报成功，感谢反馈', icon: 'success' })
+                  }
+                })
+                .catch(error => {
+                  logger.error('举报失败:', error)
+                  wx.showToast({ title: '举报失败，请稍后重试', icon: 'none' })
+                })
             }
           }
-        });
+        })
       }
-    });
+    })
   },
 
   // 切换评论排序
   changeSort: function(e) {
-    const sortType = e.currentTarget.dataset.type;
-    this.setData({ sortType });
-    this.loadComments(); // 重新加载评论
+    const sortType = e.currentTarget.dataset.type
+    if (sortType === this.data.sortType) return
+    this.setData({ sortType, commentPage: 1, hasMoreComments: true, comments: [] })
+    this.loadComments(true)
   },
 
   // 回复评论
   replyComment: function(e) {
-    const commentId = e.currentTarget.dataset.id;
-    const username = e.currentTarget.dataset.name;
+    const commentId = e.currentTarget.dataset.id
+    const username = e.currentTarget.dataset.name
     this.setData({
       replyingTo: username,
       replyingToId: commentId,
       commentText: `@${username} `,
       showEmoji: false
-    });
+    })
   },
 
   // 评论输入
   onCommentInput: function(e) {
-    this.setData({
-      commentText: e.detail.value
-    });
+    this.setData({ commentText: e.detail.value })
   },
 
-  // 发送评论
+  // 发送评论 - 写入comments集合
   sendComment: function() {
-    const commentText = this.data.commentText.trim();
-    if (!commentText) return;
+    const commentText = this.data.commentText.trim()
+    if (!commentText || this.data.isSubmitting) return
 
-    // 创建新评论对象
-    const newComment = {
-      id: Date.now().toString(),
-      userAvatar: '/assets/temp/current-user.png',
-      username: '我',
-      timeAgo: '刚刚',
-      content: commentText,
-      isLiked: false,
-      likeCount: 0,
-      replies: []
-    };
+    this.setData({ isSubmitting: true })
 
-    this.setData({
-      comments: [newComment, ...this.data.comments],
-      commentText: '',
-      replyingTo: '',
-      replyingToId: '',
-      showEmoji: false,
-      'post.commentCount': this.data.post.commentCount + 1
-    });
+    // 如果是回复模式，调用addReply；否则调用addComment
+    const apiCall = this.data.replyingToId
+      ? unifiedService.addReply(this.data.replyingToId, commentText)
+      : unifiedService.addComment(this.data.postId, commentText)
 
-    wx.showToast({
-      title: '评论成功',
-      icon: 'success'
-    });
+    apiCall.then(result => {
+      if (result.success) {
+        // 构建新评论对象
+        const newComment = {
+          id: result.data.commentId || result.data.replyId || Date.now().toString(),
+          userId: result.data.userId || '',
+          userAvatar: result.data.avatar || '/assets/temp/current-user.png',
+          username: result.data.username || '我',
+          timeAgo: '刚刚',
+          content: commentText,
+          isLiked: false,
+          likeCount: 0,
+          replies: []
+        }
 
-    // 触觉反馈
-    wx.vibrateShort({
-      type: 'light'
-    });
+        this.setData({
+          comments: [newComment, ...this.data.comments],
+          commentText: '',
+          replyingTo: '',
+          replyingToId: '',
+          showEmoji: false,
+          'post.commentCount': this.data.post.commentCount + 1,
+          isSubmitting: false
+        })
+
+        wx.showToast({ title: '评论成功', icon: 'success' })
+        wx.vibrateShort({ type: 'light' })
+      }
+    }).catch(error => {
+      logger.error('发送评论失败:', error)
+      this.setData({ isSubmitting: false })
+      wx.showToast({ title: '评论失败，请稍后重试', icon: 'none' })
+    })
   },
 
   // 切换emoji选择器
   toggleEmoji: function() {
-    this.setData({
-      showEmoji: !this.data.showEmoji
-    });
+    this.setData({ showEmoji: !this.data.showEmoji })
   },
 
   // 选择emoji
   selectEmoji: function(e) {
-    const emoji = e.currentTarget.dataset.emoji;
+    const emoji = e.currentTarget.dataset.emoji
     this.setData({
       commentText: this.data.commentText + emoji,
       showEmoji: false
-    });
+    })
   },
 
   // 预览图片
   previewImage: function(e) {
-    const urls = e.currentTarget.dataset.urls;
-    const current = e.currentTarget.dataset.current;
+    const urls = e.currentTarget.dataset.urls
+    const current = e.currentTarget.dataset.current
 
     wx.previewImage({
       current: current,
@@ -393,60 +428,28 @@ Page({
       showmenu: true,
       enableLongPress: true,
       success: function() {
-        // 预览成功后的触觉反馈
-        wx.vibrateShort({
-          type: 'light'
-        });
+        wx.vibrateShort({ type: 'light' })
       }
-    });
+    })
   },
 
   // 图片加载完成
-  onImageLoad: function() {
-    // 图片加载完成后的处理
-  },
+  onImageLoad: function() {},
 
   // 加载更多评论
   loadMoreComments: function() {
-    if (this.data.loadingComments || !this.data.hasMoreComments) return;
-
-    this.setData({ loadingComments: true });
-
-    // 模拟加载更多评论
-    setTimeout(() => {
-      const moreComments = [
-        {
-          id: Date.now().toString(),
-          userAvatar: '/assets/temp/avatar' + Math.floor(Math.random() * 5) + '.png',
-          username: '用户' + Math.floor(Math.random() * 100),
-          timeAgo: '3小时前',
-          content: '这是新加载的评论内容，感谢大家的分享！',
-          isLiked: false,
-          likeCount: 0,
-          replies: []
-        }
-      ];
-
-      this.setData({
-        comments: [...this.data.comments, ...moreComments],
-        loadingComments: false,
-        hasMoreComments: false // 模拟没有更多评论
-      });
-    }, 1000);
+    if (this.data.loadingComments || !this.data.hasMoreComments) return
+    this.loadComments(false)
   },
 
-  // 页面显示
-  onShow: function() {
-    // 页面显示时的处理
+  // 下拉刷新
+  onPullDownRefresh: function() {
+    this.loadPostDetail(this.data.postId)
+    this.loadComments(true)
+    wx.stopPullDownRefresh()
   },
 
-  // 页面隐藏
-  onHide: function() {
-    // 页面隐藏时的处理
-  },
-
-  // 页面卸载
-  onUnload: function() {
-    // 页面卸载时的清理
-  }
-});
+  onShow: function() {},
+  onHide: function() {},
+  onUnload: function() {}
+})

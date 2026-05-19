@@ -25,12 +25,6 @@ Page({
       console.warn('清除云服务缓存失败:', error);
     }
     
-    const enablePreviewTest = wx.getStorageSync('enablePreviewTest') === true;
-    if (enablePreviewTest) {
-      console.log('开始测试collectionId预览图加载功能...');
-      await this.testCollectionPreview();
-    }
-    
     await this.initPosts();
     this.calculateColumns();
   },
@@ -629,43 +623,6 @@ Page({
       });
       this.loadPostsFromCloud();
     }
-  },
-
-  // 测试collectionId预览图加载功能
-  testCollectionPreview: async function() {
-    console.log('=== 测试collectionId预览图加载功能 ===');
-    
-    const testCollectionIds = ['nianhuamenshen', 'nianhuawawa', 'zhuangyuanlang', 'sushi', 'qixi'];
-    
-    for (const collectionId of testCollectionIds) {
-      console.log(`\n测试 collectionId: ${collectionId}`);
-      
-      // 生成预览图路径
-      const previewPaths = collectionHelper.generatePreviewPaths(collectionId);
-      console.log('生成的预览图路径:', previewPaths);
-      
-      // 尝试获取预览图
-      let previewUrl = null;
-      
-      for (const path of previewPaths) {
-        try {
-          const formattedUrl = await this._formatImageUrl(path);
-          previewUrl = formattedUrl;
-          console.log(`成功获取预览图: ${collectionId} => ${previewUrl}`);
-          break;
-        } catch (pathError) {
-          console.warn(`路径无效，尝试下一个: ${path}`, pathError);
-          continue;
-        }
-      }
-      
-      if (!previewUrl) {
-        previewUrl = await this._formatImageUrl(cloudResources.images.collections.defaultPreview);
-        console.warn(`所有路径都无效，使用默认预览图: ${collectionId} => ${previewUrl}`);
-      }
-    }
-    
-    console.log('=== 测试完成 ===');
   },
 
   /**

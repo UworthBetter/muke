@@ -1,0 +1,43 @@
+<page-header title="我的收藏"></page-header>
+<view class="page-container">
+    <!-- 空状态 -->
+    <view class="empty-state">
+      <icon type="info" size="48" color="#ccc"></icon>
+      <text class="empty-text">暂无收藏内容</text>
+      <text class="empty-desc">快去发现喜欢的藏品吧</text>
+    </view>
+
+    <!-- 功能列表 -->
+    <view class="content-section">
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="picture" size="18" color="#666"></icon>
+          <text class="menu-text">全部收藏</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">查看所有收藏</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="star" size="18" color="#666"></icon>
+          <text class="menu-text">热门收藏</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">最受欢迎的藏品</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="bookmark" size="18" color="#666"></icon>
+          <text class="menu-text">收藏夹</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">管理收藏分类</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+    </view>
+</view>

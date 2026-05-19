@@ -1,4 +1,5 @@
 var sceneReadyBehavior = require('../common/share-behavior').default;
+var config = require('../../config/index');
 
 Component({
   behaviors: [sceneReadyBehavior],
@@ -10,7 +11,7 @@ Component({
     },
     envPath: {
       type: String,
-      value: 'https://mmbizwxaminiprogram-1258344707.cos.ap-guangzhou.myqcloud.com/xr-frame/demo/env-footprint/data.json'
+      value: config.models.envPath
     },
     position: { type: String, value: '0 0 0' },
     scale: { type: String, value: '2.7 2.7 2.7' },

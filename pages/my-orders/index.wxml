@@ -1,0 +1,43 @@
+<page-header title="我的订单"></page-header>
+<view class="page-container">
+    <!-- 空状态 -->
+    <view class="empty-state">
+      <icon type="info" size="48" color="#ccc"></icon>
+      <text class="empty-text">暂无订单记录</text>
+      <text class="empty-desc">您还没有任何订单</text>
+    </view>
+
+    <!-- 功能列表 -->
+    <view class="content-section">
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="cart" size="18" color="#666"></icon>
+          <text class="menu-text">全部订单</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">查看所有订单</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="info" size="18" color="#666"></icon>
+          <text class="menu-text">待付款</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">等待支付的订单</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="info" size="18" color="#666"></icon>
+          <text class="menu-text">已完成</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">已完成的订单</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+    </view>
+</view>

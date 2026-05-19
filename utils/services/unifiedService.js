@@ -6,7 +6,7 @@
 // 小程序环境兼容性处理
 let config = null
 try {
-  config = require('../config/project.config')
+  config = require('../../config/index.js')
 } catch (error) {
   // 如果配置文件加载失败，使用默认配置
   config = {
@@ -45,7 +45,7 @@ try {
   }
 }
 
-const logger = require('./logger').createPageLogger('UnifiedService')
+const logger = require('../logger').createPageLogger('UnifiedService')
 
 class UnifiedService {
   constructor() {
@@ -94,15 +94,18 @@ class UnifiedService {
   /**
    * 调用云函数（统一接口）
    */
-  async callFunction(functionName, action, data = {}) {
+  async callFunction(functionName, action, data = {}, service) {
     if (!this.initialized) {
       throw new Error('云服务未初始化')
     }
     
     try {
+      const payload = { action, data }
+      if (service) payload.service = service
+      
       const result = await wx.cloud.callFunction({
         name: functionName,
-        data: { action, data }
+        data: payload
       })
       
       return result.result
@@ -277,6 +280,92 @@ class UnifiedService {
       useTCB: this.useTCB,
       envId: config.cloud.tcb.envId
     }
+  }
+
+  // ── 社区/帖子相关 ──────────────────────────────────────────────────
+
+  /**
+   * 获取帖子详情
+   */
+  async getPostById(postId) {
+    return await this.callFunction(
+      config.api.community.getComments, // 复用 unified-api
+      'getPostById',
+      { postId },
+      'community'
+    )
+  }
+
+  /**
+   * 获取帖子评论列表
+   */
+  async getComments(postId, params = {}) {
+    return await this.callFunction(
+      config.api.community.getComments,
+      'getComments',
+      { modelId: postId, ...params },
+      'community'
+    )
+  }
+
+  /**
+   * 添加评论
+   */
+  async addComment(postId, content) {
+    return await this.callFunction(
+      config.api.community.addComment,
+      'addComment',
+      { modelId: postId, content },
+      'community'
+    )
+  }
+
+  /**
+   * 添加回复
+   */
+  async addReply(commentId, content) {
+    return await this.callFunction(
+      config.api.community.addReply,
+      'addReply',
+      { commentId, content },
+      'community'
+    )
+  }
+
+  /**
+   * 切换帖子点赞
+   */
+  async togglePostLike(postId) {
+    return await this.callFunction(
+      config.api.community.toggleLike,
+      'togglePostLike',
+      { postId },
+      'community'
+    )
+  }
+
+  /**
+   * 切换关注状态
+   */
+  async toggleFollow(targetUserId) {
+    return await this.callFunction(
+      config.api.community.toggleLike,
+      'toggleFollow',
+      { targetUserId },
+      'community'
+    )
+  }
+
+  /**
+   * 举报内容
+   */
+  async reportContent(targetId, targetType, reason) {
+    return await this.callFunction(
+      config.api.community.toggleLike,
+      'reportContent',
+      { targetId, targetType, reason },
+      'community'
+    )
   }
 
   /**

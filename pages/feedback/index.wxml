@@ -1,0 +1,36 @@
+<page-header title="意见反馈"></page-header>
+<view class="page-container">
+    <!-- 功能列表 -->
+    <view class="content-section">
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="feedback" size="18" color="#666"></icon>
+          <text class="menu-text">功能建议</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">告诉我们您想要的功能</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="feedback" size="18" color="#666"></icon>
+          <text class="menu-text">问题反馈</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">报告遇到的问题</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
+        <view class="menu-left">
+          <icon type="feedback" size="18" color="#666"></icon>
+          <text class="menu-text">投诉建议</text>
+        </view>
+        <view class="menu-right">
+          <text class="menu-desc">不满意的地方</text>
+          <icon type="right" size="14" color="#999"></icon>
+        </view>
+      </view>
+    </view>
+</view>

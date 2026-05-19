@@ -115,13 +115,20 @@ class CloudService {
 
     if (Array.isArray(cloudPaths)) {
       const map = {}
-      result.fileList.forEach(f => { if (f.tempFileURL) map[f.fileID] = f.tempFileURL })
+      result.fileList.forEach(f => {
+        if (f.tempFileURL) {
+          map[f.fileID] = f.tempFileURL
+        } else {
+          console.warn('获取临时URL失败，文件可能不存在:', f.fileID, f.errCode, f.errMsg)
+        }
+      })
       return map
     }
 
     const file = result.fileList[0]
     if (file && file.tempFileURL) return file.tempFileURL
-    throw new Error('获取临时URL失败')
+    console.error('获取临时URL失败详情:', file)
+    throw new Error(`获取临时URL失败: ${file ? file.errMsg || '文件可能不存在' : '无返回结果'}`)
   }
 
   getDatabase() {

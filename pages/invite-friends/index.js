@@ -1,14 +1,17 @@
 const logger = require('../../utils/logger').createPageLogger('InviteFriendsPage');
+const QRCode = require('../../utils/qrcode');
 
 Page({
   data: {
     inviteLink: '',
+    inviteCode: '',
     qrcodeUrl: ''
   },
 
   onLoad(options) {
+    this._generateInviteCode();
     this._generateInviteLink();
-    // 不再自动生成二维码，使用自定义图片
+    this._drawQRCode();
   },
 
   /**
@@ -38,126 +41,80 @@ Page({
   },
 
   onReady() {
-    // 不再需要绘制二维码
+    // QR code will be drawn when canvas is ready
+  },
+
+  /**
+   * 生成邀请码
+   */
+  _generateInviteCode() {
+    // 生成6位随机邀请码
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let inviteCode = '';
+    for (let i = 0; i < 6; i++) {
+      inviteCode += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    
+    this.setData({ inviteCode });
+    logger.debug('Generated invite code:', inviteCode);
   },
 
   /**
    * 生成邀请链接
    */
   _generateInviteLink() {
-    const userId = wx.getStorageSync('userId') || wx.getStorageSync('visitorId') || `visitor_${Date.now()}`;
-    const inviteLink = `/pages/index/index?inviteCode=${encodeURIComponent(userId)}`;
+    const inviteCode = this.data.inviteCode;
+    // 邀请链接格式：小程序页面路径 + 邀请码参数
+    const inviteLink = `/pages/index/index?inviteCode=${inviteCode}`;
     
-    this.setData({
-      inviteLink: inviteLink
-    });
-    
+    this.setData({ inviteLink });
     logger.debug('Generated invite link:', inviteLink);
   },
 
   /**
-   * 生成二维码
-   */
-  _generateQRCode() {
-    // 这里可以使用第三方二维码生成库
-    // 暂时使用模拟数据
-    this.setData({
-      qrcodeUrl: this.data.inviteLink
-    });
-  },
-
-  /**
-   * 绘制二维码到Canvas - 改进版
+   * 绘制二维码到Canvas
    */
   _drawQRCode() {
-    const ctx = wx.createCanvasContext('qrcodeCanvas');
-    const canvasSize = 200;
-    const qrCodeSize = 160;
-    const padding = (canvasSize - qrCodeSize) / 2;
-
-    // 清空画布
-    ctx.clearRect(0, 0, canvasSize, canvasSize);
+    const that = this;
     
-    // 绘制白色背景
-    ctx.setFillStyle('#ffffff');
-    ctx.fillRect(0, 0, canvasSize, canvasSize);
-    
-    // 绘制二维码边框
-    ctx.setStrokeStyle('#e0e0e0');
-    ctx.setLineWidth(1);
-    ctx.strokeRect(padding - 1, padding - 1, qrCodeSize + 2, qrCodeSize + 2);
-    
-    // 生成简单的二维码图案（模拟真实二维码结构）
-    ctx.setFillStyle('#000000');
-    
-    // 二维码定位标记（三个角）
-    this._drawQRCornerMarker(ctx, padding, padding, 20);
-    this._drawQRCornerMarker(ctx, padding + qrCodeSize - 20, padding, 20);
-    this._drawQRCornerMarker(ctx, padding, padding + qrCodeSize - 20, 20);
-    
-    // 绘制数据区域（模拟）
-    const dataPoints = this._generateQRDataPattern(qrCodeSize);
-    dataPoints.forEach(point => {
-      const x = padding + point.x * (qrCodeSize / 21);
-      const y = padding + point.y * (qrCodeSize / 21);
-      const size = qrCodeSize / 21;
-      ctx.fillRect(x, y, size, size);
-    });
-    
-    ctx.draw();
-    
-    logger.debug('Improved QR code drawn on canvas');
-  },
-
-  /**
-   * 绘制二维码角标记
-   */
-  _drawQRCornerMarker(ctx, x, y, size) {
-    // 外框
-    ctx.setFillStyle('#000000');
-    ctx.fillRect(x, y, size, size);
-    
-    // 内框
-    ctx.setFillStyle('#ffffff');
-    ctx.fillRect(x + 4, y + 4, size - 8, size - 8);
-    
-    // 中心点
-    ctx.setFillStyle('#000000');
-    ctx.fillRect(x + 6, y + 6, size - 12, size - 12);
-  },
-
-  /**
-   * 生成二维码数据点图案
-   */
-  _generateQRDataPattern(size) {
-    const points = [];
-    const gridSize = 21; // 简化版二维码网格大小
-    
-    // 生成随机数据点（模拟真实二维码）
-    for (let i = 0; i < gridSize; i++) {
-      for (let j = 0; j < gridSize; j++) {
-        // 跳过定位标记区域
-        if ((i < 7 && j < 7) || 
-            (i < 7 && j >= gridSize - 7) || 
-            (i >= gridSize - 7 && j < 7)) {
-          continue;
-        }
-        
-        // 随机生成数据点（模拟二维码数据）
-        if (Math.random() > 0.6) {
-          points.push({ x: i, y: j });
-        }
-      }
-    }
-    
-    return points;
+    // 等待 canvas 组件准备好
+    setTimeout(() => {
+      const query = wx.createSelectorQuery();
+      query.select('#qrcodeCanvas')
+        .fields({ node: true, size: true })
+        .exec((res) => {
+          if (res[0]) {
+            const canvas = res[0].node;
+            const ctx = canvas.getContext('2d');
+            
+            // 设置 canvas 尺寸
+            const dpr = wx.getSystemInfoSync().pixelRatio;
+            canvas.width = 200 * dpr;
+            canvas.height = 200 * dpr;
+            ctx.scale(dpr, dpr);
+            
+            // 生成二维码内容：小程序页面路径 + 邀请码
+            const qrContent = that.data.inviteLink;
+            
+            // 使用 QRCode 库生成真实二维码
+            QRCode.drawOnCanvas(ctx, 200, 200, qrContent, {
+              margin: 2,
+              color: {
+                dark: '#000000',
+                light: '#ffffff'
+              }
+            });
+            
+            logger.debug('Real QR code drawn on canvas');
+          }
+        });
+    }, 300);
   },
 
   /**
    * 复制链接
    */
   copyLink() {
-    const that = this;
     wx.setClipboardData({
       data: this.data.inviteLink,
       success: function() {
@@ -178,13 +135,51 @@ Page({
   },
 
   /**
+   * 保存二维码到相册
+   */
+  saveQRCode() {
+    const query = wx.createSelectorQuery();
+    query.select('#qrcodeCanvas')
+      .fields({ node: true, size: true })
+      .exec((res) => {
+        if (res[0]) {
+          const canvas = res[0].node;
+          
+          wx.canvasToTempFilePath({
+            canvas: canvas,
+            success: function(res) {
+              wx.saveImageToPhotosAlbum({
+                filePath: res.tempFilePath,
+                success: function() {
+                  wx.showToast({
+                    title: '二维码已保存',
+                    icon: 'success'
+                  });
+                },
+                fail: function(err) {
+                  logger.error('Failed to save image:', err);
+                  wx.showToast({
+                    title: '保存失败',
+                    icon: 'error'
+                  });
+                }
+              });
+            },
+            fail: function(err) {
+              logger.error('Failed to export canvas:', err);
+            }
+          });
+        }
+      });
+  },
+
+  /**
    * 分享给微信好友
    */
   shareToWechat() {
     if (wx.shareAppMessage) {
       wx.shareAppMessage({
         title: '邀请您加入数字艺术藏品世界',
-        desc: '发现独特的数字艺术品，与好友一起探索艺术之旅',
         path: this.data.inviteLink,
         imageUrl: '/assets/share-poster.jpg',
         success: function(res) {
@@ -218,6 +213,7 @@ Page({
     if (wx.shareTimeline) {
       wx.shareTimeline({
         title: '数字艺术藏品 - 邀请好友',
+        query: `inviteCode=${this.data.inviteCode}`,
         imageUrl: '/assets/share-poster.jpg',
         success: function(res) {
           logger.debug('Share to timeline success', res);
@@ -249,7 +245,6 @@ Page({
   onShareAppMessage() {
     return {
       title: '邀请您加入数字艺术藏品世界',
-      desc: '发现独特的数字艺术品，与好友一起探索艺术之旅',
       path: this.data.inviteLink,
       imageUrl: '/assets/share-poster.jpg'
     };
@@ -261,6 +256,7 @@ Page({
   onShareTimeline() {
     return {
       title: '数字艺术藏品 - 邀请好友',
+      query: `inviteCode=${this.data.inviteCode}`,
       imageUrl: '/assets/share-poster.jpg'
     };
   }

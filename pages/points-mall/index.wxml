@@ -1,0 +1,84 @@
+<!-- 积分商城页面 -->
+<scroll-view class="mall-scroll" scroll-y="true">
+  <view class="mall-container">
+    <!-- 页面头部 -->
+    <view class="header">
+      <view class="header-left">
+        <view class="back-btn" bindtap="goBack">
+          <icon type="back" size="20" color="#333"></icon>
+          <text class="back-text">返回</text>
+        </view>
+      </view>
+      <view class="header-center">
+        <text class="title">积分商城</text>
+        <text class="subtitle">用积分兑换精美礼品</text>
+      </view>
+      <view class="header-right">
+        <text class="points-balance">{{pointsBalance}} 积分</text>
+      </view>
+    </view>
+
+    <!-- 积分余额卡片 -->
+    <view class="balance-card">
+      <view class="balance-info">
+        <text class="balance-label">当前积分</text>
+        <text class="balance-value">{{pointsBalance}}</text>
+      </view>
+      <view class="balance-actions">
+        <button class="btn-recharge" bindtap="goToRecharge">充值</button>
+        <button class="btn-history" bindtap="goToPointsHistory">明细</button>
+      </view>
+    </view>
+
+    <!-- 商品分类 -->
+    <view class="category-section">
+      <text class="section-title">商品分类</text>
+      <scroll-view class="category-scroll" scroll-x="true">
+        <view class="category-list">
+          <view class="category-item {{currentCategory === 'all' ? 'active' : ''}}" bindtap="switchCategory" data-category="all">
+            <text class="category-icon">🎁</text>
+            <text class="category-name">全部</text>
+          </view>
+          <view class="category-item {{currentCategory === 'virtual' ? 'active' : ''}}" bindtap="switchCategory" data-category="virtual">
+            <text class="category-icon">🎫</text>
+            <text class="category-name">虚拟商品</text>
+          </view>
+          <view class="category-item {{currentCategory === 'physical' ? 'active' : ''}}" bindtap="switchCategory" data-category="physical">
+            <text class="category-icon">📦</text>
+            <text class="category-name">实物商品</text>
+          </view>
+          <view class="category-item {{currentCategory === 'coupon' ? 'active' : ''}}" bindtap="switchCategory" data-category="coupon">
+            <text class="category-icon">🏷️</text>
+            <text class="category-name">优惠券</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 商品列表 -->
+    <view class="goods-section">
+      <text class="section-title">热门商品</text>
+      <view class="goods-list">
+        <view class="goods-item" wx:for="{{goodsList}}" wx:key="id" bindtap="goToGoodsDetail" data-id="{{item.id}}">
+          <image class="goods-image" src="{{item.image}}" mode="aspectFit"></image>
+          <view class="goods-info">
+            <text class="goods-name">{{item.name}}</text>
+            <text class="goods-desc">{{item.description}}</text>
+            <view class="goods-bottom">
+              <text class="goods-points">{{item.points}} 积分</text>
+              <button class="btn-exchange" bindtap="exchangeGoods" data-id="{{item.id}}" disabled="{{item.points > pointsBalance}}">兑换</button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{goodsList.length === 0}}">
+      <text class="empty-icon">🏪</text>
+      <text class="empty-text">暂无商品</text>
+      <text class="empty-desc">更多商品即将上架，敬请期待</text>
+    </view>
+
+  </view>
+</scroll-view>

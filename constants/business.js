@@ -78,6 +78,22 @@ export const MODEL_FILE_STATUS = {
   FAILED: 'failed',
   ARCHIVED: 'archived'
 }
+// 订单状态
+export const ORDER_STATUS = {
+  PENDING_PAYMENT: 'pending_payment',  // 待支付
+  PAID: 'paid',                        // 已支付
+  COMPLETED: 'completed',              // 已完成
+  CANCELLED: 'cancelled'               // 已取消
+}
+
+// 订单状态映射
+export const ORDER_STATUS_MAP = {
+  pending_payment: '待支付',
+  paid: '已支付',
+  completed: '已完成',
+  cancelled: '已取消'
+}
+
 
 // 排序选项
 export const SORT_OPTIONS = {

@@ -18,7 +18,7 @@ class LoginService {
       
       // 调用云函数进行微信授权登录
       const loginResult = await wx.cloud.callFunction({
-        name: 'user',
+        name: 'user-auth',
         data: {
           action: 'wechatAuthLogin',
           data: {
@@ -68,7 +68,7 @@ class LoginService {
 
       // 调用云函数验证登录状态
       const result = await wx.cloud.callFunction({
-        name: 'user',
+        name: 'user-auth',
         data: {
           action: 'getUserInfo'
         }
@@ -111,7 +111,7 @@ class LoginService {
     
     try {
       const result = await wx.cloud.callFunction({
-        name: 'user',
+        name: 'user-auth',
         data: {
           action: 'getUserInfo'
         }
@@ -156,7 +156,7 @@ class LoginService {
   async updateUserInfo(userData) {
     try {
       const result = await wx.cloud.callFunction({
-        name: 'user',
+        name: 'user-auth',
         data: {
           action: 'updateUserInfo',
           data: userData

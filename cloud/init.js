@@ -25,16 +25,17 @@ async function initCollections() {
     console.log('创建藏品集合...')
     
     // 初始藏品数据
+    const cloudBasePath = 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991'
     const initialCollections = [
       {
         id: 'model-1',
         type: '3d',
         title: '基础3D模型',
         creator: '技术团队',
-        image: 'cloud://your-env-id.7963-your-env-id-1300000000/assets/collections/1.jpg',
+        image: `${cloudBasePath}/assets/collections/1.jpg`,
         priceLabel: '特色功能',
         priceValue: '免费体验',
-        modelPath: 'cloud://your-env-id.7963-your-env-id-1300000000/assets/models/model.glb',
+        modelPath: `${cloudBasePath}/assets/models/model.glb`,
         description: '这是一个基础的3D模型示例，展示了标准的模型渲染效果',
         author: '技术团队',
         tags: ['基础', '标准'],
@@ -51,7 +52,7 @@ async function initCollections() {
         type: 'image',
         title: '抽象之舞',
         creator: '艺术家B',
-        image: 'cloud://your-env-id.7963-your-env-id-1300000000/assets/collections/2.jpg',
+        image: `${cloudBasePath}/assets/collections/2.jpg`,
         priceLabel: '当前价',
         priceValue: '¥ 1,888',
         description: '抽象艺术与现代数字技术的完美结合',
@@ -103,6 +104,18 @@ async function initUserActions() {
   }
 }
 
+/**
+ * 创建订单集合
+ */
+async function initOrders() {
+  try {
+    await db.collection('orders').get()
+    console.log('订单集合已存在')
+  } catch (error) {
+    console.log('创建订单集合...')
+  }
+}
+
 // 执行初始化
 async function main() {
   console.log('开始初始化云数据库...')
@@ -110,6 +123,7 @@ async function main() {
   await initCollections()
   await initUserFavorites()
   await initUserActions()
+  await initOrders()
   
   console.log('云数据库初始化完成')
 }
@@ -118,5 +132,6 @@ module.exports = {
   main,
   initCollections,
   initUserFavorites,
-  initUserActions
+  initUserActions,
+  initOrders
 }

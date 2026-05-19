@@ -3,8 +3,13 @@
  * 存储已上传到CloudBase静态托管的资源URL
  */
 
-// 云端静态资源基础URL
-const CLOUD_BASE_URL = 'https://cloud1-6g9yfnola1764237-1381446991.tcloudbaseapp.com'
+const config = require('./index')
+
+// 云端静态资源基础URL - 使用统一配置
+const CLOUD_BASE_URL = `https://${config.cloud.storage.domain}`
+
+// 云存储路径前缀 - 从配置派生
+const CLOUD_STORAGE_PREFIX = `cloud://${config.cloud.tcb.envId}.${config.cloud.storage.envId}-${config.cloud.tcb.envId}`
 
 // 图片资源路径
 const images = {
@@ -18,8 +23,8 @@ const images = {
     sushiPreview: `${CLOUD_BASE_URL}/assets/collections/sushi-preview.jpg`,
     zhuangyuanlangPreview: `${CLOUD_BASE_URL}/assets/collections/zhuangyuanlang-preview.jpg`,
     // 年画系列预览图
-    nianhuamenshenPreview: `cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/community_preview/nianhuamenshen.jpg`,
-    nianhuawawaPreview: `cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/community_preview/nianhuawawa.jpg`,
+    nianhuamenshenPreview: `${CLOUD_STORAGE_PREFIX}/assets/community_preview/nianhuamenshen.jpg`,
+    nianhuawawaPreview: `${CLOUD_STORAGE_PREFIX}/assets/community_preview/nianhuawawa.jpg`,
     // 使用实际存在的图片作为替代
     sample1: `${CLOUD_BASE_URL}/assets/collections/default-preview.jpg`,
     mechaDragon: `${CLOUD_BASE_URL}/assets/collections/default-preview.jpg`
@@ -46,11 +51,15 @@ const icons = {
   synthesis: `${CLOUD_BASE_URL}/assets/icons/synthesis.png`
 }
 
-// 3D模型资源路径
+// 3D模型资源路径（静态托管 assets/models/）
 const models = {
-  // 主要模型
-  zhuangyuanlang: `${CLOUD_BASE_URL}/models/%E7%8A%B6%E5%85%83%E9%83%8E.glb`,
-  defaultModel: `${CLOUD_BASE_URL}/models/model.glb`
+  zhuangyuanlang: `${CLOUD_BASE_URL}/assets/models/%E7%8A%B6%E5%85%83%E9%83%8E.glb`,
+  defaultModel: `${CLOUD_BASE_URL}/assets/models/model.glb`,
+  muguiying: `${CLOUD_BASE_URL}/assets/models/%E7%A9%86%E6%A1%82%E8%8B%B1.glb`,
+  nianhuamenshen: `${CLOUD_BASE_URL}/assets/models/%E5%B9%B4%E7%94%BB%E9%97%A8%E7%A5%9E.glb`,
+  nianhuawawa: `${CLOUD_BASE_URL}/assets/models/%E5%B9%B4%E7%94%BB%E5%A8%83%E5%A8%83.glb`,
+  sushi: `${CLOUD_BASE_URL}/assets/models/%E8%8B%8F%E8%BD%BC.glb`,
+  wusong: `${CLOUD_BASE_URL}/assets/models/%E6%AD%A6%E6%9D%BE.glb`
 }
 
 /**
@@ -143,19 +152,19 @@ function getCollectionPreviewUrl(collectionId) {
  * @returns {string} 云存储预览图路径
  */
 function getCloudCollectionPreviewUrl(collectionId) {
-  // 环境ID和存储桶信息
-  const envId = 'cloud1-6g9yfnola1764237';
-  const bucketId = '636c-cloud1-6g9yfnola1764237-1381446991';
+  // 使用统一配置中的环境ID
+  const envId = config.cloud.tcb.envId
+  const bucketId = config.cloud.storage.envId
   
   // 基础云存储路径
-  const cloudBasePath = `cloud://${envId}.${bucketId}/assets/collections`;
+  const cloudBasePath = `cloud://${envId}.${bucketId}-${envId}/assets/collections`
   
   // 根据collectionId构建云存储路径
-  const fileName = `${collectionId}-preview.jpg`;
-  const cloudPath = `${cloudBasePath}/${fileName}`;
+  const fileName = `${collectionId}-preview.jpg`
+  const cloudPath = `${cloudBasePath}/${fileName}`
   
-  console.log(`构建的云存储路径: ${cloudPath}`);
-  return cloudPath;
+  console.log(`构建的云存储路径: ${cloudPath}`)
+  return cloudPath
 }
 
 /**
@@ -166,14 +175,20 @@ function getCloudCollectionPreviewUrl(collectionId) {
 function getModelUrl(modelId) {
   const modelMap = {
     'zhuangyuanlang': models.zhuangyuanlang,
+    'muguiying': models.muguiying,
+    'nianhuamenshen': models.nianhuamenshen,
+    'nianhuawawa': models.nianhuawawa,
+    'sushi': models.sushi,
+    'wusong': models.wusong,
     'default': models.defaultModel
   }
-  
+
   return modelMap[modelId] || models.defaultModel
 }
 
 module.exports = {
   CLOUD_BASE_URL,
+  CLOUD_STORAGE_PREFIX,
   images,
   icons,
   models,

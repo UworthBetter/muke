@@ -79,16 +79,37 @@ App({
   async _preloadCriticalData() {
     try {
       logger.info('开始预加载关键数据...')
-      
+
       // 预加载藏品数据
       const collectionAPI = require('./src/services/api/collection.js')
       const result = await collectionAPI.getPaginatedCollections(1, 10)
-      
+
+      // 预加载前几个3D模型文件到本地缓存
+      if (result && result.list) {
+        const modelCache = require('./utils/modelCache')
+        const config = require('./config/index.js')
+        let preloadCount = 0
+
+        for (const item of result.list) {
+          if (!item.modelPath || preloadCount >= 3) break
+          let url = ''
+          if (item.modelPath.startsWith('cloud://')) {
+            url = config.resolveCloudModelUrl(item.modelPath)
+          } else if (/^https?:\/\//i.test(item.modelPath)) {
+            url = item.modelPath
+          }
+          if (url) {
+            modelCache.preloadModel(url)
+            preloadCount++
+          }
+        }
+        logger.info(`已预加载 ${preloadCount} 个模型文件`)
+      }
+
       logger.info('关键数据预加载完成')
-      
+
     } catch (error) {
       logger.error('关键数据预加载失败', error)
-      // 不影响主流程，静默失败
     }
   },
   

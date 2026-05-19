@@ -2,6 +2,8 @@ const logger = require('../../utils/logger').createPageLogger('HomePage');
 const navigation = require('../../utils/navigation.js');
 const collectionAPI = require('../../src/services/api/collection.js'); // 使用藏品API服务
 const cloudResources = require('../../config/cloudResources'); // 引入云端资源配置
+const cloudDataManager = require('../../utils/cloudDataManager'); // 引入云端数据管理器
+const config = require('../../config/index'); // 引入统一配置
 
 Page({
   data: {
@@ -236,7 +238,7 @@ Page({
       // 优先使用云端数据获取3D模型类型的藏品
       const result = await collectionAPI.getPaginatedCollections(
         1,
-        6,
+        12,
         { type: '3d' }
       );
 
@@ -421,8 +423,8 @@ Page({
 
       const [, envIdBucket, filePath] = match;
 
-      // 云存储默认域名格式：envId.636c-envId-appId.tcloudbaseapp.com
-      const cloudDomain = '636c-cloud1-6g9yfnola1764237-1381446991.tcb.qcloud.la';
+      // 使用云端资源配置中的基础URL
+      const cloudDomain = cloudResources.CLOUD_BASE_URL.replace('https://', '');
 
       // 构建云存储访问URL
       const staticUrl = `https://${cloudDomain}/${filePath}`;
@@ -460,10 +462,10 @@ Page({
       }
       
       // 记录用户浏览行为（本地模式）
-      await dataManager.recordView(collectionId, 'homepage');
+      await cloudDataManager.recordView(collectionId, 'homepage');
       
       // 使用统一的导航工具跳转到藏品详情页面
-      navigation.navigateTo(`/pages/collection-detail/index?id=${collectionId}`, {
+      navigation.navigateTo(`/packages/models/model-generic-display/index?id=${collectionId}`, {
         loadingText: '加载藏品详情...',
         showSuccess: true,
         successText: '跳转成功'

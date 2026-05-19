@@ -19,15 +19,15 @@
     <!-- 用户信息卡片 -->
     <view class="user-card">
       <view class="user-info">
-        <image class="user-avatar" src="/assets/avatar.png" mode="aspectFit"></image>
+        <image class="user-avatar" src="{{userInfo.avatar}}" mode="aspectFit"></image>
         <view class="user-details">
-          <text class="user-name">艺术收藏家</text>
-          <text class="user-level">VIP会员</text>
+          <text class="user-name">{{userInfo.name}}</text>
+          <text class="user-level">{{userInfo.level}}</text>
         </view>
       </view>
       <view class="points-info">
         <text class="points-label">当前积分</text>
-        <text class="points-value">1,280</text>
+        <text class="points-value">{{userInfo.points}}</text>
       </view>
     </view>
 
@@ -104,7 +104,6 @@
         </swiper-item>
       </swiper>
     </view>
-
 
   </view>
 </scroll-view>

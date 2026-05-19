@@ -4,13 +4,21 @@
     "pages/art-gallery/index",
     "pages/community/index",
     "pages/profile/index",
-    "pages/collection-detail/index",
     "pages/cart/index",
     "pages/favorites/index",
     "pages/post-detail/index",
     "pages/invite-friends/index",
     "pages/activity-center/index",
-    "pages/publish/index"
+    "pages/publish/index",
+    "pages/my-collections/index",
+    "pages/my-orders/index",
+    "pages/my-nfts/index",
+    "pages/settings/index",
+    "pages/help-center/index",
+    "pages/feedback/index",
+    "pages/about/index",
+    "pages/points-mall/index",
+    "pages/task-center/index"
   ],
   "subpackages": [
     {
@@ -36,19 +44,27 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "首页"
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-active.png"
       },
       {
         "pagePath": "pages/art-gallery/index",
-        "text": "藏品"
+        "text": "藏品",
+        "iconPath": "assets/tab/gallery.png",
+        "selectedIconPath": "assets/tab/gallery-active.png"
       },
       {
         "pagePath": "pages/community/index",
-        "text": "社区"
+        "text": "社区",
+        "iconPath": "assets/tab/community.png",
+        "selectedIconPath": "assets/tab/community-active.png"
       },
       {
         "pagePath": "pages/profile/index",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "assets/tab/profile.png",
+        "selectedIconPath": "assets/tab/profile-active.png"
       }
     ]
   },

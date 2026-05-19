@@ -166,7 +166,7 @@ Page({
     this._recordUserAction('view_favorite_detail', { collectionId: id })
     
     wx.navigateTo({
-      url: `/pages/collection-detail/index?id=${id}`,
+      url: `/packages/models/model-generic-display/index?id=${id}`,
       fail: (error) => {
         logger.error('跳转藏品详情失败', error)
         wx.showToast({
@@ -238,7 +238,7 @@ Page({
       
       return {
         title: `看看这个藏品：${item.title}`,
-        path: `/pages/collection-detail/index?id=${item._id}`,
+        path: `/packages/models/model-generic-display/index?id=${item._id}`,
         imageUrl: item.imageUrl
       }
     }
