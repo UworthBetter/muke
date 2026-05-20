@@ -106,7 +106,17 @@ Page({
       isCertified: true,
       tags: [],
       creationTime: '',
-      fileSize: ''
+      fileSize: '',
+      rarity: '',
+      rarityColor: '',
+      category: '',
+      story: '',
+      craftsmanship: '',
+      culturalBackground: '',
+      certificateId: '',
+      priceValue: '',
+      priceLabel: '',
+      image: ''
     },
     
     // 收藏状态
@@ -373,6 +383,7 @@ Page({
         this.setData({
           pageTitle: collection.name || collection.title || this.data.pageTitle,
           'collectionInfo.creator': collection.creator || this.data.collectionInfo.creator,
+          'collectionInfo.creatorBio': collection.creatorBio || this.data.collectionInfo.creatorBio,
           'collectionInfo.currentPrice': collection.price ? collection.price.toString() : this.data.collectionInfo.currentPrice,
           'collectionInfo.description': collection.description || this.data.collectionInfo.description,
           'collectionInfo.detailedDescription': collection.detailedDescription || collection.description || this.data.collectionInfo.detailedDescription,
@@ -385,7 +396,17 @@ Page({
           'collectionInfo.likes': collection.likes ? collection.likes.toString() : this.data.collectionInfo.likes,
           'collectionInfo.tags': collection.tags || this.data.collectionInfo.tags,
           'collectionInfo.creationTime': collection.creationTime || collection.createTime || this.data.collectionInfo.creationTime,
-          'collectionInfo.fileSize': collection.fileSize || this.data.collectionInfo.fileSize
+          'collectionInfo.fileSize': collection.fileSize || this.data.collectionInfo.fileSize,
+          'collectionInfo.rarity': collection.rarity || this.data.collectionInfo.rarity,
+          'collectionInfo.rarityColor': collection.rarityColor || this.data.collectionInfo.rarityColor,
+          'collectionInfo.category': collection.category || this.data.collectionInfo.category,
+          'collectionInfo.story': collection.story || this.data.collectionInfo.story,
+          'collectionInfo.craftsmanship': collection.craftsmanship || this.data.collectionInfo.craftsmanship,
+          'collectionInfo.culturalBackground': collection.culturalBackground || this.data.collectionInfo.culturalBackground,
+          'collectionInfo.certificateId': collection.certificateId || this.data.collectionInfo.certificateId,
+          'collectionInfo.priceValue': collection.priceValue || this.data.collectionInfo.priceValue,
+          'collectionInfo.priceLabel': collection.priceLabel || this.data.collectionInfo.priceLabel,
+          'collectionInfo.image': collection.image || this.data.collectionInfo.image
         });
         
         logger.debug('藏品数据从云端加载成功', collection);
@@ -1080,9 +1101,9 @@ Page({
   
   // 加载评论列表
   async _loadComments(reset = false) {
-    if (!this.modelInfo || !this.modelInfo.id) return;
+    if (!this.data.modelInfo || !this.data.modelInfo.id) return;
     
-    const modelId = this.modelInfo.id;
+    const modelId = this.data.modelInfo.id;
     
     try {
       this.setData({ loading: true });
@@ -1192,26 +1213,25 @@ Page({
   // 处理评论数据
   async _processComments(comments) {
     const processedComments = [];
-    
+
     for (let comment of comments) {
-      // 获取回复
       const replies = await this._getReplies(comment._id);
-      
-      // 计算时间差
       const timeAgo = this._getTimeAgo(comment.createTime);
-      
+
       processedComments.push({
         ...comment,
+        avatar: comment.avatar || comment.userAvatar || '/assets/avatars/default-avatar.jpg',
+        username: comment.username || comment.userName || '匿名用户',
         timeAgo: timeAgo,
         replies: replies,
         replyCount: replies.length,
         showReplyInput: false,
         replyContent: '',
         canSubmitReply: false,
-        isLiked: false // 这里应该查询用户是否点赞
+        isLiked: false
       });
     }
-    
+
     return processedComments;
   },
   
@@ -1230,6 +1250,8 @@ Page({
       // 处理回复数据
       return result.data.map(reply => ({
         ...reply,
+        avatar: reply.avatar || reply.userAvatar || '/assets/avatars/default-avatar.jpg',
+        username: reply.username || reply.userName || '匿名用户',
         timeAgo: this._getTimeAgo(reply.createTime),
         isLiked: false
       }));
@@ -1250,16 +1272,32 @@ Page({
 
   // 计算时间差
   _getTimeAgo(timestamp) {
+    if (!timestamp) return '刚刚';
+
     const now = Date.now();
-    const time = timestamp instanceof Date ? timestamp.getTime() : 
-                 (timestamp.$date ? timestamp.$date : timestamp);
+    let time;
+
+    if (timestamp instanceof Date) {
+      time = timestamp.getTime();
+    } else if (timestamp && typeof timestamp === 'object' && timestamp.$date) {
+      time = timestamp.$date;
+    } else if (typeof timestamp === 'number') {
+      time = timestamp;
+    } else if (typeof timestamp === 'string') {
+      time = new Date(timestamp).getTime();
+    } else {
+      return '刚刚';
+    }
+
     const diff = now - time;
-    
+
+    if (diff < 0 || isNaN(diff)) return '刚刚';
+
     const minutes = Math.floor(diff / 60000);
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
     const months = Math.floor(diff / 2592000000);
-    
+
     if (minutes < 1) return '刚刚';
     if (minutes < 60) return `${minutes}分钟前`;
     if (hours < 24) return `${hours}小时前`;
@@ -1323,8 +1361,9 @@ Page({
       });
       
       const commentData = {
-        modelId: this.modelInfo.id,
-        content: this.data.commentContent.trim()
+        modelId: this.data.modelInfo.id,
+        content: this.data.commentContent.trim(),
+        createTime: new Date()
       };
       
       // 调用云函数提交评论（云函数会自动获取用户信息）
@@ -1422,7 +1461,7 @@ Page({
     try {
       const replyData = {
         commentId: commentId,
-        modelId: this.modelInfo.id,
+        modelId: this.data.modelInfo.id,
         userId: this.data.currentUserId,
         username: this.data.userInfo.nickname,
         avatar: this.data.userInfo.avatar,

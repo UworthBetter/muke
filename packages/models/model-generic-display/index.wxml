@@ -87,8 +87,14 @@
               <icon type="success" size="12" color="#FFF"></icon>
               <text>官方认证</text>
             </view>
-            <view class="edition-badge">
-              <text>限量 {{collectionInfo.edition}}/{{collectionInfo.totalEdition}}</text>
+            <view class="rarity-badge" wx:if="{{collectionInfo.rarity}}" style="background: {{collectionInfo.rarityColor || '#b85c38'}};">
+              <text>{{collectionInfo.rarity}}</text>
+            </view>
+            <view class="edition-badge" wx:if="{{collectionInfo.edition}}">
+              <text>{{collectionInfo.edition}}</text>
+            </view>
+            <view class="category-badge" wx:if="{{collectionInfo.category}}">
+              <text>{{collectionInfo.category}}</text>
             </view>
           </view>
         </view>
@@ -166,22 +172,53 @@
       </view>
     </view>
 
+    <!-- 创作故事 -->
+    <view class="story-card" wx:if="{{collectionInfo.story}}">
+      <view class="card-title">
+        <view class="title-icon-story"></view>
+        <text>创作故事</text>
+      </view>
+      <text class="story-text">{{collectionInfo.story}}</text>
+    </view>
+
+    <!-- 工艺详情 -->
+    <view class="craft-card" wx:if="{{collectionInfo.craftsmanship}}">
+      <view class="card-title">
+        <view class="title-icon-craft"></view>
+        <text>工艺详情</text>
+      </view>
+      <text class="craft-text">{{collectionInfo.craftsmanship}}</text>
+    </view>
+
+    <!-- 文化背景 -->
+    <view class="culture-card" wx:if="{{collectionInfo.culturalBackground}}">
+      <view class="card-title">
+        <view class="title-icon-culture"></view>
+        <text>文化背景</text>
+      </view>
+      <text class="culture-text">{{collectionInfo.culturalBackground}}</text>
+    </view>
+
     <!-- 区块链信息 -->
-    <view class="blockchain-card" wx:if="{{collectionInfo.contractAddress}}">
+    <view class="blockchain-card" wx:if="{{collectionInfo.certificateId || collectionInfo.contractAddress}}">
       <view class="card-title">
         <icon type="lock" size="16" color="#666"></icon>
-        <text>区块链信息</text>
+        <text>认证信息</text>
       </view>
       <view class="blockchain-info">
-        <view class="info-item">
+        <view class="info-item" wx:if="{{collectionInfo.certificateId}}">
+          <text class="info-label">收藏证书</text>
+          <text class="info-value contract-address">{{collectionInfo.certificateId}}</text>
+        </view>
+        <view class="info-item" wx:if="{{collectionInfo.contractAddress}}">
           <text class="info-label">合约地址</text>
           <text class="info-value contract-address">{{collectionInfo.contractAddress}}</text>
         </view>
-        <view class="info-item">
+        <view class="info-item" wx:if="{{collectionInfo.tokenId}}">
           <text class="info-label">Token ID</text>
           <text class="info-value">{{collectionInfo.tokenId}}</text>
         </view>
-        <view class="info-item">
+        <view class="info-item" wx:if="{{collectionInfo.blockchain}}">
           <text class="info-label">区块链</text>
           <text class="info-value">{{collectionInfo.blockchain}}</text>
         </view>
