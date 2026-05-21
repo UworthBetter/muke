@@ -248,32 +248,12 @@
 
   <!-- 底部操作栏 -->
   <view class="bottom-action-bar">
-    <view class="action-left">
-      <view class="action-icon-btn" bindtap="toggleFavorite">
-        <view class="action-icon-wrapper {{isFavorite ? 'liked' : ''}}">
-          <view class="heart-icon {{isFavorite ? 'active' : ''}}"></view>
-        </view>
-        <text class="action-text">收藏</text>
-      </view>
-      <view class="action-icon-btn" bindtap="shareCollection">
-        <view class="action-icon-wrapper">
-          <view class="share-icon"></view>
-        </view>
-        <text class="action-text">分享</text>
-      </view>
-      <view class="action-icon-btn cart-btn" bindtap="goToCart">
-        <view class="action-icon-wrapper">
-          <view class="cart-icon"></view>
-        </view>
-        <text class="action-text">购物车</text>
-        <view class="cart-badge" wx:if="{{cartCount > 0}}">{{cartCount}}</view>
-      </view>
-    </view>
-    <view class="action-right">
-      <button class="add-to-cart-btn {{isInCart ? 'in-cart' : ''}}" bindtap="addToCart">
-        {{isInCart ? '已加入购物车' : '加入购物车'}}
-      </button>
-    </view>
+    <button class="favorite-action-btn {{isFavorite ? 'active' : ''}}" bindtap="toggleFavorite">
+      {{isFavorite ? '已收藏' : '收藏'}}
+    </button>
+    <button class="model-action-btn" bindtap="viewFullModel">
+      查看3D模型
+    </button>
   </view>
   </block>
 </view>

@@ -1,68 +1,128 @@
-/* 通用页面样式 */
 .page-container {
   min-height: 100vh;
-  background-color: #f5f5f5;
-  padding-bottom: env(safe-area-inset-bottom);
+  background: #f6f7f9;
+  padding: 24rpx 24rpx calc(40rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
 }
 
+.loading-state,
 .empty-state {
+  min-height: 60vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 80rpx 40rpx 40rpx;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 56rpx;
+  height: 56rpx;
+  border: 4rpx solid #e5e7eb;
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loading-text,
+.empty-desc,
+.collection-creator,
+.load-more {
+  color: #8a8f99;
+  font-size: 26rpx;
 }
 
 .empty-text {
-  font-size: 32rpx;
-  color: #333;
   margin-top: 24rpx;
-  font-weight: 500;
+  color: #1f2937;
+  font-size: 34rpx;
+  font-weight: 700;
 }
 
 .empty-desc {
-  font-size: 26rpx;
-  color: #999;
   margin-top: 12rpx;
 }
 
-.content-section {
-  background-color: #fff;
-  margin: 20rpx 24rpx;
-  border-radius: 16rpx;
-  overflow: hidden;
+.explore-btn {
+  margin-top: 32rpx;
+  width: 220rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  color: #fff;
+  background: #667eea;
+  border: none;
+  border-radius: 38rpx;
+  font-size: 28rpx;
 }
 
-.menu-item {
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20rpx;
+}
+
+.collection-card {
+  overflow: hidden;
+  background: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 6rpx 20rpx rgba(15, 23, 42, 0.06);
+}
+
+.collection-image {
+  width: 100%;
+  height: 240rpx;
+  display: block;
+  background: #e5e7eb;
+}
+
+.collection-body {
+  padding: 18rpx;
+}
+
+.collection-title {
+  display: block;
+  color: #1f2937;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.collection-creator {
+  display: block;
+  margin-top: 8rpx;
+}
+
+.collection-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 28rpx 24rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  margin-top: 18rpx;
 }
 
-.menu-item:last-child {
-  border-bottom: none;
-}
-
-.menu-left {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-}
-
-.menu-text {
-  font-size: 30rpx;
-  color: #333;
-}
-
-.menu-right {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-}
-
-.menu-desc {
+.collection-tag {
+  color: #667eea;
   font-size: 24rpx;
-  color: #999;
+}
+
+.remove-btn {
+  width: 108rpx;
+  height: 52rpx;
+  line-height: 52rpx;
+  margin: 0;
+  color: #ef4444;
+  background: #fff5f5;
+  border: none;
+  border-radius: 26rpx;
+  font-size: 24rpx;
+}
+
+.load-more {
+  padding: 32rpx 0 8rpx;
+  text-align: center;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

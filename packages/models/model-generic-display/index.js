@@ -3,7 +3,6 @@ const cloudService = require('../../../utils/services/cloudService');
 const cloudDataManager = require('../../../utils/cloudDataManager');
 const cloudModelConfig = require('../../../config/cloudModelConfig');
 const authService = require('../../../services/authService');
-const cartManager = require('../../../utils/cartManager');
 const logger = require('../../../utils/logger').createPageLogger('GenericModelDisplayPage');
 const modelCache = require('../../../utils/modelCache');
 const config = require('../../../config/index.js');
@@ -122,8 +121,6 @@ Page({
     // 收藏状态
     isLiked: false,
     isFavorite: false,
-    isInCart: false,
-    cartCount: 0,
     collectionId: '',
 
     // 推荐藏品
@@ -201,8 +198,7 @@ Page({
       this._recordPageView(options.id),
       this._loadRecommendedCollections(),
       this._initDiscussionSection(options.id),
-      this._loadFavoriteStatus(options.id),
-      this._loadCartStatus()
+      this._loadFavoriteStatus(options.id)
     ]).catch(function(error) {
       logger.error('Failed to load page data:', error);
     }).finally(function() {
@@ -838,37 +834,6 @@ Page({
     }
   },
 
-  // 加入购物车
-  addToCart() {
-    const { collectionId, collectionInfo, pageTitle } = this.data;
-    if (!collectionId) {
-      wx.showToast({ title: '藏品信息加载中', icon: 'none' });
-      return;
-    }
-
-    const collection = {
-      id: collectionId,
-      title: pageTitle,
-      ...collectionInfo
-    };
-
-    const result = cartManager.addToCart(collection);
-    if (result.success) {
-      this.setData({
-        isInCart: true,
-        cartCount: cartManager.getCartCount()
-      });
-      wx.showToast({ title: result.message, icon: 'success', duration: 1500 });
-    } else {
-      wx.showToast({ title: result.message, icon: 'none' });
-    }
-  },
-
-  // 跳转到购物车
-  goToCart() {
-    wx.navigateTo({ url: '/pages/cart/index' });
-  },
-
   // 分享藏品
   shareCollection() {
     wx.showToast({ title: '分享功能已触发', icon: 'success' });
@@ -900,17 +865,6 @@ Page({
       this.setData({ isFavorite: !!favorites[collectionId] });
     } catch (error) {
       logger.warn('加载收藏状态失败:', error);
-    }
-  },
-
-  // 加载购物车状态
-  _loadCartStatus() {
-    const { collectionId } = this.data;
-    if (collectionId) {
-      this.setData({
-        isInCart: cartManager.isInCart(collectionId),
-        cartCount: cartManager.getCartCount()
-      });
     }
   },
 

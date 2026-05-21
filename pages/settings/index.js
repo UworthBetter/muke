@@ -1,41 +1,54 @@
-const logger = require('../../utils/logger').createPageLogger('设置');
+const logger = require('../../utils/logger').createPageLogger('设置')
 
 Page({
   data: {
-    pageTitle: '设置'
+    pageTitle: '设置',
+    cacheSize: '计算中...'
   },
 
   onLoad() {
-    logger.debug('Page loaded');
+    this.calcCacheSize()
   },
 
-  onShow() {
-    // 页面显示时的逻辑
+  calcCacheSize() {
+    try {
+      const res = wx.getStorageInfoSync()
+      const sizeKB = res.currentSize
+      this.setData({
+        cacheSize: sizeKB > 1024 ? (sizeKB / 1024).toFixed(1) + 'MB' : sizeKB + 'KB'
+      })
+    } catch (e) {
+      this.setData({ cacheSize: '0KB' })
+    }
   },
 
-  // 返回上一页
-  goBack() {
-    wx.navigateBack({
-      delta: 1,
-      fail: () => {
-        wx.switchTab({
-          url: '/pages/profile/index'
-        });
+  clearCache() {
+    wx.showModal({
+      title: '确认清除',
+      content: '将清除本地缓存数据，不会影响账号信息',
+      success: (res) => {
+        if (res.confirm) {
+          try {
+            wx.clearStorageSync()
+            this.setData({ cacheSize: '0KB' })
+            wx.showToast({ title: '缓存已清除', icon: 'success' })
+          } catch (e) {
+            wx.showToast({ title: '清除失败', icon: 'none' })
+          }
+        }
       }
-    });
+    })
   },
 
-  // 菜单项点击
-  onMenuTap(e) {
-    const item = e.currentTarget.dataset.item;
-    wx.showToast({
-      title: item.text + ' - 开发中',
-      icon: 'none',
-      duration: 1500
-    });
+  goToPrivacyPolicy() {
+    wx.navigateTo({ url: '/pages/privacy-policy/index' })
   },
 
-  onUnload() {
-    // 页面卸载清理
+  goToUserAgreement() {
+    wx.navigateTo({ url: '/pages/user-agreement/index' })
+  },
+
+  goToAbout() {
+    wx.navigateTo({ url: '/pages/about/index' })
   }
-});
+})

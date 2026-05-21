@@ -1,36 +1,40 @@
 <page-header title="意见反馈"></page-header>
 <view class="page-container">
-    <!-- 功能列表 -->
-    <view class="content-section">
-      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
-        <view class="menu-left">
-          <icon type="feedback" size="18" color="#666"></icon>
-          <text class="menu-text">功能建议</text>
-        </view>
-        <view class="menu-right">
-          <text class="menu-desc">告诉我们您想要的功能</text>
+  <view class="form-section">
+    <view class="field">
+      <text class="field-label">反馈类型</text>
+      <picker mode="selector" range="{{types}}" value="{{typeIndex}}" bindchange="onTypeChange">
+        <view class="picker-value">
+          <text>{{types[typeIndex]}}</text>
           <icon type="right" size="14" color="#999"></icon>
         </view>
-      </view>
-      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
-        <view class="menu-left">
-          <icon type="feedback" size="18" color="#666"></icon>
-          <text class="menu-text">问题反馈</text>
-        </view>
-        <view class="menu-right">
-          <text class="menu-desc">报告遇到的问题</text>
-          <icon type="right" size="14" color="#999"></icon>
-        </view>
-      </view>
-      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
-        <view class="menu-left">
-          <icon type="feedback" size="18" color="#666"></icon>
-          <text class="menu-text">投诉建议</text>
-        </view>
-        <view class="menu-right">
-          <text class="menu-desc">不满意的地方</text>
-          <icon type="right" size="14" color="#999"></icon>
-        </view>
-      </view>
+      </picker>
     </view>
+
+    <view class="field">
+      <text class="field-label">反馈内容</text>
+      <textarea
+        class="feedback-textarea"
+        value="{{content}}"
+        maxlength="500"
+        placeholder="请描述您遇到的问题或建议"
+        bindinput="onContentInput"
+      />
+      <text class="word-count">{{content.length}}/500</text>
+    </view>
+
+    <view class="field">
+      <text class="field-label">联系方式（选填）</text>
+      <input
+        class="contact-input"
+        value="{{contact}}"
+        placeholder="微信号或邮箱，方便我们回复"
+        bindinput="onContactInput"
+      />
+    </view>
+  </view>
+
+  <button class="submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submitFeedback">
+    提交反馈
+  </button>
 </view>

@@ -137,76 +137,6 @@
       </view>
     </view>
 
-  <!-- 资产概览 -->
-  <view class="assets-section">
-    <view class="section-header">
-      <text class="section-title">我的资产</text>
-      <text class="section-more">查看全部 ></text>
-    </view>
-    <view class="assets-grid">
-      <view class="asset-item" 
-            bindtouchstart="onAssetTouchStart" 
-            bindtouchmove="onAssetTouchMove" 
-            bindtouchend="onAssetTouchEnd"
-            data-type="balance">
-        <view class="asset-content">
-          <view class="asset-icon balance">
-            <icon type="wallet" size="24" color="#FFFFFF"></icon>
-          </view>
-          <text class="asset-label">余额</text>
-          <text class="asset-value">¥ {{balance || 0}}</text>
-        </view>
-        <view class="asset-status"></view>
-        <view class="asset-growth">可用</view>
-      </view>
-      <view class="asset-item" 
-            bindtouchstart="onAssetTouchStart" 
-            bindtouchmove="onAssetTouchMove" 
-            bindtouchend="onAssetTouchEnd"
-            data-type="points">
-        <view class="asset-content">
-          <view class="asset-icon points">
-            <icon type="star" size="24" color="#FFFFFF"></icon>
-          </view>
-          <text class="asset-label">积分</text>
-          <text class="asset-value">{{points || 0}}</text>
-        </view>
-        <view class="asset-status warning"></view>
-        <view class="asset-growth">累计</view>
-      </view>
-      <view class="asset-item" 
-            bindtouchstart="onAssetTouchStart" 
-            bindtouchmove="onAssetTouchMove" 
-            bindtouchend="onAssetTouchEnd"
-            data-type="coupons">
-        <view class="asset-content">
-          <view class="asset-icon coupons">
-            <icon type="card" size="24" color="#FFFFFF"></icon>
-          </view>
-          <text class="asset-label">优惠券</text>
-          <text class="asset-value">{{coupons || 0}}张</text>
-        </view>
-        <view class="asset-status"></view>
-        <view class="asset-growth">可用</view>
-      </view>
-      <view class="asset-item" 
-            bindtouchstart="onAssetTouchStart" 
-            bindtouchmove="onAssetTouchMove" 
-            bindtouchend="onAssetTouchEnd"
-            data-type="nfts">
-        <view class="asset-content">
-          <view class="asset-icon nfts">
-            <icon type="picture" size="24" color="#FFFFFF"></icon>
-          </view>
-          <text class="asset-label">数字藏品</text>
-          <text class="asset-value">{{nfts || 0}}件</text>
-        </view>
-        <view class="asset-status"></view>
-        <view class="asset-growth">已拥有</view>
-      </view>
-    </view>
-  </view>
-
   <!-- 功能菜单 -->
   <view class="menu-section">
     <view class="menu-group">
@@ -214,20 +144,6 @@
         <view class="menu-left">
           <icon type="bookmark" size="18" color="#666"></icon>
           <text class="menu-text">我的收藏</text>
-        </view>
-        <icon type="right" size="14" color="#999"></icon>
-      </view>
-      <view class="menu-item menu-item-order" bindtap="goToMyOrders">
-        <view class="menu-left">
-          <icon type="cart" size="18" color="#666"></icon>
-          <text class="menu-text">我的订单</text>
-        </view>
-        <icon type="right" size="14" color="#999"></icon>
-      </view>
-      <view class="menu-item menu-item-nft" bindtap="goToMyNFTs">
-        <view class="menu-left">
-          <icon type="picture" size="18" color="#666"></icon>
-          <text class="menu-text">我的藏品</text>
         </view>
         <icon type="right" size="14" color="#999"></icon>
       </view>

@@ -597,27 +597,6 @@ page {
   border-radius: 50%;
 }
 
-/* 购物车图标 */
-.cart-icon {
-  width: 28rpx;
-  height: 24rpx;
-  border: 3rpx solid #9ca3af;
-  border-radius: 4rpx 4rpx 8rpx 8rpx;
-  position: relative;
-}
-
-.cart-icon::before {
-  content: '';
-  position: absolute;
-  top: -8rpx;
-  left: 4rpx;
-  width: 16rpx;
-  height: 6rpx;
-  border: 3rpx solid #9ca3af;
-  border-bottom: none;
-  border-radius: 8rpx 8rpx 0 0;
-}
-
 /* 回复区域 */
 .reply-container {
   margin-top: 12rpx;
@@ -735,79 +714,42 @@ page {
   z-index: 100;
 }
 
-.action-left {
-  display: flex;
-  align-items: center;
-  gap: 40rpx;
-}
-
-.action-icon-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-}
-
-.action-icon-btn:active {
-  transform: scale(0.9);
-}
-
-.action-text {
-  font-size: 20rpx;
-  color: #6b7280;
-  font-weight: 500;
-  margin-top: 4rpx;
-}
-
-.cart-btn {
-  position: relative;
-}
-
-.cart-badge {
-  position: absolute;
-  top: -8rpx;
-  right: -12rpx;
-  min-width: 32rpx;
-  height: 32rpx;
-  padding: 0 8rpx;
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: #ffffff;
-  font-size: 20rpx;
-  font-weight: 700;
-  border-radius: 32rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2rpx 8rpx rgba(239, 68, 68, 0.4);
-}
-
-.action-right {
-  flex: 1;
-  margin-left: 32rpx;
-}
-
-.add-to-cart-btn {
-  width: 100%;
+.favorite-action-btn,
+.model-action-btn {
   height: 96rpx;
   line-height: 96rpx;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #ffffff;
   font-size: 30rpx;
   font-weight: 700;
   border-radius: 48rpx;
+  margin: 0;
+}
+
+.favorite-action-btn {
+  width: 220rpx;
+  color: #667eea;
+  background: #ffffff;
+  border: 2rpx solid #667eea;
+}
+
+.favorite-action-btn.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-color: transparent;
+}
+
+.model-action-btn {
+  flex: 1;
+  margin-left: 24rpx;
+  color: #ffffff;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border: none;
   box-shadow: 0 6rpx 20rpx rgba(102, 126, 234, 0.35);
-  letter-spacing: 2rpx;
 }
 
-.add-to-cart-btn:active {
+.favorite-action-btn:active,
+.model-action-btn:active {
   transform: scale(0.97);
   box-shadow: 0 2rpx 8rpx rgba(102, 126, 234, 0.4);
-}
-
-.add-to-cart-btn.in-cart {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  box-shadow: 0 4rpx 12rpx rgba(16, 185, 129, 0.3);
 }
 
 /* ==================== 页面状态样式 ==================== */

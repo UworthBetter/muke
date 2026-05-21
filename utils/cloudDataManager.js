@@ -418,6 +418,18 @@ class CloudDataManager {
   async toggleFavorite(collectionId) {
     return await cloudService.toggleFavorite(collectionId)
   }
+
+  async getUserFavorites(params = {}) {
+    return await cloudService.getUserFavorites(params)
+  }
+
+  async removeFavorite(collectionId) {
+    return await cloudService.removeFavorite(collectionId)
+  }
+
+  async submitFeedback(data = {}) {
+    return await cloudService.submitFeedback(data)
+  }
   
   /**
    * 获取热门藏品（本地版）

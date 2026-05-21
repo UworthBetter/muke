@@ -1,7 +1,0 @@
-{
-  "usingComponents": {
-    "page-header": "/components/common/PageHeader"
-  },
-  "navigationBarTitleText": "我的订单",
-  "navigationStyle": "custom"
-}

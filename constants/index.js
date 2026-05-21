@@ -8,10 +8,8 @@ export const PAGES = {
   HOME: '/pages/index/index',
   GALLERY: '/pages/art-gallery/index',
   PROFILE: '/pages/profile/index',
-  COLLECTION_DETAIL: '/packages/models/model-generic-display/index',
-  CLOUD_MIGRATION: '/pages/cloud-migration/index',
-  INVITE_FRIENDS: '/pages/invite-friends/index',
-  ACTIVITY_CENTER: '/pages/activity-center/index',
+  COLLECTION_DETAIL: '/pages/collection-detail/index',
+  MODEL_DISPLAY: '/packages/models/model-generic-display/index',
 
   // 分包页面
   MODEL_DISPLAY: '/packages/models/model-generic-display/index'

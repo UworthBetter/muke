@@ -46,7 +46,7 @@ function mapCommentData(cloudComment) {
   return {
     id: cloudComment._id,
     userId: cloudComment.userId || '',
-    userAvatar: cloudComment.avatar || '/assets/temp/avatar2.png',
+    userAvatar: cloudComment.avatar || cloudComment.userAvatar || '/assets/temp/avatar2.png',
     username: cloudComment.username || '微信用户',
     timeAgo: formatTimeAgo(cloudComment.createTime),
     content: cloudComment.content || '',
@@ -75,6 +75,7 @@ Page({
     commentPage: 1,
     pageSize: 10,
     isSubmitting: false,
+    canSend: false,
     emojiList: ['😊', '😂', '❤️', '👍', '🔥', '💯', '🎉', '🤔', '😭', '👀', '💪', '✨', '🌟', '💖', '🎨', '🔮']
   },
 
@@ -220,6 +221,30 @@ Page({
     })
   },
 
+  // 头像加载失败
+  onAvatarError: function() {
+    this.setData({ 'post.userAvatar': '/assets/temp/avatar1.png' })
+  },
+
+  // 评论头像加载失败
+  onCommentAvatarError: function(e) {
+    const index = e.currentTarget.dataset.index
+    this.setData({ [`comments[${index}].userAvatar`]: '/assets/temp/avatar2.png' })
+  },
+
+  // 聚焦评论输入
+  focusCommentInput: function() {
+    this.setData({ showEmoji: false })
+    wx.createSelectorQuery().select('#commentInput').fields({ node: true }).exec((res) => {
+      if (res[0] && res[0].node) res[0].node.focus()
+    })
+  },
+
+  // 取消回复
+  cancelReply: function() {
+    this.setData({ replyingTo: '', replyingToId: '', commentText: '', canSend: false })
+  },
+
   // 返回上一页
   goBack: function() {
     wx.navigateBack({ delta: 1 })
@@ -353,7 +378,7 @@ Page({
 
   // 评论输入
   onCommentInput: function(e) {
-    this.setData({ commentText: e.detail.value })
+    this.setData({ commentText: e.detail.value, canSend: e.detail.value.trim().length > 0 })
   },
 
   // 发送评论 - 写入comments集合
@@ -374,7 +399,7 @@ Page({
         const newComment = {
           id: result.data.commentId || result.data.replyId || Date.now().toString(),
           userId: result.data.userId || '',
-          userAvatar: result.data.avatar || '/assets/temp/current-user.png',
+          userAvatar: result.data.avatar || result.data.userAvatar || '/assets/temp/avatar2.png',
           username: result.data.username || '我',
           timeAgo: '刚刚',
           content: commentText,
@@ -386,6 +411,7 @@ Page({
         this.setData({
           comments: [newComment, ...this.data.comments],
           commentText: '',
+          canSend: false,
           replyingTo: '',
           replyingToId: '',
           showEmoji: false,

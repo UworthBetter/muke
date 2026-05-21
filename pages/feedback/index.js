@@ -1,41 +1,68 @@
-const logger = require('../../utils/logger').createPageLogger('意见反馈');
+const cloudDataManager = require('../../utils/cloudDataManager')
+const logger = require('../../utils/logger').createPageLogger('Feedback')
 
 Page({
   data: {
-    pageTitle: '意见反馈'
+    types: ['功能建议', '问题反馈', '其他'],
+    typeIndex: 0,
+    content: '',
+    contact: '',
+    submitting: false
   },
 
-  onLoad() {
-    logger.debug('Page loaded');
+  onTypeChange(e) {
+    this.setData({ typeIndex: Number(e.detail.value) || 0 })
   },
 
-  onShow() {
-    // 页面显示时的逻辑
+  onContentInput(e) {
+    this.setData({ content: e.detail.value })
   },
 
-  // 返回上一页
+  onContactInput(e) {
+    this.setData({ contact: e.detail.value })
+  },
+
+  async submitFeedback() {
+    const content = this.data.content.trim()
+    if (!content) {
+      wx.showToast({ title: '请填写反馈内容', icon: 'none' })
+      return
+    }
+
+    if (content.length > 500) {
+      wx.showToast({ title: '反馈内容不能超过500字', icon: 'none' })
+      return
+    }
+
+    this.setData({ submitting: true })
+    wx.showLoading({ title: '提交中...' })
+
+    try {
+      const result = await cloudDataManager.submitFeedback({
+        type: this.data.types[this.data.typeIndex],
+        content,
+        contact: this.data.contact.trim()
+      })
+
+      if (!result || !result.success) {
+        throw new Error(result && result.error ? result.error : '提交失败')
+      }
+
+      this.setData({ content: '', contact: '', typeIndex: 0 })
+      wx.showToast({ title: '已提交', icon: 'success' })
+    } catch (error) {
+      logger.error('提交反馈失败:', error)
+      wx.showToast({ title: error.message || '提交失败', icon: 'none' })
+    } finally {
+      wx.hideLoading()
+      this.setData({ submitting: false })
+    }
+  },
+
   goBack() {
     wx.navigateBack({
       delta: 1,
-      fail: () => {
-        wx.switchTab({
-          url: '/pages/profile/index'
-        });
-      }
-    });
-  },
-
-  // 菜单项点击
-  onMenuTap(e) {
-    const item = e.currentTarget.dataset.item;
-    wx.showToast({
-      title: item.text + ' - 开发中',
-      icon: 'none',
-      duration: 1500
-    });
-  },
-
-  onUnload() {
-    // 页面卸载清理
+      fail: () => wx.switchTab({ url: '/pages/profile/index' })
+    })
   }
-});
+})

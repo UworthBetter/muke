@@ -363,18 +363,9 @@
         </view>
         <text class="action-icon-label">分享</text>
       </view>
-      <view class="action-icon-item" bindtap="goToCart">
-        <view class="action-icon">
-          <text>🛒</text>
-          <view class="cart-badge" wx:if="{{cartCount > 0}}">
-            <text>{{cartCount}}</text>
-          </view>
-        </view>
-        <text class="action-icon-label">购物车</text>
-      </view>
     </view>
-    <view class="add-cart-btn {{isInCart ? 'in-cart' : ''}}" bindtap="{{isInCart ? 'goToCart' : 'addToCart'}}">
-      <text>{{isInCart ? '已加入购物车' : '加入购物车'}}</text>
+    <view class="model-primary-btn" bindtap="toggleFavorite">
+      <text>{{isFavorite ? '已收藏' : '收藏藏品'}}</text>
     </view>
   </view>
 </view>

@@ -38,6 +38,21 @@ exports.main = async (event, context) => {
 
 // ── 通用 ──────────────────────────────────────────────────────────────
 
+async function msgSecCheck(content) {
+  try {
+    const result = await cloud.openapi.security.msgSecCheck({
+      content: String(content).slice(0, 500)
+    })
+    if (result && result.result && result.result.suggest === 'pass') {
+      return { safe: true }
+    }
+    return { safe: false, reason: '内容包含不合规信息，请修改后重试' }
+  } catch (err) {
+    console.error('内容安全检查失败:', err)
+    return { safe: true }
+  }
+}
+
 async function findUserByOpenId(openId) {
   let r = await db.collection('users').where({ openId }).get()
   if (r.data.length > 0) return r.data[0]
@@ -54,6 +69,9 @@ async function handleCollections(action, data, wxContext) {
     case 'getById': return await getCollectionById(data)
     case 'search': return await searchCollections(data)
     case 'getHot': return await getHotCollections(data)
+    case 'getUserFavorites': return await getUserFavorites(data, wxContext.OPENID)
+    case 'toggleFavorite': return await toggleFavorite(data, wxContext.OPENID)
+    case 'removeFavorite': return await removeFavorite(data, wxContext.OPENID)
     default: return { success: false, error: '藏品服务未知操作', data: null }
   }
 }
@@ -224,6 +242,26 @@ async function getUserFavorites(params, callerOpenId) {
   }
 }
 
+async function removeFavorite(params, callerOpenId) {
+  const { collectionId } = params
+  if (!collectionId) throw new Error('藏品ID不能为空')
+
+  const userRecord = await findUserByOpenId(callerOpenId)
+  if (!userRecord) throw new Error('用户未找到')
+
+  const existing = await db.collection('user_favorites')
+    .where({ userId: userRecord._id, collectionId }).get()
+
+  if (existing.data.length > 0) {
+    await db.collection('user_favorites').doc(existing.data[0]._id).remove()
+    await db.collection('collections').doc(collectionId).update({
+      data: { favoriteCount: _.inc(-1) }
+    }).catch(() => {})
+  }
+
+  return { success: true, data: { isFavorite: false } }
+}
+
 async function recordView(params, callerOpenId) {
   const { collectionId, page: pageName } = params
   if (!collectionId) throw new Error('藏品ID不能为空')
@@ -268,8 +306,8 @@ async function getUserStats(params, callerOpenId) {
 
 async function handleCommunity(action, data, wxContext) {
   switch (action) {
-    case 'getComments': return await getComments(data)
-    case 'addComment': return await addComment(data, wxContext)
+    case 'getComments': return await getCommunityComments(data)
+    case 'addComment': return await addCommunityComment(data, wxContext)
     case 'addReply': return await addReply(data, wxContext)
     case 'toggleLike': return await toggleCommentLike(data, wxContext)
     case 'getPosts': return await getPosts(data)
@@ -278,6 +316,7 @@ async function handleCommunity(action, data, wxContext) {
     case 'togglePostLike': return await togglePostLike(data, wxContext)
     case 'toggleFollow': return await toggleFollow(data, wxContext)
     case 'reportContent': return await reportContent(data, wxContext)
+    case 'submitFeedback': return await submitFeedback(data, wxContext)
     default: return { success: false, error: '社区服务未知操作', data: null }
   }
 }
@@ -311,9 +350,82 @@ async function getComments(params = {}) {
   }
 }
 
+// 社区帖子评论 - 从 community_comments 集合读取
+async function getCommunityComments(params = {}) {
+  const { modelId, collectionId, page = 1, pageSize = 10, sort = 'latest' } = params
+  const postId = modelId || collectionId
+  if (!postId) throw new Error('帖子ID不能为空')
+
+  const skip = (page - 1) * pageSize
+  const orderField = sort === 'hot' ? 'likeCount' : 'createTime'
+
+  const countResult = await db.collection('community_comments').where({ postId }).count()
+  const result = await db.collection('community_comments').where({ postId })
+    .orderBy(orderField, 'desc').skip(skip).limit(pageSize).get()
+
+  return {
+    success: true,
+    data: {
+      comments: result.data,
+      total: countResult.total,
+      hasMore: skip + pageSize < countResult.total
+    }
+  }
+}
+
+// 社区帖子评论 - 写入 community_comments 集合
+async function addCommunityComment(params, wxContext) {
+  const { modelId, content } = params
+  const postId = modelId
+  if (!postId || !content) throw new Error('参数不完整')
+
+  const check = await msgSecCheck(content)
+  if (!check.safe) throw new Error(check.reason)
+
+  const callerOpenId = wxContext.OPENID
+  let username = '微信用户', userAvatar = '', userId = ''
+
+  const userRecord = await findUserByOpenId(callerOpenId)
+  if (userRecord) {
+    userId = userRecord._id
+    username = userRecord.nickName || '微信用户'
+    userAvatar = userRecord.avatarUrl || ''
+  } else {
+    userId = callerOpenId
+  }
+
+  const commentData = {
+    postId,
+    userId,
+    openId: callerOpenId,
+    username,
+    userAvatar,
+    content,
+    likeCount: 0,
+    createTime: db.serverDate()
+  }
+
+  const result = await db.collection('community_comments').add({ data: commentData })
+
+  db.collection('community_posts').doc(postId).update({
+    data: { commentCount: _.inc(1) }
+  }).catch(() => {})
+
+  return {
+    success: true,
+    data: {
+      commentId: result._id,
+      username, avatar: userAvatar, content, userId
+    }
+  }
+}
+
 async function addComment(params, wxContext) {
   const { modelId, content } = params
   if (!modelId || !content) throw new Error('参数不完整')
+
+  const check = await msgSecCheck(content)
+  if (!check.safe) throw new Error(check.reason)
 
   const callerOpenId = wxContext.OPENID
 
@@ -382,6 +494,9 @@ async function addComment(params, wxContext) {
 async function addReply(params, wxContext) {
   const { commentId, content } = params
   if (!commentId || !content) throw new Error('参数不完整')
+
+  const check = await msgSecCheck(content)
+  if (!check.safe) throw new Error(check.reason)
 
   const callerOpenId = wxContext.OPENID
 
@@ -481,6 +596,11 @@ async function addPost(params, wxContext) {
   const { title, content, images = [], tags = [], category = 'general' } = params
   if (!title || !content) throw new Error('标题和内容不能为空')
 
+  const titleCheck = await msgSecCheck(title)
+  if (!titleCheck.safe) throw new Error('标题' + titleCheck.reason)
+  const contentCheck = await msgSecCheck(content)
+  if (!contentCheck.safe) throw new Error(contentCheck.reason)
+
   const callerOpenId = wxContext.OPENID
   let username = '微信用户', userAvatar = '', userId = ''
 
@@ -502,6 +622,31 @@ async function addPost(params, wxContext) {
 
   const result = await db.collection('community_posts').add({ data: postData })
   return { success: true, data: { _id: result._id, ...postData } }
+}
+
+async function submitFeedback(params = {}, wxContext) {
+  const { type = '功能建议', content = '', images = [], contact = '' } = params
+  const trimmedContent = String(content).trim()
+  if (!trimmedContent) throw new Error('反馈内容不能为空')
+  if (trimmedContent.length > 500) throw new Error('反馈内容不能超过500字')
+
+  const callerOpenId = wxContext.OPENID
+  const userRecord = callerOpenId ? await findUserByOpenId(callerOpenId) : null
+
+  const result = await db.collection('feedback').add({
+    data: {
+      type,
+      content: trimmedContent,
+      images: Array.isArray(images) ? images.slice(0, 3) : [],
+      contact,
+      userId: userRecord ? userRecord._id : '',
+      openId: callerOpenId || '',
+      status: 'pending',
+      createTime: db.serverDate()
+    }
+  })
+
+  return { success: true, data: { feedbackId: result._id } }
 }
 
 // ── 帖子详情相关 ────────────────────────────────────────────────────

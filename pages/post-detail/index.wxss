@@ -1,9 +1,4 @@
 /* 帖子详情页面样式 */
-.detail-container {
-  background: #f8f8f8;
-  min-height: 100vh;
-  padding-bottom: 200rpx;
-}
 
 /* 加载状态 */
 .loading-container {
@@ -13,6 +8,7 @@
   justify-content: center;
   min-height: 60vh;
   gap: 20rpx;
+  padding-top: 120rpx;
 }
 
 .loading-spinner {
@@ -60,7 +56,23 @@
   align-items: center;
   justify-content: center;
   min-height: 60vh;
-  gap: 30rpx;
+  gap: 20rpx;
+  padding-top: 120rpx;
+}
+
+.error-icon-wrap {
+  width: 120rpx;
+  height: 120rpx;
+  background: #f5f5f5;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20rpx;
+}
+
+.error-icon {
+  font-size: 60rpx;
 }
 
 .error-text {
@@ -71,11 +83,12 @@
 
 .retry-btn {
   background: #FF6B35;
-  color: white;
-  border: none;
-  border-radius: 30rpx;
-  padding: 15rpx 50rpx;
+  color: #fff;
+  border-radius: 40rpx;
+  padding: 20rpx 60rpx;
   font-size: 28rpx;
+  font-weight: 500;
+  margin-top: 20rpx;
 }
 
 /* 评论加载中 */
@@ -90,7 +103,13 @@
 /* 无评论 */
 .no-comments {
   text-align: center;
-  padding: 60rpx 0;
+  padding: 80rpx 0;
+}
+
+.no-comments-icon {
+  font-size: 60rpx;
+  display: block;
+  margin-bottom: 20rpx;
 }
 
 .no-comments-text {
@@ -105,7 +124,7 @@
   left: 0;
   right: 0;
   height: 88rpx;
-  background: rgba(255, 255, 255, 0.98);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10rpx);
   display: flex;
   align-items: center;
@@ -116,13 +135,18 @@
 }
 
 .nav-back, .nav-more {
-  width: 60rpx;
-  height: 60rpx;
+  width: 64rpx;
+  height: 64rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #f8f8f8;
+  background: #f5f5f5;
+}
+
+.nav-icon {
+  font-size: 32rpx;
+  color: #333;
 }
 
 .nav-title {
@@ -131,23 +155,48 @@
   color: #333;
 }
 
+/* 内容容器 */
+.detail-container {
+  background: #f5f5f5;
+  min-height: 100vh;
+  padding-top: 88rpx;
+  padding-bottom: 200rpx;
+}
+
+/* 图片展示 */
+.post-images {
+  background: #000;
+}
+
+.image-swiper {
+  width: 100%;
+}
+
+.detail-image {
+  width: 100%;
+  height: 600rpx;
+}
+
+/* 帖子内容区 */
+.post-content {
+  background: #fff;
+  padding: 30rpx;
+  margin-bottom: 16rpx;
+}
+
 /* 用户信息区 */
 .detail-header {
   display: flex;
   align-items: center;
-  padding: 30rpx;
-  background: #fff;
-  border-radius: 16rpx 16rpx 0 0;
-  margin-top: -20rpx;
-  position: relative;
-  z-index: 10;
+  margin-bottom: 30rpx;
 }
 
 .author-avatar {
-  width: 100rpx;
-  height: 100rpx;
+  width: 88rpx;
+  height: 88rpx;
   border-radius: 50%;
-  margin-right: 25rpx;
+  margin-right: 24rpx;
+  border: 2rpx solid #f0f0f0;
 }
 
 .author-info {
@@ -157,120 +206,117 @@
 }
 
 .author-name {
-  font-size: 34rpx;
+  font-size: 32rpx;
   font-weight: 600;
   color: #333;
-  margin-bottom: 8rpx;
+  margin-bottom: 6rpx;
 }
 
 .post-time {
-  font-size: 26rpx;
-  color: #999;
+  font-size: 24rpx;
+  color: #aaa;
 }
 
 .follow-btn {
-  background: #FF6B35;
-  color: white;
-  border: none;
-  border-radius: 30rpx;
-  padding: 15rpx 35rpx;
-  font-size: 28rpx;
+  background: linear-gradient(135deg, #FF6B35, #FF8F5E);
+  color: #fff;
+  border-radius: 32rpx;
+  padding: 14rpx 32rpx;
+  font-size: 26rpx;
   font-weight: 500;
+  transition: all 0.3s;
 }
 
 .follow-btn.following {
   background: #f0f0f0;
-  color: #666;
+  color: #999;
 }
 
-/* 帖子内容 */
-.post-content {
-  background: #fff;
-  padding: 30rpx;
-  margin-bottom: 20rpx;
-}
-
+/* 标题 */
 .post-title {
   font-size: 38rpx;
   font-weight: 700;
-  color: #333;
-  line-height: 1.4;
-  margin-bottom: 25rpx;
+  color: #222;
+  line-height: 1.5;
+  margin-bottom: 20rpx;
   display: block;
 }
 
+/* 正文 */
 .post-text {
-  font-size: 32rpx;
-  color: #333;
-  line-height: 1.8;
-  margin-bottom: 30rpx;
+  font-size: 30rpx;
+  color: #444;
+  line-height: 1.9;
+  margin-bottom: 24rpx;
   display: block;
   text-align: justify;
-}
-
-/* 图片展示 - 移到顶部 */
-.post-images {
-  margin-bottom: 0;
-  background: #fff;
-}
-
-.detail-image.single {
-  width: 100%;
-  height: 600rpx;
-  border-radius: 0;
-  margin-bottom: 0;
-  object-fit: cover;
-}
-
-.detail-image.multiple {
-  width: 100%;
-  height: 400rpx;
-  border-radius: 0;
-  margin-bottom: 0;
-  object-fit: cover;
-}
-
-.detail-image.multiple:last-child {
-  margin-bottom: 0;
+  word-break: break-all;
 }
 
 /* 标签 */
 .post-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 15rpx;
-  margin-bottom: 20rpx;
+  gap: 16rpx;
 }
 
 .detail-tag {
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: #FF6B35;
-  background: #FFF2ED;
-  padding: 8rpx 18rpx;
-  border-radius: 16rpx;
+  background: #FFF5F0;
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  border: 1rpx solid #FFDCC8;
 }
 
-/* 互动统计 */
-.interaction-stats {
+/* 互动数据栏 */
+.interaction-bar {
   display: flex;
   justify-content: space-around;
-  background: #fff;
-  padding: 30rpx 0;
-  margin-bottom: 20rpx;
-  border-top: 1rpx solid #f0f0f0;
-  border-bottom: 1rpx solid #f0f0f0;
-}
-
-.stat-item {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10rpx;
+  background: #fff;
+  padding: 28rpx 20rpx;
+  margin-bottom: 16rpx;
 }
 
-.stat-text {
-  font-size: 26rpx;
+.interact-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 32rpx;
+  transition: all 0.2s;
+}
+
+.interact-item:active {
+  background: #f5f5f5;
+  transform: scale(0.95);
+}
+
+.interact-item.active .interact-icon {
+  animation: likePopIn 0.4s ease;
+}
+
+@keyframes likePopIn {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+.interact-icon {
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+.interact-count {
+  font-size: 28rpx;
   color: #666;
+  font-weight: 500;
+}
+
+.interact-label {
+  font-size: 22rpx;
+  color: #aaa;
 }
 
 /* 评论区 */
@@ -283,7 +329,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 30rpx;
+  padding: 28rpx 30rpx;
   border-bottom: 1rpx solid #f0f0f0;
 }
 
@@ -295,18 +341,27 @@
 
 .sort-options {
   display: flex;
-  gap: 30rpx;
+  align-items: center;
+  gap: 20rpx;
 }
 
 .sort-text {
-  font-size: 28rpx;
-  color: #666;
-  transition: color 0.3s;
+  font-size: 26rpx;
+  color: #999;
+  padding: 6rpx 12rpx;
+  border-radius: 16rpx;
+  transition: all 0.2s;
 }
 
 .sort-text.active {
   color: #FF6B35;
-  font-weight: 500;
+  font-weight: 600;
+  background: #FFF5F0;
+}
+
+.sort-divider {
+  font-size: 22rpx;
+  color: #ddd;
 }
 
 /* 评论列表 */
@@ -316,65 +371,92 @@
 
 .comment-item {
   display: flex;
-  padding: 30rpx 0;
-  border-bottom: 1rpx solid #f8f8f8;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.comment-item:last-child {
+  border-bottom: none;
 }
 
 .commenter-avatar {
-  width: 80rpx;
-  height: 80rpx;
+  width: 76rpx;
+  height: 76rpx;
   border-radius: 50%;
   margin-right: 20rpx;
   flex-shrink: 0;
+  border: 2rpx solid #f0f0f0;
 }
 
-.comment-content {
+.comment-body {
   flex: 1;
+  min-width: 0;
 }
 
-.comment-header {
+.comment-main {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15rpx;
+  flex-direction: column;
 }
 
 .commenter-name {
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-weight: 600;
   color: #333;
-}
-
-.comment-time {
-  font-size: 24rpx;
-  color: #999;
+  margin-bottom: 10rpx;
 }
 
 .comment-text {
   font-size: 30rpx;
   color: #333;
-  line-height: 1.6;
-  margin-bottom: 15rpx;
+  line-height: 1.7;
+  margin-bottom: 14rpx;
   display: block;
+  word-break: break-all;
 }
 
-.comment-actions {
-  display: flex;
-  gap: 40rpx;
-}
-
-.comment-action {
+.comment-meta {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 30rpx;
 }
 
-.action-count {
+.comment-time {
+  font-size: 22rpx;
+  color: #bbb;
+}
+
+.comment-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 6rpx 12rpx;
+  border-radius: 20rpx;
+}
+
+.comment-action-btn:active {
+  background: #f5f5f5;
+}
+
+.comment-like-icon {
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.comment-like-count {
   font-size: 24rpx;
-  color: #999;
+  color: #bbb;
 }
 
-.action-text {
+.comment-like-count.liked {
+  color: #FF6B35;
+}
+
+.reply-icon {
+  font-size: 24rpx;
+  color: #bbb;
+}
+
+.reply-text {
   font-size: 24rpx;
   color: #999;
 }
@@ -384,13 +466,13 @@
   background: #f8f8f8;
   border-radius: 12rpx;
   padding: 20rpx;
-  margin-top: 15rpx;
+  margin-top: 16rpx;
 }
 
 .reply-item {
   font-size: 28rpx;
-  line-height: 1.6;
-  margin-bottom: 10rpx;
+  line-height: 1.7;
+  margin-bottom: 12rpx;
   color: #333;
 }
 
@@ -403,24 +485,14 @@
   color: #FF6B35;
 }
 
-.reply-text {
-  color: #666;
-  margin: 0 8rpx;
-}
-
-.reply-target {
-  font-weight: 600;
-  color: #333;
-}
-
 .reply-content {
-  color: #333;
+  color: #444;
 }
 
 .reply-time {
-  color: #999;
-  font-size: 24rpx;
-  margin-left: 15rpx;
+  color: #bbb;
+  font-size: 22rpx;
+  margin-left: 12rpx;
 }
 
 /* 加载更多 */
@@ -428,12 +500,12 @@
 .no-more-comments {
   text-align: center;
   padding: 40rpx 0;
-  border-top: 1rpx solid #f8f8f8;
+  border-top: 1rpx solid #f5f5f5;
 }
 
 .load-text {
-  font-size: 28rpx;
-  color: #999;
+  font-size: 26rpx;
+  color: #bbb;
 }
 
 /* 底部安全距离 */
@@ -441,102 +513,149 @@
   height: 200rpx;
 }
 
-/* 底部评论输入框 */
-.comment-input-container {
+/* 底部评论输入栏 */
+.comment-input-bar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   background: #fff;
-  border-top: 1rpx solid #f0f0f0;
-  padding: 20rpx;
+  border-top: 1rpx solid #eee;
   z-index: 1000;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-.input-wrapper {
+.reply-hint {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14rpx 30rpx;
+  background: #FFF5F0;
+  border-bottom: 1rpx solid #FFDCC8;
+}
+
+.reply-hint-text {
+  font-size: 26rpx;
+  color: #FF6B35;
+}
+
+.reply-hint-close {
+  font-size: 28rpx;
+  color: #999;
+  padding: 6rpx 14rpx;
+}
+
+.input-row {
   display: flex;
   align-items: center;
-  gap: 15rpx;
-  background: #f8f8f8;
-  border-radius: 50rpx;
-  padding: 15rpx 25rpx;
+  padding: 16rpx 24rpx;
+  gap: 16rpx;
 }
 
 .comment-input {
   flex: 1;
-  font-size: 30rpx;
-  background: transparent;
-  border: none;
-  outline: none;
+  height: 72rpx;
+  background: #f5f5f5;
+  border-radius: 36rpx;
+  padding: 0 28rpx;
+  font-size: 28rpx;
+  color: #333;
 }
 
-.emoji-btn {
-  background: transparent;
-  border: none;
+.input-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.emoji-toggle {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 40rpx;
-  padding: 10rpx;
-  line-height: 1;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.emoji-toggle:active,
+.emoji-toggle.active {
+  background: #f5f5f5;
 }
 
 .send-btn {
-  background: #ccc;
-  color: #fff;
-  border: none;
-  border-radius: 35rpx;
-  padding: 15rpx 35rpx;
-  font-size: 28rpx;
+  border-radius: 32rpx;
+  padding: 14rpx 28rpx;
+  font-size: 26rpx;
   font-weight: 500;
+  transition: all 0.2s;
 }
 
 .send-btn.active {
-  background: #FF6B35;
+  background: linear-gradient(135deg, #FF6B35, #FF8F5E);
+  color: #fff;
+}
+
+.send-btn.disabled {
+  background: #f0f0f0;
+  color: #ccc;
 }
 
 /* emoji选择器 */
 .emoji-picker {
-  background: #fff;
-  border-top: 1rpx solid #f0f0f0;
+  background: #f8f8f8;
+  border-top: 1rpx solid #eee;
   padding: 20rpx;
-  max-height: 400rpx;
 }
 
-.emoji-list {
+.emoji-scroll {
+  max-height: 320rpx;
+}
+
+.emoji-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 15rpx;
+  gap: 12rpx;
+  justify-content: flex-start;
 }
 
 .emoji-item {
-  font-size: 50rpx;
-  padding: 10rpx;
-  border-radius: 12rpx;
-  background: #f8f8f8;
-  text-align: center;
-  width: 80rpx;
-  height: 80rpx;
-  line-height: 60rpx;
+  width: 76rpx;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+  border-radius: 16rpx;
+  background: #fff;
+  transition: all 0.15s;
 }
 
 .emoji-item:active {
-  background: #e8e8e8;
-  transform: scale(0.95);
+  background: #eee;
+  transform: scale(0.9);
 }
 
 /* 响应式设计 */
 @media screen and (max-width: 375px) {
   .post-title {
-    font-size: 36rpx;
+    font-size: 34rpx;
   }
 
   .post-text {
-    font-size: 30rpx;
+    font-size: 28rpx;
   }
 
   .commenter-name {
-    font-size: 28rpx;
+    font-size: 26rpx;
   }
 
   .comment-text {
     font-size: 28rpx;
+  }
+
+  .interact-icon {
+    font-size: 32rpx;
   }
 }

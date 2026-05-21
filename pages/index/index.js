@@ -109,6 +109,19 @@ Page({
     });
   },
 
+  goToCommunity() {
+    wx.switchTab({
+      url: '/pages/community/index',
+      fail: function(err) {
+        logger.error('Navigation to community page failed:', err);
+        wx.showToast({
+          title: '暂时无法打开社区',
+          icon: 'none'
+        });
+      }
+    });
+  },
+
   /**
    * 跳转到分类页面
    */
@@ -127,31 +140,6 @@ Page({
   },
 
   /**
-   * 跳转到盲盒页面
-   */
-  goToBlindBox() {
-    logger.debug('Navigating to blind box page');
-    wx.switchTab({
-      url: '/pages/art-gallery/index',
-      fail: function(err) {
-        logger.error('Navigation to blind box page failed:', err);
-        wx.showToast({
-          title: '暂时无法打开藏品',
-          icon: 'none'
-        });
-      }
-    });
-  },
-
-  /**
-   * 跳转到合成页面
-   */
-  goToSynthesis() {
-    logger.debug('Navigating to synthesis page');
-    this.goToActivityCenter();
-  },
-
-  /**
    * 跳转到消息页面
    */
   goToMessages() {
@@ -165,46 +153,13 @@ Page({
   
 
   
-  /**
-   * 邀请好友功能 - 跳转到详细页面
-   */
-  inviteFriends() {
-    logger.debug('Navigating to invite friends page');
-    wx.navigateTo({
-      url: '/pages/invite-friends/index',
-      success: function(res) {
-        logger.debug('Navigation to invite friends page success', res);
-      },
-      fail: function(err) {
-        logger.error('Navigation to invite friends page failed:', err);
-        wx.showModal({
-          title: '跳转失败',
-          content: '无法打开邀请好友页面',
-          showCancel: false
-        });
-      }
-    });
-  },
-
-  /**
-   * 跳转到活动中心页面
-   */
-  goToActivityCenter() {
-    logger.debug('Navigating to activity center page');
-    wx.navigateTo({
-      url: '/pages/activity-center/index',
-      success: function(res) {
-        logger.debug('Navigation to activity center page success', res);
-      },
-      fail: function(err) {
-        logger.error('Navigation to activity center page failed:', err);
-        wx.showModal({
-          title: '跳转失败',
-          content: '无法打开活动中心页面',
-          showCancel: false
-        });
-      }
-    });
+  openFirstModel() {
+    const firstModel = this.data.hotModels[0];
+    if (!firstModel) {
+      this.goToCollections();
+      return;
+    }
+    this.onHotModelTap({ currentTarget: { dataset: { id: firstModel.id } } });
   },
 
   /**

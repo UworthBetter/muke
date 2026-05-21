@@ -82,6 +82,22 @@ class CloudService {
     })
   }
 
+  async getUserFavorites(params = {}) {
+    return await this.callFunction('unified-api', {
+      action: 'getUserFavorites',
+      service: 'collections',
+      data: params
+    })
+  }
+
+  async removeFavorite(collectionId) {
+    return await this.callFunction('unified-api', {
+      action: 'removeFavorite',
+      service: 'collections',
+      data: { collectionId }
+    })
+  }
+
   async recordView(collectionId, page = '') {
     return await this.callFunction('unified-api', {
       action: 'recordView',
@@ -95,6 +111,14 @@ class CloudService {
       action: 'getUserStats',
       service: 'users',
       data: {}
+    })
+  }
+
+  async submitFeedback(data = {}) {
+    return await this.callFunction('unified-api', {
+      action: 'submitFeedback',
+      service: 'community',
+      data
     })
   }
 

@@ -1,36 +1,36 @@
 <page-header title="关于我们"></page-header>
 <view class="page-container">
-    <!-- 功能列表 -->
-    <view class="content-section">
-      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
-        <view class="menu-left">
-          <icon type="info" size="18" color="#666"></icon>
-          <text class="menu-text">版本信息</text>
-        </view>
-        <view class="menu-right">
-          <text class="menu-desc">v1.0.0</text>
-          <icon type="right" size="14" color="#999"></icon>
-        </view>
-      </view>
-      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
-        <view class="menu-left">
-          <icon type="info" size="18" color="#666"></icon>
-          <text class="menu-text">用户协议</text>
-        </view>
-        <view class="menu-right">
-          <text class="menu-desc">查看服务条款</text>
-          <icon type="right" size="14" color="#999"></icon>
-        </view>
-      </view>
-      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
-        <view class="menu-left">
-          <icon type="info" size="18" color="#666"></icon>
-          <text class="menu-text">隐私政策</text>
-        </view>
-        <view class="menu-right">
-          <text class="menu-desc">查看隐私条款</text>
-          <icon type="right" size="14" color="#999"></icon>
-        </view>
-      </view>
+  <view class="content-section about-header">
+    <view class="app-logo">
+      <text class="logo-icon">年年有余</text>
     </view>
+    <text class="app-name">年画艺术家 · 数字藏品</text>
+    <text class="app-version">v1.0.0</text>
+    <text class="app-desc">传统文化艺术的数字化保护与传承平台，通过3D技术让年画艺术焕发新生</text>
+  </view>
+
+  <view class="content-section">
+    <view class="section-title">关于项目</view>
+    <text class="about-text">年画艺术家是一个致力于传统年画文化数字化保护的公益项目。我们运用3D建模与交互技术，将珍贵的年画艺术作品转化为可在线欣赏的数字藏品，让更多人了解和喜爱这一非物质文化遗产。</text>
+  </view>
+
+  <view class="content-section">
+    <view class="section-title">团队成员</view>
+    <text class="about-text">本项目由热爱传统文化的青年团队开发，团队成员均为在校大学生，致力于用科技手段保护和传承传统文化艺术。</text>
+  </view>
+
+  <view class="content-section menu-list">
+    <view class="menu-item" bindtap="goToUserAgreement">
+      <view class="menu-left">
+        <text class="menu-text">用户协议</text>
+      </view>
+      <icon type="right" size="14" color="#999"></icon>
+    </view>
+    <view class="menu-item" bindtap="goToPrivacyPolicy">
+      <view class="menu-left">
+        <text class="menu-text">隐私政策</text>
+      </view>
+      <icon type="right" size="14" color="#999"></icon>
+    </view>
+  </view>
 </view>

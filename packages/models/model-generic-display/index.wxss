@@ -674,22 +674,7 @@ page {
   color: #999;
 }
 
-.cart-badge {
-  position: absolute;
-  top: -8rpx;
-  right: -12rpx;
-  background: #b85c38;
-  color: #fff;
-  font-size: 18rpx;
-  min-width: 28rpx;
-  height: 28rpx;
-  line-height: 28rpx;
-  text-align: center;
-  border-radius: 14rpx;
-  padding: 0 6rpx;
-}
-
-.add-cart-btn {
+.model-primary-btn {
   flex: 1;
   height: 80rpx;
   display: flex;
@@ -703,13 +688,9 @@ page {
   transition: all 0.3s ease;
 }
 
-.add-cart-btn:active {
+.model-primary-btn:active {
   transform: scale(0.96);
   opacity: 0.9;
-}
-
-.add-cart-btn.in-cart {
-  background: #3d352a;
 }
 
 

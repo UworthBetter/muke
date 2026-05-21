@@ -1,36 +1,28 @@
 <page-header title="帮助中心"></page-header>
 <view class="page-container">
-    <!-- 功能列表 -->
-    <view class="content-section">
-      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
-        <view class="menu-left">
-          <icon type="help" size="18" color="#666"></icon>
-          <text class="menu-text">常见问题</text>
+  <view class="content-section">
+    <view class="faq-group">
+      <view class="faq-item" wx:for="{{faqs}}" wx:key="index">
+        <view class="faq-question" bindtap="toggleFaq" data-index="{{index}}">
+          <text class="faq-q-text">{{item.q}}</text>
+          <text class="faq-arrow">{{item.expanded ? '收起' : '展开'}}</text>
         </view>
-        <view class="menu-right">
-          <text class="menu-desc">查看FAQ</text>
-          <icon type="right" size="14" color="#999"></icon>
-        </view>
-      </view>
-      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
-        <view class="menu-left">
-          <icon type="help" size="18" color="#666"></icon>
-          <text class="menu-text">使用教程</text>
-        </view>
-        <view class="menu-right">
-          <text class="menu-desc">快速上手指南</text>
-          <icon type="right" size="14" color="#999"></icon>
-        </view>
-      </view>
-      <view class="menu-item" bindtap="onMenuTap" data-item="{{item}}">
-        <view class="menu-left">
-          <icon type="help" size="18" color="#666"></icon>
-          <text class="menu-text">联系客服</text>
-        </view>
-        <view class="menu-right">
-          <text class="menu-desc">在线咨询</text>
-          <icon type="right" size="14" color="#999"></icon>
+        <view class="faq-answer" wx:if="{{item.expanded}}">
+          <text>{{item.a}}</text>
         </view>
       </view>
     </view>
+  </view>
+  <view class="content-section" style="margin-top: 20rpx;">
+    <view class="menu-item" bindtap="contactService">
+      <view class="menu-left">
+        <icon type="help" size="18" color="#666"></icon>
+        <text class="menu-text">联系客服</text>
+      </view>
+      <view class="menu-right">
+        <text class="menu-desc">nianhua-art@example.com</text>
+        <icon type="right" size="14" color="#999"></icon>
+      </view>
+    </view>
+  </view>
 </view>

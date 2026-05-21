@@ -21,23 +21,23 @@
   <swiper class="banner-swiper" indicator-dots="true" autoplay="true" interval="5000" duration="1000">
     <swiper-item>
       <view class="banner-item banner-item-1">
-        <text class="banner-title">限量艺术品首发</text>
-        <text class="banner-subtitle">独家数字藏品，先到先得</text>
-        <button class="banner-btn">立即查看</button>
+        <text class="banner-title">年画艺术数字展</text>
+        <text class="banner-subtitle">状元郎、苏轼、穆桂英等经典形象</text>
+        <button class="banner-btn" bindtap="goToCollections">进入藏品馆</button>
       </view>
     </swiper-item>
     <swiper-item>
       <view class="banner-item banner-item-2">
-        <text class="banner-title">热门IP联名款</text>
-        <text class="banner-subtitle">与知名艺术家合作系列</text>
-        <button class="banner-btn">了解更多</button>
+        <text class="banner-title">3D模型沉浸预览</text>
+        <text class="banner-subtitle">在小程序内查看传统人物模型细节</text>
+        <button class="banner-btn" bindtap="openFirstModel">查看3D模型</button>
       </view>
     </swiper-item>
     <swiper-item>
       <view class="banner-item banner-item-3">
-        <text class="banner-title">盲盒惊喜</text>
-        <text class="banner-subtitle">开启未知的艺术之旅</text>
-        <button class="banner-btn">马上开启</button>
+        <text class="banner-title">社区共赏年画文化</text>
+        <text class="banner-subtitle">发布见解，交流藏品背后的民俗故事</text>
+        <button class="banner-btn" bindtap="goToCommunity">进入社区</button>
       </view>
     </swiper-item>
   </swiper>
@@ -48,47 +48,25 @@
       <image class="nav-icon" src="{{cloudUrls.category}}" mode="aspectFit"></image>
       <text class="nav-text">分类</text>
     </view>
-    <view class="nav-item" bindtap="goToBlindBox">
+    <view class="nav-item" bindtap="openFirstModel">
       <image class="nav-icon" src="{{cloudUrls.blindbox}}" mode="aspectFit"></image>
-      <text class="nav-text">盲盒</text>
+      <text class="nav-text">3D</text>
     </view>
-    <view class="nav-item" bindtap="goToSynthesis">
+    <view class="nav-item" bindtap="goToCommunity">
       <image class="nav-icon" src="{{cloudUrls.synthesis}}" mode="aspectFit"></image>
-      <text class="nav-text">合成</text>
+      <text class="nav-text">社区</text>
     </view>
-    <view class="nav-item" bindtap="inviteFriends">
+    <view class="nav-item" bindtap="goToProfile">
       <image class="nav-icon" src="{{cloudUrls.invite}}" mode="aspectFit"></image>
-      <text class="nav-text">邀请好友</text>
+      <text class="nav-text">我的</text>
     </view>
   </view>
 
-  <!-- 活动中心栏目 -->
-  <view class="activity-section">
-    <view class="section-header">
-      <text class="section-title">活动中心</text>
-      <text class="section-more" bindtap="goToActivityCenter">进入 ></text>
-    </view>
-    
-    <!-- 活动卡片 -->
-    <view class="simple-activity-card" bindtap="goToActivityCenter">
-      <view class="activity-main">
-        <view class="activity-icon-large">🎯</view>
-        <view class="activity-content">
-          <text class="activity-title-large">活动中心</text>
-          <text class="activity-desc-large">精彩活动等你参与</text>
-        </view>
-      </view>
-      <view class="activity-stats">
-        <text class="stats-label">热门活动进行中</text>
-        <view class="stats-badge">NEW</view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 藏品展示区 - 直接显示3D模型，无需跳转 -->
+  <!-- 藏品展示区 -->
   <view class="collection-section">
     <view class="section-header">
       <text class="section-title">热门藏品</text>
+      <text class="section-more" bindtap="goToCollections">全部 ></text>
     </view>
     
     <!-- 垂直布局 - 竖着展示3D模型 -->

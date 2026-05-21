@@ -81,22 +81,6 @@ Page({
     });
   },
 
-  goToMyOrders() {
-    wx.navigateTo({
-      url: '/pages/my-orders/index',
-      success: () => {
-        logger.info('Navigated to my orders page');
-      },
-      fail: (error) => {
-        logger.error('Failed to navigate to my orders', error);
-        wx.showToast({
-          title: '页面跳转失败',
-          icon: 'error'
-        });
-      }
-    });
-  },
-
   goToMyNFTs() {
     wx.navigateTo({
       url: '/pages/my-nfts/index',

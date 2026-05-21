@@ -4,21 +4,17 @@
     "pages/art-gallery/index",
     "pages/community/index",
     "pages/profile/index",
-    "pages/cart/index",
     "pages/favorites/index",
     "pages/post-detail/index",
-    "pages/invite-friends/index",
-    "pages/activity-center/index",
+    "pages/collection-detail/index",
     "pages/publish/index",
     "pages/my-collections/index",
-    "pages/my-orders/index",
-    "pages/my-nfts/index",
     "pages/settings/index",
     "pages/help-center/index",
     "pages/feedback/index",
     "pages/about/index",
-    "pages/points-mall/index",
-    "pages/task-center/index"
+    "pages/privacy-policy/index",
+    "pages/user-agreement/index"
   ],
   "subpackages": [
     {

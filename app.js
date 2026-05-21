@@ -22,10 +22,13 @@ try {
 App({
   onLaunch(options) {
     logger.info('小程序启动', options)
-    
+
+    // 首次启动隐私协议弹窗（微信审核硬性要求）
+    this._checkPrivacyAgreement()
+
     // 启用云服务 - 连接TCB
     this._initCloudEnvironment()
-    
+
     // 检查更新
     this._checkForUpdates()
   },
@@ -145,9 +148,33 @@ App({
   },
   
   /**
+   * 隐私协议检查 — 微信审核硬性要求
+   */
+  _checkPrivacyAgreement() {
+    if (wx.getPrivacySetting) {
+      wx.getPrivacySetting({
+        success: (res) => {
+          if (res.needAuthorization) {
+            this.globalData.privacyContractName = res.privacyContractName
+          }
+        }
+      })
+    }
+  },
+
+  /**
+   * 处理隐私协议同意回调（在隐私弹窗按钮上调用）
+   */
+  handleAgreePrivacyAuthorization() {
+    this.globalData.privacyAuthorized = true
+  },
+
+  /**
    * 全局数据
    */
   globalData: {
+    privacyAuthorized: true,
+    privacyContractName: '',
     userInfo: null,
     systemInfo: null,
     isCloudAvailable: false,

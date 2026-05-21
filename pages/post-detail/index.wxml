@@ -1,11 +1,11 @@
 <!-- 帖子详情页面 -->
 <view class="detail-header-fixed">
   <view class="nav-back" bindtap="goBack">
-    <icon type="back" size="20" color="#333"></icon>
+    <text class="nav-icon">&#xe60a;</text>
   </view>
   <view class="nav-title">帖子详情</view>
   <view class="nav-more" bindtap="showMore">
-    <icon type="more" size="20" color="#333"></icon>
+    <text class="nav-icon">&#x2026;</text>
   </view>
 </view>
 
@@ -17,43 +17,40 @@
 
 <!-- 错误状态 -->
 <view class="error-container" wx:elif="{{errorMsg}}">
+  <view class="error-icon-wrap">
+    <text class="error-icon">&#x1F614;</text>
+  </view>
   <text class="error-text">{{errorMsg}}</text>
-  <button class="retry-btn" bindtap="loadPostDetail" data-post-id="{{postId}}">重试</button>
+  <view class="retry-btn" bindtap="loadPostDetail" data-post-id="{{postId}}">点击重试</view>
 </view>
 
 <!-- 正常内容 -->
 <scroll-view class="detail-container" scroll-y="true" bindscrolltolower="loadMoreComments" scroll-top="{{scrollTop}}" wx:else>
-  <!-- 图片展示 - 移到顶部 -->
+
+  <!-- 图片展示 -->
   <view class="post-images" wx:if="{{post.images && post.images.length > 0}}">
-    <block wx:for="{{post.images}}" wx:key="index" wx:for-item="image">
-      <image
-        class="detail-image {{post.images.length === 1 ? 'single' : 'multiple'}}"
-        src="{{image}}"
-        mode="{{post.images.length === 1 ? 'aspectFit' : 'aspectFill'}}"
-        lazy-load="true"
-        bindtap="previewImage"
-        data-urls="{{post.images}}"
-        data-current="{{image}}"
-        bindload="onImageLoad"
-      ></image>
-    </block>
+    <swiper class="image-swiper" indicator-dots="{{post.images.length > 1}}" indicator-color="rgba(255,255,255,0.4)" indicator-active-color="#fff" autoplay="{{false}}" circular="{{true}}" style="height: {{post.images.length === 1 ? '600rpx' : '600rpx'}}">
+      <swiper-item wx:for="{{post.images}}" wx:key="index">
+        <image class="detail-image" src="{{item}}" mode="aspectFill" lazy-load="true" bindtap="previewImage" data-urls="{{post.images}}" data-current="{{item}}" bindload="onImageLoad"></image>
+      </swiper-item>
+    </swiper>
   </view>
 
   <!-- 用户信息和标题区 -->
   <view class="post-content">
     <!-- 用户信息 -->
     <view class="detail-header">
-      <image class="author-avatar" src="{{post.userAvatar}}" mode="aspectFill"></image>
+      <image class="author-avatar" src="{{post.userAvatar}}" mode="aspectFill" binderror="onAvatarError"></image>
       <view class="author-info">
         <text class="author-name">{{post.username}}</text>
         <text class="post-time">{{post.postTime}}</text>
       </view>
-      <button class="follow-btn {{post.isFollowing ? 'following' : ''}}" bindtap="toggleFollow">
-        {{post.isFollowing ? '已关注' : '+ 关注'}}
-      </button>
+      <view class="follow-btn {{post.isFollowing ? 'following' : ''}}" bindtap="toggleFollow">
+        <text>{{post.isFollowing ? '已关注' : '+ 关注'}}</text>
+      </view>
     </view>
 
-    <!-- 标题和正文 -->
+    <!-- 标题 -->
     <text class="post-title" wx:if="{{post.title}}">{{post.title}}</text>
 
     <!-- 正文内容 -->
@@ -61,38 +58,41 @@
 
     <!-- 标签 -->
     <view class="post-tags" wx:if="{{post.tags && post.tags.length > 0}}">
-      <block wx:for="{{post.tags}}" wx:key="index" wx:for-item="tag">
-        <text class="detail-tag">#{{tag}}</text>
-      </block>
+      <text class="detail-tag" wx:for="{{post.tags}}" wx:key="index" wx:for-item="tag">#{{tag}}</text>
     </view>
   </view>
 
   <!-- 互动数据 -->
-  <view class="interaction-stats">
-    <view class="stat-item" bindtap="toggleLike">
-      <icon type="{{post.isLiked ? 'heart-filled' : 'heart'}}" size="20" color="{{post.isLiked ? '#FF6B35' : '#666'}}"></icon>
-      <text class="stat-text">{{post.likeCount}}</text>
+  <view class="interaction-bar">
+    <view class="interact-item {{post.isLiked ? 'active' : ''}}" bindtap="toggleLike">
+      <text class="interact-icon">{{post.isLiked ? '❤️' : '🤍'}}</text>
+      <text class="interact-count">{{post.likeCount || 0}}</text>
+      <text class="interact-label">点赞</text>
     </view>
-    <view class="stat-item">
-      <icon type="comment" size="20" color="#666"></icon>
-      <text class="stat-text">{{post.commentCount}}</text>
+    <view class="interact-item" bindtap="focusCommentInput">
+      <text class="interact-icon">💬</text>
+      <text class="interact-count">{{post.commentCount || 0}}</text>
+      <text class="interact-label">评论</text>
     </view>
-    <view class="stat-item" bindtap="sharePost">
-      <icon type="share" size="20" color="#666"></icon>
-      <text class="stat-text">分享</text>
+    <view class="interact-item" bindtap="sharePost">
+      <text class="interact-icon">🔗</text>
+      <text class="interact-count">分享</text>
+      <text class="interact-label"></text>
     </view>
-    <view class="stat-item">
-      <icon type="eye" size="20" color="#666"></icon>
-      <text class="stat-text">{{post.viewCount}}</text>
+    <view class="interact-item">
+      <text class="interact-icon">👁️</text>
+      <text class="interact-count">{{post.viewCount || 0}}</text>
+      <text class="interact-label">浏览</text>
     </view>
   </view>
 
   <!-- 评论区 -->
   <view class="comments-section">
     <view class="comments-header">
-      <text class="comments-title">精彩评论 {{post.commentCount}}</text>
+      <text class="comments-title">评论 ({{post.commentCount || 0}})</text>
       <view class="sort-options">
         <text class="sort-text {{sortType === 'hot' ? 'active' : ''}}" bindtap="changeSort" data-type="hot">最热</text>
+        <text class="sort-divider">|</text>
         <text class="sort-text {{sortType === 'new' ? 'active' : ''}}" bindtap="changeSort" data-type="new">最新</text>
       </view>
     </view>
@@ -107,53 +107,48 @@
 
       <!-- 无评论 -->
       <view class="no-comments" wx:if="{{!loadingComments && comments.length === 0}}">
-        <text class="no-comments-text">暂无评论，快来抢沙发吧～</text>
+        <text class="no-comments-icon">💭</text>
+        <text class="no-comments-text">暂无评论，快来抢沙发吧~</text>
       </view>
 
-      <block wx:for="{{comments}}" wx:key="id">
-        <view class="comment-item">
-          <image class="commenter-avatar" src="{{item.userAvatar}}" mode="aspectFill"></image>
-          <view class="comment-content">
-            <view class="comment-header">
-              <text class="commenter-name">{{item.username}}</text>
-              <text class="comment-time">{{item.timeAgo}}</text>
-            </view>
+      <view class="comment-item" wx:for="{{comments}}" wx:key="id">
+        <image class="commenter-avatar" src="{{item.userAvatar}}" mode="aspectFill" binderror="onCommentAvatarError" data-index="{{index}}"></image>
+        <view class="comment-body">
+          <view class="comment-main">
+            <text class="commenter-name">{{item.username}}</text>
             <text class="comment-text">{{item.content}}</text>
-            <view class="comment-actions">
-              <view class="comment-action" bindtap="toggleCommentLike" data-id="{{item.id}}">
-                <icon type="{{item.isLiked ? 'heart-filled' : 'heart'}}" size="16" color="{{item.isLiked ? '#FF6B35' : '#999'}}"></icon>
-                <text class="action-count">{{item.likeCount}}</text>
+            <view class="comment-meta">
+              <text class="comment-time">{{item.timeAgo}}</text>
+              <view class="comment-action-btn" bindtap="toggleCommentLike" data-id="{{item.id}}">
+                <text class="comment-like-icon">{{item.isLiked ? '❤️' : '🤍'}}</text>
+                <text class="comment-like-count {{item.isLiked ? 'liked' : ''}}">{{item.likeCount || ''}}</text>
               </view>
-              <view class="comment-action" bindtap="replyComment" data-id="{{item.id}}" data-name="{{item.username}}">
-                <icon type="comment" size="16" color="#999"></icon>
-                <text class="action-text">回复</text>
+              <view class="comment-action-btn" bindtap="replyComment" data-id="{{item.id}}" data-name="{{item.username}}">
+                <text class="reply-icon">↩</text>
+                <text class="reply-text">回复</text>
               </view>
             </view>
+          </view>
 
-            <!-- 子评论 -->
-            <view class="replies" wx:if="{{item.replies && item.replies.length > 0}}">
-              <block wx:for="{{item.replies}}" wx:key="id" wx:for-item="reply">
-                <view class="reply-item">
-                  <text class="reply-name">{{reply.username}}</text>
-                  <text class="reply-text">回复</text>
-                  <text class="reply-target">@{{reply.replyTo}}：</text>
-                  <text class="reply-content">{{reply.content}}</text>
-                  <text class="reply-time">{{reply.timeAgo}}</text>
-                </view>
-              </block>
+          <!-- 子评论 -->
+          <view class="replies" wx:if="{{item.replies && item.replies.length > 0}}">
+            <view class="reply-item" wx:for="{{item.replies}}" wx:key="id" wx:for-item="reply">
+              <text class="reply-name">{{reply.username}}</text>
+              <text class="reply-content">：{{reply.content}}</text>
+              <text class="reply-time">{{reply.timeAgo}}</text>
             </view>
           </view>
         </view>
-      </block>
+      </view>
     </view>
 
     <!-- 加载更多评论 -->
     <view class="load-more-comments" wx:if="{{hasMoreComments && comments.length > 0}}" bindtap="loadMoreComments">
       <view class="loading-spinner tiny" wx:if="{{loadingComments}}"></view>
-      <text class="load-text" wx:else>查看更多评论</text>
+      <text class="load-text" wx:elif="{{!loadingComments}}">查看更多评论</text>
     </view>
     <view class="no-more-comments" wx:if="{{!hasMoreComments && comments.length > 0}}">
-      <text class="load-text">没有更多评论了</text>
+      <text class="load-text">— 已经到底了 —</text>
     </view>
   </view>
 
@@ -162,40 +157,43 @@
 </scroll-view>
 
 <!-- 底部评论输入框 -->
-<view class="comment-input-container" wx:if="{{!errorMsg}}">
-  <view class="input-wrapper">
+<view class="comment-input-bar" wx:if="{{!errorMsg}}">
+  <!-- 回复提示 -->
+  <view class="reply-hint" wx:if="{{replyingTo}}">
+    <text class="reply-hint-text">回复 {{replyingTo}}</text>
+    <text class="reply-hint-close" bindtap="cancelReply">✕</text>
+  </view>
+  <view class="input-row">
     <input
+      id="commentInput"
       class="comment-input"
-      placeholder="{{replyingTo ? '回复 ' + replyingTo + '...' : '写评论...'}}"
+      placeholder="{{replyingTo ? '@ ' + replyingTo + ' ...' : '写评论...'}}"
       value="{{commentText}}"
       bindinput="onCommentInput"
       bindconfirm="sendComment"
       confirm-type="send"
       maxlength="500"
-      adjust-position="{{!showKeyboard}}"
+      adjust-position="{{true}}"
+      cursor-spacing="20"
     />
-    <button
-      class="emoji-btn"
-      bindtap="toggleEmoji"
-      data-show="{{!showEmoji}}"
-    >
-      😊
-    </button>
-    <button
-      class="send-btn {{commentText.trim() && !isSubmitting ? 'active' : ''}}"
-      bindtap="sendComment"
-      disabled="{{!commentText.trim() || isSubmitting}}"
-    >
-      {{isSubmitting ? '发送中...' : '发送'}}
-    </button>
+    <view class="input-actions">
+      <view class="emoji-toggle {{showEmoji ? 'active' : ''}}" bindtap="toggleEmoji">
+        <text>{{showEmoji ? '⌨️' : '😊'}}</text>
+      </view>
+      <view class="send-btn {{canSend && !isSubmitting ? 'active' : 'disabled'}}" bindtap="sendComment">
+        <text>{{isSubmitting ? '...' : '发送'}}</text>
+      </view>
+    </view>
   </view>
 
   <!-- emoji选择器 -->
   <view class="emoji-picker" wx:if="{{showEmoji}}">
-    <view class="emoji-list">
-      <block wx:for="{{emojiList}}" wx:key="index">
-        <text class="emoji-item" bindtap="selectEmoji" data-emoji="{{item}}">{{item}}</text>
-      </block>
-    </view>
+    <scroll-view scroll-y="true" class="emoji-scroll">
+      <view class="emoji-grid">
+        <view class="emoji-item" wx:for="{{emojiList}}" wx:key="index" bindtap="selectEmoji" data-emoji="{{item}}">
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </scroll-view>
   </view>
 </view>

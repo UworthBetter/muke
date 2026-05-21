@@ -1,6 +1,5 @@
 // 藏品详情页面逻辑
 const cloudDataManager = require('../../utils/cloudDataManager');
-const cartManager = require('../../utils/cartManager');
 const authService = require('../../services/authService');
 const logger = require('../../utils/logger').createPageLogger('CollectionDetail');
 const config = require('../../config/index.js');
@@ -11,8 +10,6 @@ Page({
     collection: {},           // 当前藏品数据
     isFavorite: false,        // 收藏状态
     collectionId: '',          // 藏品ID
-    isInCart: false,           // 是否已在购物车
-    cartCount: 0,              // 购物车数量
 
     // 页面状态
     pageState: 'loading',     // loading | success | error | empty
@@ -63,10 +60,9 @@ Page({
    */
   async _initializePage(collectionId) {
     try {
-      // 并行加载：用户服务 + 购物车 + 藏品详情
-      const [, ,] = await Promise.all([
+      // 并行加载：用户服务 + 藏品详情
+      await Promise.all([
         authService.getCurrentUser().catch(e => logger.warn('用户初始化失败:', e)),
-        Promise.resolve(this._loadCartStatus()),
         this._loadCollectionDetail(collectionId)
       ]);
 
@@ -411,65 +407,6 @@ Page({
         icon: 'error'
       });
     }
-  },
-
-  /**
-   * 加载购物车状态
-   */
-  _loadCartStatus() {
-    const { collectionId } = this.data
-    if (collectionId) {
-      this.setData({
-        isInCart: cartManager.isInCart(collectionId),
-        cartCount: cartManager.getCartCount()
-      })
-    }
-  },
-
-  /**
-   * 加入购物车
-   */
-  addToCart() {
-    const { collection, collectionId } = this.data
-
-    if (!collection || !collectionId) {
-      wx.showToast({
-        title: '藏品信息加载中',
-        icon: 'none'
-      })
-      return
-    }
-
-    const result = cartManager.addToCart(collection)
-
-    if (result.success) {
-      this.setData({
-        isInCart: true,
-        cartCount: cartManager.getCartCount()
-      })
-
-      wx.showToast({
-        title: result.message,
-        icon: 'success',
-        duration: 1500
-      })
-
-      logger.info('加入购物车成功:', collection.title)
-    } else {
-      wx.showToast({
-        title: result.message,
-        icon: 'none'
-      })
-    }
-  },
-
-  /**
-   * 跳转到购物车
-   */
-  goToCart() {
-    wx.navigateTo({
-      url: '/pages/cart/index'
-    })
   },
 
   /**
