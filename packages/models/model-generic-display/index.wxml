@@ -101,7 +101,7 @@
       </view>
 
       <view class="creator-info">
-        <image class="creator-avatar" src="{{collectionInfo.creatorAvatar || '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
+        <image class="creator-avatar" src="{{collectionInfo.creatorAvatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
         <view class="creator-details">
           <text class="creator-name">{{collectionInfo.creator}}</text>
           <text class="creator-bio">{{collectionInfo.creatorBio}}</text>

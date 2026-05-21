@@ -25,7 +25,7 @@ Page({
 
     // 用户信息
     userInfo: {
-      avatar: '/assets/avatars/default-avatar.jpg',
+      avatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
       nickname: '访客用户'
     }
   },
@@ -570,7 +570,7 @@ Page({
         const comments = result.comments.map(comment => ({
           id: comment._id || comment.id,
           userName: comment.username || comment.userName || '匿名用户',
-          userAvatar: comment.avatar || comment.userAvatar || '/assets/avatars/default-avatar.jpg',
+          userAvatar: comment.avatar || comment.userAvatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
           content: comment.content,
           createdAt: comment.timeAgo || this._formatTime(comment.createTime),
           likeCount: comment.likes || comment.likeCount || 0,
@@ -614,7 +614,7 @@ Page({
       {
         id: 1,
         userName: '艺术爱好者',
-        userAvatar: '/assets/avatars/avatar1.jpg',
+        userAvatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/avatar1.jpg',
         content: '这个藏品设计非常精美，细节处理得很好，特别是色彩的搭配，很有中国传统文化的韵味。',
         createdAt: '2小时前',
         likeCount: 12,
@@ -623,13 +623,13 @@ Page({
           {
             id: 11,
             userName: '收藏家小王',
-            userAvatar: '/assets/avatars/avatar2.jpg',
+            userAvatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/avatar2.jpg',
             content: '同感，这种传统文化的数字化呈现很有意义'
           },
           {
             id: 12,
             userName: '设计师李明',
-            userAvatar: '/assets/avatars/avatar3.jpg',
+            userAvatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/avatar3.jpg',
             content: '藏品的构图和色彩都很有水准'
           }
         ]
@@ -637,7 +637,7 @@ Page({
       {
         id: 2,
         userName: '数字艺术评论家',
-        userAvatar: '/assets/avatars/avatar4.jpg',
+        userAvatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/avatar4.jpg',
         content: '这个数字藏品很好地将传统文化与现代技术结合，数字化还原了传统艺术的精髓。',
         createdAt: '3小时前',
         likeCount: 8,
@@ -647,7 +647,7 @@ Page({
       {
         id: 3,
         userName: '文化研究者',
-        userAvatar: '/assets/avatars/avatar5.jpg',
+        userAvatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/avatar5.jpg',
         content: '希望看到更多这样的传统文化数字化作品，这对文化传承非常有意义。',
         createdAt: '5小时前',
         likeCount: 15,
@@ -656,7 +656,7 @@ Page({
           {
             id: 31,
             userName: '策展人张三',
-            userAvatar: '/assets/avatars/avatar6.jpg',
+            userAvatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/avatar6.jpg',
             content: '确实，数字化能让更多年轻人接触传统文化'
           }
         ]
@@ -697,7 +697,7 @@ Page({
           const replies = repliesResult.data.map(reply => ({
             id: reply._id,
             userName: reply.username || '匿名用户',
-            userAvatar: reply.avatar || '/assets/avatars/default-avatar.jpg',
+            userAvatar: reply.avatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
             content: reply.content
           }));
 
@@ -941,7 +941,7 @@ Page({
         const newReply = {
           id: result.data.replyId,
           userName: result.data.username || currentUser.nickName || '微信用户',
-          userAvatar: result.data.avatar || currentUser.avatarUrl || '/assets/avatars/default-avatar.jpg',
+          userAvatar: result.data.avatar || currentUser.avatarUrl || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
           content: replyText.trim()
         };
 

@@ -10,7 +10,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 const db = cloud.database()
 const _ = db.command
-const DEFAULT_AVATAR = '/assets/temp/avatar1.png'
+const DEFAULT_AVATAR = 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar1.png'
 
 exports.main = async (event, context) => {
   const startTime = Date.now()

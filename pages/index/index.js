@@ -234,7 +234,7 @@ Page({
             type: item.type || '3d',
             title: item.title || item.name,
             creator: item.creator || '云端数据',
-            image: tempUrlMap[imagePath] || '/assets/collections/default-preview.jpg',
+            image: tempUrlMap[imagePath] || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/default-preview.jpg',
             priceLabel: item.priceLabel || '3D模型',
             priceValue: item.priceValue || (item.price ? `¥ ${item.price}` : '免费体验'),
             modelPath: item.modelPath,

@@ -398,7 +398,7 @@ Page({
   onAuthStart() {
     this.setData({
       showAuthDialog: true,
-      authAvatarUrl: '/assets/temp/avatar1.png',
+      authAvatarUrl: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar1.png',
       authNickName: ''
     });
   },
@@ -436,7 +436,7 @@ Page({
       const loginBtn = this.selectComponent('#loginBtn');
       const userInfo = {
         nickName: authNickName.trim(),
-        avatarUrl: authAvatarUrl || '/assets/temp/avatar1.png'
+        avatarUrl: authAvatarUrl || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar1.png'
       };
 
       const result = await loginBtn.confirmLogin(userInfo);

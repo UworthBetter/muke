@@ -5,7 +5,7 @@
   <view class="pre-login-page" wx:if="{{!isLoggedIn}}">
     <!-- 欢迎区域 -->
     <view class="welcome-section">
-      <image class="welcome-avatar" src="/assets/temp/avatar1.png" mode="aspectFill"></image>
+      <image class="welcome-avatar" src="cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar1.png" mode="aspectFill"></image>
       <text class="welcome-title">欢迎来到年画艺术家</text>
       <text class="welcome-subtitle">登录后解锁完整功能</text>
     </view>
@@ -70,7 +70,7 @@
         >
           <image
             class="auth-avatar-img"
-            src="{{authAvatarUrl || '/assets/temp/avatar1.png'}}"
+            src="{{authAvatarUrl || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar1.png'}}"
             mode="aspectFill"
           />
           <text class="auth-avatar-tip">点击选择头像</text>
@@ -102,7 +102,7 @@
     <!-- 顶部用户信息区域 -->
     <view class="user-header">
       <view class="user-avatar-section">
-        <image class="user-avatar" src="{{userInfo && userInfo.avatarUrl ? userInfo.avatarUrl : '/assets/temp/avatar1.png'}}" mode="aspectFill"></image>
+        <image class="user-avatar" src="{{userInfo && userInfo.avatarUrl ? userInfo.avatarUrl : 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar1.png'}}" mode="aspectFill"></image>
         <view class="user-info">
           <text class="user-name">{{userInfo ? userInfo.nickName : '加载中...'}}</text>
           <text class="user-id">ID: {{userId || '加载中...'}}</text>

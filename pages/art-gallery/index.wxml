@@ -104,7 +104,7 @@
 
   <!-- 空状态 -->
   <view class="empty-state" wx:if="{{collections.length === 0}}">
-    <image class="empty-icon" src="/assets/icons/blindbox.png" mode="aspectFit"></image>
+    <image class="empty-icon" src="cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/icons/blindbox.png" mode="aspectFit"></image>
     <text class="empty-text">暂无藏品数据</text>
     <text class="empty-subtext">尝试调整筛选条件或搜索关键词</text>
   </view>

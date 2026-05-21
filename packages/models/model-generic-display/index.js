@@ -80,7 +80,7 @@ Page({
     // 数字藏品信息（与数据库字段匹配）
     collectionInfo: {
       creator: '传统工艺大师',
-      creatorAvatar: '/assets/avatars/default-avatar.jpg',
+      creatorAvatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
       creatorBio: '专业数字艺术创作者',
       issueDate: '2024-01-01',
       edition: '限量版',
@@ -128,7 +128,7 @@ Page({
     
     // 用户信息
     userInfo: {
-      avatar: '/assets/avatars/default-avatar.jpg',
+      avatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
       nickname: '访客用户'
     },
     
@@ -149,11 +149,11 @@ Page({
   onLoad: function(options) {
     logger.debug('Page loaded with options:', options);
 
-    var modelPath = '/assets/model.glb';
+    var modelPath = 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/model.glb';
     if (options.modelPath) {
       modelPath = decodeURIComponent(options.modelPath);
     } else if (options.id === 'model2') {
-      modelPath = '/assets/model2.glb';
+      modelPath = 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/model2.glb';
     }
 
     var deviceInfo = wx.getDeviceInfo();
@@ -211,7 +211,7 @@ Page({
   async _resolveAndSetModelPath(modelPath) {
     // 本地路径直接使用
     if (!modelPath || modelPath.startsWith('/')) {
-      this.setData({ 'modelConfig.modelPath': modelPath || '/assets/model.glb' });
+      this.setData({ 'modelConfig.modelPath': modelPath || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/model.glb' });
       return;
     }
 
@@ -557,7 +557,7 @@ Page({
       if (result.success && result.data && result.data.length > 0) {
         const recommended = await Promise.all(result.data.map(async (item, index) => {
           // 处理云存储路径，转换为可用的图片URL
-          let imageUrl = '/assets/collections/default.jpg';
+          let imageUrl = 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/default.jpg';
           if (item.previewPath && item.previewPath.startsWith('cloud://')) {
             // 如果是云存储路径，尝试获取临时链接
             try {
@@ -566,7 +566,7 @@ Page({
             } catch (error) {
               console.warn('获取云存储图片临时链接失败:', error);
               // 使用默认图片作为降级方案
-              imageUrl = '/assets/collections/default.jpg';
+              imageUrl = 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/default.jpg';
             }
           } else if (item.previewPath) {
             imageUrl = item.previewPath;
@@ -610,25 +610,25 @@ Page({
     const fallbackCollections = [
       {
         id: '4ea4942768f39662034dd5233763082d',
-        image: '/assets/temp/collection1.jpg',
+        image: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/collection1.jpg',
         title: '年画门神',
         price: '299'
       },
       {
         id: 'a8b8467568f3966a0357efac4c690d6a',
-        image: '/assets/temp/collection2.jpg',
+        image: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/collection2.jpg',
         title: '年画娃娃',
         price: '199'
       },
       {
         id: '4ea4942768f39671034dd5fc49fa645d',
-        image: '/assets/temp/collection3.jpg',
+        image: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/collection3.jpg',
         title: '苏轼',
         price: '399'
       },
       {
         id: '5c64f3fb68f396780354d9ce39ffb4e9',
-        image: '/assets/collections/default-preview.jpg',
+        image: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/default-preview.jpg',
         title: '武松',
         price: '349'
       }
@@ -1011,7 +1011,7 @@ Page({
       if (user) {
         this.setData({
           userInfo: {
-            avatar: user.avatarUrl || '/assets/avatars/default-avatar.jpg',
+            avatar: user.avatarUrl || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
             nickname: user.nickName || '微信用户'
           },
           currentUserId: user._id,
@@ -1028,7 +1028,7 @@ Page({
         // 降级处理：使用匿名用户
         this.setData({
           userInfo: {
-            avatar: '/assets/avatars/anonymous-avatar.jpg',
+            avatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/anonymous-avatar.jpg',
             nickname: '匿名用户'
           },
           currentUserId: 'anonymous-fallback-' + Date.now(),
@@ -1044,7 +1044,7 @@ Page({
       // 紧急降级处理
       this.setData({
         userInfo: {
-          avatar: '/assets/avatars/default-avatar.jpg',
+          avatar: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
           nickname: '访客用户'
         },
         currentUserId: 'guest-' + Date.now(),
@@ -1174,7 +1174,7 @@ Page({
 
       processedComments.push({
         ...comment,
-        avatar: comment.avatar || comment.userAvatar || '/assets/avatars/default-avatar.jpg',
+        avatar: comment.avatar || comment.userAvatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
         username: comment.username || comment.userName || '匿名用户',
         timeAgo: timeAgo,
         replies: replies,
@@ -1204,7 +1204,7 @@ Page({
       // 处理回复数据
       return result.data.map(reply => ({
         ...reply,
-        avatar: reply.avatar || reply.userAvatar || '/assets/avatars/default-avatar.jpg',
+        avatar: reply.avatar || reply.userAvatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
         username: reply.username || reply.userName || '匿名用户',
         timeAgo: this._getTimeAgo(reply.createTime),
         isLiked: false

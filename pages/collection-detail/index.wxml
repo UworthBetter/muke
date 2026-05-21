@@ -160,7 +160,7 @@
       <!-- 评论输入框 -->
       <view class="comment-input-container">
         <view class="comment-input-wrapper">
-          <image class="user-avatar-input" src="{{userInfo.avatar || '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
+          <image class="user-avatar-input" src="{{userInfo.avatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
           <textarea
             class="comment-input-box"
             placeholder="分享你的见解..."
@@ -178,7 +178,7 @@
       <!-- 评论列表 -->
       <scroll-view class="comments-list" scroll-y="true" bindscrolltolower="loadMoreComments" wx:if="{{commentsList.length > 0}}">
         <view class="comment-item" wx:for="{{commentsList}}" wx:key="id">
-          <image class="comment-avatar" src="{{item.userAvatar || '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
+          <image class="comment-avatar" src="{{item.userAvatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
           <view class="comment-content">
             <view class="comment-header">
               <text class="comment-username">{{item.userName}}</text>
@@ -203,7 +203,7 @@
             <!-- 回复区域 -->
             <view class="reply-container" wx:if="{{item.replies && item.replies.length > 0}}">
               <view class="reply-item" wx:for="{{item.replies}}" wx:key="id" wx:for-item="reply">
-                <image class="reply-avatar" src="{{reply.userAvatar || '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
+                <image class="reply-avatar" src="{{reply.userAvatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
                 <view class="reply-content">
                   <text class="reply-username">{{reply.userName}}</text>
                   <text class="reply-text">{{reply.content}}</text>
@@ -213,7 +213,7 @@
 
             <!-- 回复输入框 -->
             <view class="comment-input-wrapper reply-input" wx:if="{{item.showReplyInput}}">
-              <image class="user-avatar-input" src="{{userInfo.avatar || '/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
+              <image class="user-avatar-input" src="{{userInfo.avatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg'}}" mode="aspectFill"></image>
               <textarea
                 class="comment-input-box"
                 placeholder="回复 {{item.userName}}..."

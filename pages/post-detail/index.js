@@ -26,7 +26,7 @@ function mapPostData(cloudPost) {
   return {
     id: cloudPost._id,
     userId: cloudPost.userId || '',
-    userAvatar: cloudPost.userAvatar || '/assets/temp/avatar1.png',
+    userAvatar: cloudPost.userAvatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar1.png',
     username: cloudPost.username || '微信用户',
     postTime: formatTimeAgo(cloudPost.createTime),
     title: cloudPost.title || '',
@@ -46,7 +46,7 @@ function mapCommentData(cloudComment) {
   return {
     id: cloudComment._id,
     userId: cloudComment.userId || '',
-    userAvatar: cloudComment.avatar || cloudComment.userAvatar || '/assets/temp/avatar2.png',
+    userAvatar: cloudComment.avatar || cloudComment.userAvatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar2.png',
     username: cloudComment.username || '微信用户',
     timeAgo: formatTimeAgo(cloudComment.createTime),
     content: cloudComment.content || '',
@@ -223,13 +223,13 @@ Page({
 
   // 头像加载失败
   onAvatarError: function() {
-    this.setData({ 'post.userAvatar': '/assets/temp/avatar1.png' })
+    this.setData({ 'post.userAvatar': 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar1.png' })
   },
 
   // 评论头像加载失败
   onCommentAvatarError: function(e) {
     const index = e.currentTarget.dataset.index
-    this.setData({ [`comments[${index}].userAvatar`]: '/assets/temp/avatar2.png' })
+    this.setData({ [`comments[${index}].userAvatar`]: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar2.png' })
   },
 
   // 聚焦评论输入
@@ -399,7 +399,7 @@ Page({
         const newComment = {
           id: result.data.commentId || result.data.replyId || Date.now().toString(),
           userId: result.data.userId || '',
-          userAvatar: result.data.avatar || result.data.userAvatar || '/assets/temp/avatar2.png',
+          userAvatar: result.data.avatar || result.data.userAvatar || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar2.png',
           username: result.data.username || '我',
           timeAgo: '刚刚',
           content: commentText,

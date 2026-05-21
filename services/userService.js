@@ -74,7 +74,7 @@ class UserService {
    */
   async getUserAvatar() {
     const user = await this.getCurrentUser()
-    return user.avatarUrl || '/assets/avatars/default-avatar.jpg'
+    return user.avatarUrl || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg'
   }
 
   /**

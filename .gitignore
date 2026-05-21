@@ -12,3 +12,27 @@ $RECYCLE.BIN/
 
 # Node.js
 node_modules/
+
+# Development files (not for production)
+.omx/
+.claude/settings.local.json
+.spec-workflow/
+.agents/
+.vscode/settings.json
+skills-lock.json
+
+# Development docs and scripts
+docs/
+test/
+scripts/
+*.md
+
+# Development config files
+.mcp.json
+project.private.config.json
+cloudbaserc.json
+database.rules.json
+
+# Development temp files
+temp/
+*.log

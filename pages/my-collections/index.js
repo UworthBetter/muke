@@ -55,7 +55,7 @@ Page({
       const list = (data.list || []).map(item => ({
         ...item,
         id: item._id || item.id,
-        imageUrl: item.image || item.previewPath || '/assets/collections/default-preview.jpg',
+        imageUrl: item.image || item.previewPath || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/default-preview.jpg',
         title: item.title || item.name || '未命名藏品',
         creator: item.creator || item.author || '年画艺术家'
       }))

@@ -43,7 +43,7 @@
   
   <!-- 空状态 -->
   <view class="empty-state" wx:if="{{!loading && favorites.length === 0}}">
-    <image class="empty-icon" src="/assets/images/empty-favorites.png" mode="aspectFit" />
+    <image class="empty-icon" src="cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/images/empty-favorites.png" mode="aspectFit" />
     <text class="empty-title">还没有收藏任何藏品</text>
     <text class="empty-desc">去首页看看喜欢的藏品吧</text>
     <button class="explore-btn" bindtap="navigateToHome">去探索</button>

@@ -21,20 +21,20 @@ export const TAB_BAR_CONFIG = {
     {
       PAGE_PATH: '/pages/index/index',
       TEXT: '首页',
-      ICON_PATH: '/assets/icons/home.png',
-      SELECTED_ICON_PATH: '/assets/icons/home-active.png'
+      ICON_PATH: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/icons/home.png',
+      SELECTED_ICON_PATH: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/icons/home-active.png'
     },
     {
       PAGE_PATH: '/pages/art-gallery/index',
       TEXT: '藏品',
-      ICON_PATH: '/assets/icons/gallery.png',
-      SELECTED_ICON_PATH: '/assets/icons/gallery-active.png'
+      ICON_PATH: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/icons/gallery.png',
+      SELECTED_ICON_PATH: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/icons/gallery-active.png'
     },
     {
       PAGE_PATH: '/pages/profile/index',
       TEXT: '我的',
-      ICON_PATH: '/assets/icons/profile.png',
-      SELECTED_ICON_PATH: '/assets/icons/profile-active.png'
+      ICON_PATH: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/icons/profile.png',
+      SELECTED_ICON_PATH: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/icons/profile-active.png'
     }
   ]
 }

@@ -91,14 +91,14 @@ class CollectionAPI {
    */
   static formatCollectionData(rawData, tempFileMap = {}) {
     // 处理图片路径：将云存储路径转换为可访问的URL
-    let imageUrl = rawData.image || rawData.previewPath || '/assets/collections/default-preview.jpg'
+    let imageUrl = rawData.image || rawData.previewPath || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/default-preview.jpg'
 
     // 如果是云存储路径，优先使用临时URL
     if (imageUrl.startsWith('cloud://')) {
       if (tempFileMap[imageUrl]) {
         imageUrl = tempFileMap[imageUrl]
       } else {
-        imageUrl = '/assets/collections/default-preview.jpg'
+        imageUrl = 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/default-preview.jpg'
       }
     }
     

@@ -230,7 +230,7 @@ class UserAuthManager {
       unionId: unionId || null,
       appId: appId,
       nickName: '微信用户',
-      avatarUrl: '/assets/avatars/default-avatar.jpg',
+      avatarUrl: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg',
       gender: 0,
       city: '',
       province: '',
@@ -297,7 +297,7 @@ class UserAuthManager {
   async _enrichUserInfo(userRecord) {
     // 如果用户已经有完整信息，直接返回
     if (userRecord.nickName && userRecord.nickName !== '微信用户' && 
-        userRecord.avatarUrl && userRecord.avatarUrl !== '/assets/avatars/default-avatar.jpg') {
+        userRecord.avatarUrl && userRecord.avatarUrl !== 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg') {
       return userRecord
     }
 
@@ -417,7 +417,7 @@ class UserAuthManager {
       unionId: null,
       appId: 'anonymous',
       nickName: '匿名用户',
-      avatarUrl: '/assets/avatars/anonymous-avatar.jpg',
+      avatarUrl: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/anonymous-avatar.jpg',
       gender: 0,
       city: '',
       province: '',

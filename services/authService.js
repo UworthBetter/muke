@@ -9,7 +9,7 @@ const logger = require('../utils/logger').createServiceLogger('AuthService')
 const CACHE_KEY = 'auth_cache'
 const SESSION_KEY = 'auth_session'
 const CACHE_TTL = 24 * 60 * 60 * 1000 // 24 小时
-const DEFAULT_AVATAR = '/assets/temp/avatar1.png'
+const DEFAULT_AVATAR = 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar1.png'
 
 class AuthService {
   constructor() {
@@ -454,8 +454,8 @@ class AuthService {
 
     const openId = this._getUserOpenId(user)
     const avatarUrl = user.avatarUrl &&
-      !user.avatarUrl.includes('/assets/avatars/default-avatar.jpg') &&
-      !user.avatarUrl.includes('/assets/avatars/guest-avatar.png')
+      !user.avatarUrl.includes('cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/default-avatar.jpg') &&
+      !user.avatarUrl.includes('cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/avatars/guest-avatar.png')
       ? user.avatarUrl
       : DEFAULT_AVATAR
 

@@ -194,7 +194,7 @@ Page({
    */
   _formatCloudCollection(cloudItem, tempFileMap = {}) {
     // 处理图片路径：将云存储路径转换为可访问的URL
-    let imageUrl = cloudItem.previewPath || cloudItem.image || '/assets/collections/default-preview.jpg';
+    let imageUrl = cloudItem.previewPath || cloudItem.image || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/default-preview.jpg';
 
     // 如果是云存储路径，优先使用临时链接
     if (imageUrl.startsWith('cloud://')) {
@@ -207,7 +207,7 @@ Page({
       } else {
         // 如果没有临时URL，使用默认图片
         logger.warn('云存储文件无临时链接，使用默认图片', { cloudPath: imageUrl });
-        imageUrl = '/assets/collections/default-preview.jpg';
+        imageUrl = 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/default-preview.jpg';
       }
     }
     
@@ -634,7 +634,7 @@ Page({
     return {
       title: '数字艺术藏品馆 - 探索独特的数字艺术世界',
       path: '/pages/art-gallery/index',
-      imageUrl: '/assets/share-cover.jpg'
+      imageUrl: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/share-cover.jpg'
     };
   },
 
@@ -644,7 +644,7 @@ Page({
   onShareTimeline() {
     return {
       title: '数字艺术藏品馆 - 探索独特的数字艺术世界',
-      imageUrl: '/assets/share-cover.jpg'
+      imageUrl: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/share-cover.jpg'
     };
   },
 

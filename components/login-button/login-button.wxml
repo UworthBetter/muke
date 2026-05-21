@@ -18,7 +18,7 @@
 
   <!-- 已登录状态 -->
   <view wx:if="{{!isLoading && isLoggedIn}}" class="user-info">
-    <image class="avatar" src="{{userInfo.avatarUrl || '/assets/temp/avatar1.png'}}" />
+    <image class="avatar" src="{{userInfo.avatarUrl || 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/temp/avatar1.png'}}" />
     <text class="nickname">{{userInfo.nickName || '微信用户'}}</text>
     <button class="logout-btn" bindtap="handleLogout">退出</button>
   </view>

@@ -73,11 +73,11 @@ export const STORAGE_KEYS = {
 // 文件路径常量
 export const PATHS = {
   ASSETS: {
-    ICONS: '/assets/icons/',
-    MODELS: '/assets/models/',
-    COLLECTIONS: '/assets/collections/',
-    ANIMATION: '/assets/animation/',
-    IMAGES: '/assets/images/'
+    ICONS: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/icons/',
+    MODELS: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/models/',
+    COLLECTIONS: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/collections/',
+    ANIMATION: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/animation/',
+    IMAGES: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/images/'
   },
   COMPONENTS: {
     COMMON: '/components/common/',
@@ -111,7 +111,7 @@ export const ERROR_CODES = {
 export const SHARE_CONFIG = {
   DEFAULT_TITLE: '数字艺术藏品',
   DEFAULT_PATH: '/pages/index/index',
-  DEFAULT_IMAGE: '/assets/images/share-default.jpg'
+  DEFAULT_IMAGE: 'cloud://cloud1-6g9yfnola1764237.636c-cloud1-6g9yfnola1764237-1381446991/assets/images/share-default.jpg'
 }
 
 // 动画时长常量
